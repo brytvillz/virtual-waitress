@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
 import CopyButton from '@/components/CopyButton';
@@ -454,7 +455,12 @@ export default function StaffPage() {
                       </span>
                     </div>
                     <div>
-                      <p className={`text-sm font-semibold ${isSuspended ? 'text-[#555]' : 'text-[#F0EDE8]'}`}>{member.name || 'Unnamed'}</p>
+                      <Link
+                        href={`/dashboard/staff/${member.id}`}
+                        className={`text-sm font-semibold hover:underline ${isSuspended ? 'text-[#555]' : 'text-[#F0EDE8]'}`}
+                      >
+                        {member.name || 'Unnamed'}
+                      </Link>
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-[#555]' : 'bg-[#C41E3A]/10 text-[#C41E3A]'}`}>
                           waiter
@@ -650,7 +656,7 @@ export default function StaffPage() {
             <div className="mt-4">
               <p className="text-[#6B6570] text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
               {removedWaiters.map(member => (
-                <div key={member.id} className="bg-[#111] border border-white/[0.03] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2">
+                <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-[#111] border border-white/[0.03] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-white/[0.07] transition-colors">
                   <div className="w-8 h-8 rounded-full bg-white/[0.03] flex items-center justify-center shrink-0">
                     <span className="text-xs font-bold text-[#444]">
                       {(member.name || '?')[0].toUpperCase()}
@@ -667,7 +673,7 @@ export default function StaffPage() {
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.03] text-[#444] uppercase tracking-wider shrink-0">
                     waiter
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           )}
