@@ -33,6 +33,24 @@
 -- The function below applies the same logic to an arbitrary
 -- timestamptz instead of now().
 --
+-- Security model
+-- --------------
+-- order_business_day() and its trigger wrapper are both SECURITY DEFINER.
+-- This is required because orders can be inserted by multiple roles:
+--
+--   anon        — customer menu uses customer_place_order() RPC, itself a
+--                 SECURITY DEFINER function that inserts into orders; the
+--                 trigger fires within that SECURITY DEFINER chain.
+--   authenticated — bar screen (BarApp) inserts directly as an authenticated
+--                 device session; the trigger must be able to read restaurants
+--                 regardless of that session's RLS context.
+--
+-- Without SECURITY DEFINER on order_business_day(), the trigger would call
+-- it as the inserting role, which may have no SELECT access on restaurants
+-- (anon lost table-level SELECT in migration 048; authenticated is subject
+-- to RLS). SECURITY DEFINER means the function always executes as its owner
+-- (postgres) and can read the restaurants row unconditionally.
+--
 -- Failure safety (trigger)
 -- ------------------------
 -- The BEFORE INSERT trigger wraps its entire body in EXCEPTION
@@ -71,7 +89,7 @@ RETURNS date
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   v_tz         text;
@@ -127,7 +145,7 @@ CREATE OR REPLACE FUNCTION public.trg_orders_set_business_day()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = public, pg_temp
 AS $$
 BEGIN
   BEGIN
@@ -172,3 +190,17 @@ AND    created_at   IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_orders_restaurant_business_day
   ON public.orders (restaurant_id, business_day);
+
+
+-- ── 6. Verification (run manually after migration, do not execute here) ───────
+--
+-- Check that no row was left with a null business_day after backfill.
+-- missing_with_ts = 0 means every row that had a created_at was stamped.
+-- A non-zero missing_no_ts is acceptable: those rows had no timestamp to
+-- compute from and the trigger will stamp new inserts going forward.
+--
+-- SELECT
+--   COUNT(*) FILTER (WHERE business_day IS NULL AND created_at IS NOT NULL) AS missing_with_ts,
+--   COUNT(*) FILTER (WHERE business_day IS NULL AND created_at IS NULL)     AS missing_no_ts,
+--   COUNT(*)                                                                 AS total_rows
+-- FROM public.orders;
