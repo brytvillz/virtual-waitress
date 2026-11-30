@@ -608,7 +608,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
               <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
               {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
             </div>
-            {table && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
+            {table && restaurant && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
           </div>
           <div className="mag-header-right">
             {SHOW_HEADER_SIGNIN && <a href="https://dashboard.virtualwaitress.com" className="mag-header-signin">Sign In</a>}
@@ -657,7 +657,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         </div>
 
         {/* ── Action bar ────────────────────────────────────────────── */}
-        <div className="action-bar">
+        {restaurant && <div className="action-bar">
           {menuData?.restaurant.allow_call_waiter && (
             <button
               className="call-waiter-btn"
@@ -681,7 +681,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           ) : (
             <span className="browse-only-notice">To order, please call your waiter.</span>
           )}
-        </div>
+        </div>}
 
         {/* ── WhatsApp contact ────────────────────────────────────────── */}
         {restaurant?.whatsapp && (
