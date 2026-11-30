@@ -255,8 +255,11 @@ body {
 .restaurant-tagline {
   font-size: 0.74rem;
   color: var(--tagline-color);
-  margin-top: 3px;
+  margin-top: 2px;
   letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .table-badge {
@@ -1878,7 +1881,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  height: 52px;
+  min-height: 52px;
   background: rgba(13,13,13,0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -1896,6 +1899,12 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  overflow: hidden;
+}
+
+.mag-header-venue {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 

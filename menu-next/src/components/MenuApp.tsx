@@ -604,7 +604,10 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         {/* ── Compact sticky header ──────────────────────────────────── */}
         <header className="mag-header">
           <div className="mag-header-left">
-            <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
+            <div className="mag-header-venue">
+              <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
+              {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
+            </div>
             {table && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
           </div>
           <div className="mag-header-right">
