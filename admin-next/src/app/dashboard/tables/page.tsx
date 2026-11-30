@@ -123,12 +123,6 @@ export default function TablesPage() {
     if (!restaurant) return;
     const num = parseInt(tableNumber);
     if (!num || num < 1) { setAddError('Enter a valid table number.'); return; }
-    const trialActive = restaurant.trial_ends_at && new Date(restaurant.trial_ends_at) > new Date();
-    const isPro = restaurant.plan === 'pro' && restaurant.plan_status === 'active';
-    if (!isPro && !trialActive && tables.length >= 5) {
-      setAddError('Upgrade to Pro for unlimited tables — ₦9,900/month.');
-      return;
-    }
     setSaving(true);
     setAddError('');
     const supabase = createClient();

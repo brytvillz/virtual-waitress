@@ -18,20 +18,6 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* Locked dashboard — admin view-only mode after grace period */
-main[data-locked] button,
-main[data-locked] input,
-main[data-locked] select,
-main[data-locked] textarea,
-main[data-locked] [role="button"] {
-  pointer-events: none !important;
-  opacity: 0.4 !important;
-  cursor: not-allowed !important;
-}
-main[data-locked] form {
-  pointer-events: none !important;
-}
-
 /* iOS Safari zooms the page when a focused input has font-size < 16px.
    Raise all form fields to 1rem on mobile to prevent that. */
 @media screen and (max-width: 767px) {

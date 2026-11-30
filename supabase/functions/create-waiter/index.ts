@@ -11,8 +11,6 @@ const supabase = createClient(
   Deno.env.get("SB_SERVICE_ROLE_KEY")!
 );
 
-const STAFF_LIMITS: Record<string, number> = { free: 1, growth: 5 };
-
 function generateCode(): string {
   return `WTR-${Math.floor(1000 + Math.random() * 9000)}`;
 }
@@ -78,28 +76,6 @@ Deno.serve(async (req) => {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    }
-
-    // Enforce staff count limit per plan
-    const plan = (restaurant?.plan_status === "active") ? (restaurant?.plan || "free") : "free";
-    const limit = STAFF_LIMITS[plan]; // undefined = pro = unlimited
-
-    if (limit !== undefined) {
-      const { count } = await supabase
-        .from("staff")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurantId)
-        .eq("role", "waiter")
-        .is("suspended_at", null)
-        .is("removed_at", null);
-
-      if ((count || 0) >= limit) {
-        const planLabel = plan === "free" ? "Free plan (1 waiter)" : "Growth plan (5 waiters)";
-        return new Response(
-          JSON.stringify({ error: `Staff limit reached for your ${planLabel}. Upgrade to add more.` }),
-          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
     }
 
     // Generate unique access code

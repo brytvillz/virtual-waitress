@@ -64,7 +64,6 @@ export default function DashboardShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [emailBannerDismissed, setEmailBannerDismissed] = useState(false);
-  const [graceBannerDismissed, setGraceBannerDismissed] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [pendingCancelCount, setPendingCancelCount] = useState(0);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -264,59 +263,6 @@ export default function DashboardShell({
             </button>
           </header>
 
-          {/* Trial warning banner — admin only, days 7–14 */}
-          {isOwner && trialStatus?.type === 'trial-warning' && (
-            <div className={`flex items-center gap-3 px-4 py-3 border-b text-xs flex-wrap ${
-              trialStatus.daysLeft <= 3
-                ? 'bg-red-500/10 border-red-500/20 text-red-400'
-                : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
-            }`}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <span className="flex-1">
-                Your free trial ends in <strong>{trialStatus.daysLeft} day{trialStatus.daysLeft !== 1 ? 's' : ''}</strong>. Upgrade to Pro to keep full access — ₦9,900/month.
-              </span>
-              <a
-                href="mailto:support@virtualwaitress.com?subject=Upgrade to Pro"
-                className="underline hover:no-underline shrink-0 font-medium"
-              >
-                Upgrade now
-              </a>
-            </div>
-          )}
-
-          {/* Grace period banner — admin only, 2 days after trial ends */}
-          {isOwner && trialStatus?.type === 'expired-grace' && !graceBannerDismissed && (
-            <div className="flex items-center gap-3 px-4 py-3 bg-red-500/10 border-b border-red-500/20 text-red-400 text-xs flex-wrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <span className="flex-1">
-                Your 14-day trial has ended. Your dashboard locks in <strong>2 days</strong> — upgrade now to keep all features.{' '}
-                <a href="mailto:support@virtualwaitress.com?subject=Upgrade to Pro" className="underline hover:no-underline font-medium">Upgrade to Pro — ₦9,900/month</a>
-              </span>
-              <button onClick={() => setGraceBannerDismissed(true)} aria-label="Dismiss" className="text-red-400/60 hover:text-red-400 transition-colors shrink-0">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-              </button>
-            </div>
-          )}
-
-          {/* Locked banner — admin only, persistent after grace period */}
-          {isOwner && trialStatus?.type === 'locked' && (
-            <div className="flex items-center gap-3 px-4 py-3 bg-[#C41E3A]/10 border-b border-[#C41E3A]/25 text-[#e87a8a] text-xs flex-wrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-              <span className="flex-1">
-                Dashboard is <strong>view-only</strong>. Upgrade to Pro to unlock menus, orders, and all actions — ₦9,900/month.{' '}
-                <a href="mailto:support@virtualwaitress.com?subject=Upgrade to Pro" className="underline hover:no-underline font-medium">Upgrade now</a>
-              </span>
-            </div>
-          )}
-
           {/* Email confirmation banner */}
           {emailUnconfirmed && !emailBannerDismissed && (
             <div className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 text-amber-400 text-xs flex-wrap">
@@ -340,10 +286,7 @@ export default function DashboardShell({
           )}
 
           {/* Page content */}
-          <main
-            className="flex-1 overflow-auto"
-            {...(isOwner && trialStatus?.type === 'locked' ? { 'data-locked': 'true' } : {})}
-          >
+          <main className="flex-1 overflow-auto">
             {children}
           </main>
         </div>

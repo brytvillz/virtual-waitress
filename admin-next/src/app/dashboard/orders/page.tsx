@@ -55,15 +55,18 @@ const STATUS_META: Record<string, { label: string; dot: string; card: string }> 
   cancelled: { label: 'Cancelled', dot: 'bg-[#ff6b6b]',              card: 'border-[#ff6b6b]/10'                     },
 };
 
-const NEXT_STATUS: Partial<Record<string, string>> = {
+// Set to true to re-enable the Mark served button on order cards.
+const SHOW_MARK_SERVED = false;
+
+const NEXT_STATUS: Partial<Record<string, string>> = SHOW_MARK_SERVED ? {
   pending:   'served',
   preparing: 'served',
-};
+} : {};
 
-const NEXT_LABEL: Partial<Record<string, string>> = {
+const NEXT_LABEL: Partial<Record<string, string>> = SHOW_MARK_SERVED ? {
   pending:   'Mark served',
   preparing: 'Mark served',
-};
+} : {};
 
 const CANCEL_REASONS = [
   'Customer changed their mind',
