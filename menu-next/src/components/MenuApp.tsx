@@ -39,8 +39,7 @@ interface MenuItem {
 interface MenuCategory { id: string; name: string; emoji: string; image_url: string | null; items: MenuItem[] }
 interface RestaurantData {
   name: string; tagline: string; whatsapp: string; accentColor: string;
-  plan: string; plan_status: string;
-  plan_expires_at: string | null; menu_theme: string;
+  menu_theme: string;
   customer_ordering_enabled: boolean;
   allow_call_waiter: boolean;
 }
@@ -60,11 +59,6 @@ interface StoredOrder { id: string; table: string; placedAt: number }
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 function fmt(amount: number) { return '₦' + Number(amount).toLocaleString('en-NG'); }
-
-function isPaidPlan(r: RestaurantData) {
-  const notExpired = !r.plan_expires_at || new Date(r.plan_expires_at) > new Date();
-  return r.plan_status === 'active' && r.plan !== 'free' && notExpired;
-}
 
 function orderStatus(s: string) {
   if (s === 'preparing') return { label: 'Preparing', icon: '👨‍🍳', cls: 'status-preparing' };
@@ -180,7 +174,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const loadMenuData = useCallback(async (rid: string): Promise<MenuData> => {
     const [{ data: restaurant, error: rErr }, { data: categories, error: cErr }, { data: items, error: iErr }] =
       await Promise.all([
-        db.from('restaurants').select('*').eq('id', rid).single(),
+        db.from('restaurants').select('id, slug, name, tagline, whatsapp, accent_color, menu_theme, customer_ordering_enabled, allow_call_waiter, ada_name, ada_emoji, ada_welcome, ada_idle, timezone').eq('id', rid).single(),
         db.from('menu_categories').select('*').eq('restaurant_id', rid).order('sort_order'),
         db.from('menu_items').select('*').eq('restaurant_id', rid).order('sort_order'),
       ]);
@@ -199,9 +193,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         tagline:         restaurant!.tagline as string,
         whatsapp:        restaurant!.whatsapp as string,
         accentColor:     restaurant!.accent_color as string,
-        plan:            (restaurant!.plan as string)            || 'free',
-        plan_status:     (restaurant!.plan_status as string)     || 'inactive',
-        plan_expires_at: (restaurant!.plan_expires_at as string) || null,
         menu_theme:      (restaurant!.menu_theme as string)      || 'nightlife-dark',
         customer_ordering_enabled: (restaurant!.customer_ordering_enabled as boolean) ?? true,
         allow_call_waiter:         (restaurant!.allow_call_waiter as boolean)         ?? false,
@@ -579,7 +570,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   // ── Rendering helpers ──────────────────────────────────────────────────────────
 
   const restaurant      = menuData?.restaurant;
-  const paid            = restaurant ? isPaidPlan(restaurant) : false;
   const orderingEnabled = restaurant?.customer_ordering_enabled ?? true;
 
   function AddControl({ item }: { item: MenuItem }) {
@@ -771,8 +761,8 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           )}
         </div>
 
-        {/* ── Powered by badge (free plan) ────────────────────────────── */}
-        <div className={`vw-powered-badge${paid ? ' vw-badge-hidden' : ''}`}>
+        {/* ── Powered by badge ────────────────────────────────────────── */}
+        <div className="vw-powered-badge">
           <a
             href="https://virtualwaitress.com?ref=powered"
             target="_blank"
