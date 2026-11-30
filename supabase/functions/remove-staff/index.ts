@@ -44,13 +44,26 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Caller must be a manager at a restaurant.
+    // Load the caller's staff row to establish their restaurant_id.
     const { data: callerStaff } = await admin
       .from("staff")
       .select("role, restaurant_id")
       .eq("id", caller.id)
       .maybeSingle();
-    if (!callerStaff || callerStaff.role !== "manager") {
+    if (!callerStaff) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Only the restaurant owner may remove or delete staff.
+    const { data: ownerRow } = await admin
+      .from("restaurants")
+      .select("id")
+      .eq("id", callerStaff.restaurant_id)
+      .eq("owner_id", caller.id)
+      .maybeSingle();
+    if (!ownerRow) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
