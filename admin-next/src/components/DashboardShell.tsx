@@ -156,7 +156,7 @@ export default function DashboardShell({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-white.svg" alt="Virtual Waitress" className="h-5 w-auto shrink-0" />
           <div className="min-w-0 flex-1">
-            {isOwner && restaurant && ownedRestaurants.length > 1 ? (
+            {isOwner && restaurant ? (
               <LocationSwitcher
                 restaurant={restaurant}
                 ownedRestaurants={ownedRestaurants}
