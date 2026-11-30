@@ -227,6 +227,7 @@ export default function OrdersPage() {
       const { data: histRows } = await supabase
         .from('order_history')
         .select('order_id, change_type, field, old_value, new_value')
+        .eq('restaurant_id', restaurantId)
         .in('order_id', cancelledIds)
         .in('change_type', ['payment', 'cancellation']);
       const wasPayedSet = new Set<string>();

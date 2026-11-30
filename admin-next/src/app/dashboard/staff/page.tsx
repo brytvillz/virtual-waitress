@@ -162,7 +162,7 @@ export default function StaffPage() {
 
   async function handleRegenCode(staffId: string) {
     const supabase = createClient();
-    const { data: target } = await supabase.from('staff').select('suspended_at').eq('id', staffId).maybeSingle();
+    const { data: target } = await supabase.from('staff').select('suspended_at').eq('id', staffId).eq('restaurant_id', restaurant!.id).maybeSingle();
     if (target?.suspended_at) {
       alert('This account is suspended. Use Reactivate to restore access.');
       return;
@@ -244,13 +244,14 @@ export default function StaffPage() {
   async function checkRemoveEligibility(waiterId: string) {
     setRemoveEligibility(prev => ({ ...prev, [waiterId]: 'checking' }));
     const supabase = createClient();
+    const rid = restaurant!.id;
     const [{ count: c1 }, { count: c2 }, { count: c3 }, { count: c4 }, { count: c5 }] =
       await Promise.all([
-        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('handled_by', waiterId),
-        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('ordered_by', waiterId),
-        supabase.from('void_requests').select('id', { count: 'exact', head: true }).eq('requested_by', waiterId),
-        supabase.from('void_requests').select('id', { count: 'exact', head: true }).eq('decided_by', waiterId),
-        supabase.from('waiter_calls').select('id', { count: 'exact', head: true }).eq('acknowledged_by', waiterId),
+        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('restaurant_id', rid).eq('handled_by', waiterId),
+        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('restaurant_id', rid).eq('ordered_by', waiterId),
+        supabase.from('void_requests').select('id', { count: 'exact', head: true }).eq('restaurant_id', rid).eq('requested_by', waiterId),
+        supabase.from('void_requests').select('id', { count: 'exact', head: true }).eq('restaurant_id', rid).eq('decided_by', waiterId),
+        supabase.from('waiter_calls').select('id', { count: 'exact', head: true }).eq('restaurant_id', rid).eq('acknowledged_by', waiterId),
       ]);
     const canDelete = (c1 || 0) + (c2 || 0) + (c3 || 0) + (c4 || 0) + (c5 || 0) === 0;
     setRemoveEligibility(prev => ({ ...prev, [waiterId]: { canDelete } }));
