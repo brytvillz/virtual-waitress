@@ -1880,12 +1880,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  min-height: 52px;
-  background: rgba(13,13,13,0.88);
+  padding: 10px 16px;
+  background: var(--overlay-header);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid var(--header-border, rgba(255,255,255,0.06));
   transition: opacity 0.3s, transform 0.3s;
 }
 
@@ -1899,20 +1898,22 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  overflow: hidden;
+  min-width: 0;
+  flex: 1;
 }
 
 .mag-header-venue {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  min-width: 0;
+  flex: 1;
 }
 
 .mag-header-name {
   font-family: var(--serif, 'Playfair Display', Georgia, serif);
   font-size: 0.95rem;
   font-weight: 700;
-  color: #F0EDE8;
+  color: var(--name-color);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
