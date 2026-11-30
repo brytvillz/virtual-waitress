@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { createContext, useContext } from 'react';
+import { setActiveRestaurant } from '@/app/dashboard/actions';
 import type { User } from '@supabase/supabase-js';
 
 const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
@@ -53,11 +54,13 @@ export default function DashboardShell({
   user,
   restaurant,
   isOwner,
+  ownedRestaurants,
   children,
 }: {
   user: User;
   restaurant: Restaurant;
   isOwner: boolean;
+  ownedRestaurants: NonNullable<Restaurant>[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -152,10 +155,18 @@ export default function DashboardShell({
         <div className="flex items-center gap-2.5 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-white.svg" alt="Virtual Waitress" className="h-5 w-auto shrink-0" />
-          <div className="min-w-0">
-            <p className="text-[#F0EDE8] text-sm font-semibold truncate leading-tight">
-              {restaurant?.name ?? 'Virtual Waitress'}
-            </p>
+          <div className="min-w-0 flex-1">
+            {isOwner && restaurant && ownedRestaurants.length > 1 ? (
+              <LocationSwitcher
+                restaurant={restaurant}
+                ownedRestaurants={ownedRestaurants}
+                onClose={() => setMobileOpen(false)}
+              />
+            ) : (
+              <p className="text-[#F0EDE8] text-sm font-semibold truncate leading-tight">
+                {restaurant?.name ?? 'Virtual Waitress'}
+              </p>
+            )}
             <p className="text-[#4a4a4a] text-[10px] uppercase tracking-wider font-medium capitalize">
               {trialStatus?.type === 'pro'
                 ? 'Pro plan'
@@ -293,6 +304,172 @@ export default function DashboardShell({
       </div>
     </RestaurantContext.Provider>
     </CancelCountContext.Provider>
+  );
+}
+
+/* ── Location switcher ─────────────────────────────────────────────────────── */
+function LocationSwitcher({
+  restaurant,
+  ownedRestaurants,
+  onClose,
+}: {
+  restaurant: NonNullable<Restaurant>;
+  ownedRestaurants: NonNullable<Restaurant>[];
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [addName, setAddName] = useState('');
+  const [addLoading, setAddLoading] = useState(false);
+  const [addError, setAddError] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onDown(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setAdding(false);
+        setAddName('');
+        setAddError('');
+      }
+    }
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  async function switchTo(id: string) {
+    if (id === restaurant.id) { setOpen(false); return; }
+    await setActiveRestaurant(id);
+    setOpen(false);
+    onClose();
+    router.refresh();
+  }
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const name = addName.trim();
+    if (!name) return;
+    setAddLoading(true);
+    setAddError('');
+    try {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { setAddError('Session expired — refresh and try again.'); setAddLoading(false); return; }
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/add-location`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ restaurant_name: name }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok || result.error) {
+        setAddError(result.error ?? 'Failed to create location.');
+        return;
+      }
+      await setActiveRestaurant(result.restaurant.id);
+      setOpen(false);
+      setAdding(false);
+      setAddName('');
+      onClose();
+      router.refresh();
+    } catch {
+      setAddError('Network error — try again.');
+    } finally {
+      setAddLoading(false);
+    }
+  }
+
+  return (
+    <div className="relative" ref={containerRef}>
+      <button
+        onClick={() => { setOpen(o => !o); if (open) { setAdding(false); setAddError(''); } }}
+        className="flex items-center gap-1 w-full text-left"
+      >
+        <span className="text-[#F0EDE8] text-sm font-semibold truncate leading-tight flex-1 min-w-0">
+          {restaurant.name}
+        </span>
+        <svg
+          width="11" height="11" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+          className={`text-[#6B6570] shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="absolute top-[calc(100%+6px)] left-0 w-52 bg-[#1a1a1a] border border-white/[0.08] rounded-xl shadow-2xl z-50 overflow-hidden py-1">
+          {ownedRestaurants.map(r => (
+            <button
+              key={r.id}
+              onClick={() => switchTo(r.id)}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors"
+            >
+              <span className={`flex-1 text-sm truncate ${r.id === restaurant.id ? 'text-[#F0EDE8] font-medium' : 'text-[#9a9098]'}`}>
+                {r.name}
+              </span>
+              {r.id === restaurant.id && (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              )}
+            </button>
+          ))}
+
+          <div className="border-t border-white/[0.06] my-1" />
+
+          {adding ? (
+            <form onSubmit={handleAdd} className="p-3 flex flex-col gap-2">
+              <input
+                autoFocus
+                type="text"
+                value={addName}
+                onChange={e => setAddName(e.target.value)}
+                placeholder="Location name"
+                maxLength={80}
+                className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 w-full"
+              />
+              {addError && (
+                <p className="text-[#ff6b6b] text-xs leading-snug">{addError}</p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={addLoading || !addName.trim()}
+                  className="flex-1 bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-40 text-white text-xs font-semibold py-2 rounded-lg transition-colors"
+                >
+                  {addLoading ? 'Creating…' : 'Create'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAdding(false); setAddName(''); setAddError(''); }}
+                  className="px-3 text-[#6B6570] hover:text-[#9a9098] text-xs transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button
+              onClick={() => setAdding(true)}
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6570" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span className="text-[#6B6570] text-sm">Add location</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
