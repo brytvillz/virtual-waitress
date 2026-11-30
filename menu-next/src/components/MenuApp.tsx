@@ -50,10 +50,6 @@ interface AdaData {
 interface MenuData { restaurant: RestaurantData; ada: AdaData; categories: MenuCategory[] }
 interface OrderItem { qty: number; price: number; item_name: string }
 type OrderState = Record<string, OrderItem>;  // keyed by menu_item_id (uuid)
-interface MyOrder {
-  id: string; status: string; total: number; created_at: string; table_number: number;
-  order_items: { item_name: string; quantity: number; price: number }[];
-}
 interface StoredOrder { id: string; table: string; placedAt: number }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -93,14 +89,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [callWaiterDisabled, setCallWaiterDisabled]   = useState(false);
   const [placeOrderDisabled, setPlaceOrderDisabled]   = useState(false);
 
-  // ── Side menu ─────────────────────────────────────────────────────────────────
-  const [cmenuVisible, setCmenuVisible]   = useState(false);
-  const [cmenuOpen, setCmenuOpen]         = useState(false);
-
-  // ── My Orders ─────────────────────────────────────────────────────────────────
-  const [myOrderOpen, setMyOrderOpen]     = useState(false);
-  const [myOrders, setMyOrders]           = useState<MyOrder[]>([]);
-  const [myOrdersLoading, setMyOrdersLoading] = useState(false);
 
   // ── Accordion category ────────────────────────────────────────────────────────
   const [openCatId, setOpenCatId]         = useState<string | null>(null);
@@ -155,18 +143,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       });
       return id;
     });
-  }, []);
-
-  // ── Side menu open/close ──────────────────────────────────────────────────────
-
-  const openCmenu = useCallback(() => {
-    setCmenuVisible(true);
-    requestAnimationFrame(() => setCmenuOpen(true));
-  }, []);
-
-  const closeCmenu = useCallback(() => {
-    setCmenuOpen(false);
-    setTimeout(() => setCmenuVisible(false), 280);
   }, []);
 
   // ── Load menu data ─────────────────────────────────────────────────────────────
@@ -511,62 +487,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   // ── My orders ──────────────────────────────────────────────────────────────────
 
-  const loadMyOrders = useCallback(async () => {
-    if (!restaurantId) return;
-    setMyOrdersLoading(true);
-    try {
-      // Read placed order IDs from localStorage. Prune entries older than 24 hours.
-      // The list is per-restaurant so histories from different restaurants don't mix.
-      const lsKey = `vw_orders_${restaurantId}`;
-      let orderIds: string[] = [];
-      try {
-        const raw = localStorage.getItem(lsKey);
-        if (raw) {
-          const entries: StoredOrder[] = JSON.parse(raw);
-          const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-          const fresh = entries.filter(e => e.placedAt > cutoff);
-          if (fresh.length !== entries.length) {
-            try { localStorage.setItem(lsKey, JSON.stringify(fresh)); } catch (_) {}
-          }
-          orderIds = fresh.map(e => e.id);
-        }
-      } catch (_) { /* storage unavailable */ }
-
-      if (orderIds.length === 0) {
-        setMyOrders([]);
-        return;
-      }
-
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/table-orders`, {
-        method: 'POST',
-        headers: {
-          'Content-Type':  'application/json',
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ order_ids: orderIds }),
-      });
-      const { orders, error } = await res.json();
-      if (error || !res.ok) throw new Error(error || 'Failed');
-      setMyOrders(orders || []);
-    } catch {
-      setMyOrders([]);
-    } finally {
-      setMyOrdersLoading(false);
-    }
-  }, [restaurantId]);
-
-  const openMyOrders = useCallback(() => {
-    setMyOrderOpen(true);
-    loadMyOrders();
-  }, [loadMyOrders]);
-
-  // Poll for order status updates while the modal is open (15-second interval).
-  useEffect(() => {
-    if (!myOrderOpen) return;
-    const iv = setInterval(loadMyOrders, 15000);
-    return () => clearInterval(iv);
-  }, [myOrderOpen, loadMyOrders]);
-
   // ── Rendering helpers ──────────────────────────────────────────────────────────
 
   const restaurant      = menuData?.restaurant;
@@ -685,11 +605,10 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         <header className="mag-header">
           <div className="mag-header-left">
             <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
-            {table && <span className="mag-header-table">Table {table}</span>}
+            {table && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
           </div>
           <div className="mag-header-right">
             {SHOW_HEADER_SIGNIN && <a href="https://dashboard.virtualwaitress.com" className="mag-header-signin">Sign In</a>}
-            <button className="mag-header-menu-btn" onClick={openCmenu} aria-label="Open menu">☰</button>
           </div>
         </header>
 
@@ -761,6 +680,20 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           )}
         </div>
 
+        {/* ── WhatsApp contact ────────────────────────────────────────── */}
+        {restaurant?.whatsapp && (
+          <div className="vw-whatsapp-contact">
+            <a
+              href={`https://wa.me/${restaurant.whatsapp.replace(/[^0-9+]/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vw-whatsapp-link"
+            >
+              Any problem? Chat us on WhatsApp
+            </a>
+          </div>
+        )}
+
         {/* ── Powered by badge ────────────────────────────────────────── */}
         <div className="vw-powered-badge">
           <a
@@ -773,120 +706,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           </a>
         </div>
       </div>
-
-      {/* ── Customer side menu ────────────────────────────────────────── */}
-      {cmenuVisible && (
-        <div
-          className="cmenu-overlay"
-          onClick={closeCmenu}
-        />
-      )}
-      <nav
-        className={`cmenu-panel${cmenuVisible ? '' : ' admin-hidden'}${cmenuOpen ? ' open' : ''}`}
-        aria-label="Customer menu"
-      >
-        <div className="cmenu-header">
-          <div className="cmenu-restaurant">
-            <p className="cmenu-restaurant-name">{restaurant?.name ?? '—'}</p>
-            {table && <p className="cmenu-table-label">Table {table}</p>}
-          </div>
-          <button className="cmenu-close" onClick={closeCmenu} aria-label="Close menu">✕</button>
-        </div>
-        <div className="cmenu-body">
-          {orderingEnabled && (
-            <button
-              className="cmenu-item"
-              onClick={() => { closeCmenu(); openMyOrders(); }}
-            >
-              <span className="cmenu-item-icon">📋</span>
-              <span className="cmenu-item-label">My Orders</span>
-              <span className="cmenu-item-arrow">›</span>
-            </button>
-          )}
-          {menuData?.restaurant.allow_call_waiter && (
-            <button
-              className="cmenu-item"
-              onClick={() => { closeCmenu(); handleCallWaiter(); }}
-            >
-              <span className="cmenu-item-icon">📲</span>
-              <span className="cmenu-item-label">Call Waiter</span>
-              <span className="cmenu-item-arrow">›</span>
-            </button>
-          )}
-        </div>
-        <p className="cmenu-footer">Powered by Virtual Waitress</p>
-      </nav>
-
-      {/* ── My Orders modal ───────────────────────────────────────────── */}
-      {myOrderOpen && (
-        <div
-          className="my-order-overlay"
-          onClick={e => { if (e.target === e.currentTarget) setMyOrderOpen(false); }}
-        >
-          <div className="my-order-card">
-            <div className="my-order-header">
-              <div className="my-order-header-left">
-                <span className="my-order-title">My Orders</span>
-                {table && <span className="my-order-table-pill">Table {table}</span>}
-              </div>
-              <div className="my-order-header-right">
-                <button className="my-order-refresh-icon" onClick={loadMyOrders} type="button" title="Refresh">↻</button>
-                <button className="my-order-close" onClick={() => setMyOrderOpen(false)} type="button">✕</button>
-              </div>
-            </div>
-
-            <div id="myOrderContent">
-              {myOrdersLoading ? (
-                <p className="my-order-empty">Loading…</p>
-              ) : myOrders.length === 0 ? (
-                <div className="my-order-empty-state">
-                  <p className="my-order-empty-icon">🍽️</p>
-                  <p className="my-order-empty-text">No orders yet at this table.</p>
-                  <p className="my-order-empty-sub">Tap Add on any dish to start your order.</p>
-                </div>
-              ) : (
-                <>
-                  {myOrders.map(order => {
-                    const { label, icon, cls } = orderStatus(order.status);
-                    const time = new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    return (
-                      <div key={order.id} className={`my-order-block${order.status === 'cancelled' ? ' my-order-block-cancelled' : ''}`}>
-                        <div className="my-order-block-header">
-                          <div className="my-order-status-group">
-                            <span className={`my-order-status ${cls}`}>{icon} {label}</span>
-                            <span className="my-order-time">{time}</span>
-                          </div>
-                          <span className="my-order-subtotal">₦{order.total.toLocaleString()}</span>
-                        </div>
-                        <div className="my-order-items">
-                          {(order.order_items || []).map((item, idx) => (
-                            <div key={idx} className="my-order-item-row">
-                              <span className="my-order-item-name">
-                                <span className="my-order-item-qty">{item.quantity}×</span> {item.item_name}
-                              </span>
-                              <span className="my-order-item-price">₦{(item.quantity * item.price).toLocaleString()}</span>
-                            </div>
-                          ))}
-                        </div>
-                        {order.status === 'cancelled' && (
-                          <div className="my-order-cancelled-notice">
-                            This order was cancelled. Please speak to your waiter.
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <div className="my-order-total-row">
-                    <span>Total Bill</span>
-                    <span>₦{myOrders.reduce((s, o) => s + o.total, 0).toLocaleString()}</span>
-                  </div>
-                  <p className="my-order-hint">Tap ↻ to check for updates</p>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ── Order confirmation overlay ─────────────────────────────────── */}
       {orderConfirm && (
