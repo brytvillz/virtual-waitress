@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { orderLabel } from '@/lib/orderLabel';
 import { createClient } from '@/lib/supabase/client';
@@ -9,6 +9,8 @@ import RevenueChart from '@/components/RevenueChart';
 import OrdersChart from '@/components/OrdersChart';
 import CopyButton from '@/components/CopyButton';
 import GettingStarted from '@/components/GettingStarted';
+
+type Range = 'today' | 'last7' | 'thismonth' | 'lastmonth';
 
 type Order = {
   id: string;
@@ -41,39 +43,103 @@ function fmt(n: number) {
 function startOf(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).toISOString();
 }
-function last7Days(): DailyData[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return { date: d.toLocaleDateString('en-US', { weekday: 'short' }), revenue: 0, orders: 0 };
-  });
+
+// Derive today's business_day date string from the ends_at timestamptz.
+// Subtracting 12 hours from ends_at gives a moment that falls on the
+// correct local calendar date for all timezones where business_day_start
+// is between 00:00 and 12:00 local time.
+function todayBdFromWindow(endsAt: string): string {
+  return new Date(new Date(endsAt).getTime() - 12 * 3600 * 1000)
+    .toISOString()
+    .split('T')[0];
 }
-function trend(current: number, previous: number) {
-  if (previous === 0) return null;
-  const pct = Math.round(((current - previous) / previous) * 100);
-  return pct;
+
+function getRangeDates(range: Range, todayBd: string): { startDate: string; endDate: string } {
+  const today = new Date(todayBd + 'T12:00:00Z');
+  switch (range) {
+    case 'today':
+      return { startDate: todayBd, endDate: todayBd };
+    case 'last7': {
+      const start = new Date(today);
+      start.setUTCDate(start.getUTCDate() - 6);
+      return { startDate: start.toISOString().split('T')[0], endDate: todayBd };
+    }
+    case 'thismonth': {
+      const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+      return { startDate: start.toISOString().split('T')[0], endDate: todayBd };
+    }
+    case 'lastmonth': {
+      const y = today.getUTCFullYear();
+      const m = today.getUTCMonth();
+      return {
+        startDate: new Date(Date.UTC(y, m - 1, 1)).toISOString().split('T')[0],
+        endDate:   new Date(Date.UTC(y, m,     0)).toISOString().split('T')[0],
+      };
+    }
+  }
+}
+
+// Generate every date string in [startDate, endDate] inclusive.
+function buildDateRange(startDate: string, endDate: string): string[] {
+  const dates: string[] = [];
+  const cur = new Date(startDate + 'T12:00:00Z');
+  const end = new Date(endDate   + 'T12:00:00Z');
+  while (cur <= end) {
+    dates.push(cur.toISOString().split('T')[0]);
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+  return dates;
+}
+
+// Label for use in chart subtitles and section headings.
+function rangeLabel(range: Range): string {
+  if (range === 'today')     return 'today';
+  if (range === 'last7')     return 'last 7 days';
+  if (range === 'thismonth') return 'this month';
+  return 'last month';
+}
+
+// XAxis tick formatter for each range.
+// date arg is an ISO date string like '2026-11-30'.
+function getTickFormatter(range: Range): (d: string) => string {
+  if (range === 'today') return () => 'Today';
+  if (range === 'last7') {
+    return (d: string) =>
+      new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short' });
+  }
+  // This month / Last month: show day-of-month number only.
+  return (d: string) => String(new Date(d + 'T12:00:00Z').getUTCDate());
 }
 
 export default function AnalyticsPage() {
   const restaurant = useRestaurant();
   const [loading, setLoading] = useState(true);
-  // Paid today and unpaid today — both exclude cancelled orders (migration 021 columns)
-  const [paidTodayRevenue, setPaidTodayRevenue]   = useState(0);
-  const [paidTodayCount, setPaidTodayCount]       = useState(0);
-  const [unpaidTodayRevenue, setUnpaidTodayRevenue] = useState(0);
-  const [unpaidTodayCount, setUnpaidTodayCount]   = useState(0);
-  const [todayOrders, setTodayOrders] = useState(0); // excludes cancelled
-  const [yesterdayRevenue, setYesterdayRevenue] = useState(0);
-  const [yesterdayOrders, setYesterdayOrders] = useState(0);
-  const [totalOrders, setTotalOrders] = useState(0);
+  const [range, setRange] = useState<Range>('today');
+  const rangeRef = useRef<Range>('today');
+  useEffect(() => { rangeRef.current = range; }, [range]);
+
+  // Range-scoped figures (follow the range selector).
+  const [paidRevenue,    setPaidRevenue]    = useState(0);
+  const [paidCount,      setPaidCount]      = useState(0);
+  const [unpaidRevenue,  setUnpaidRevenue]  = useState(0);
+  const [unpaidCount,    setUnpaidCount]    = useState(0);
+  const [rangeOrderCount, setRangeOrderCount] = useState(0);
+
+  // All-time figures (independent of range).
+  const [totalOrders,  setTotalOrders]  = useState(0);
   const [totalRevenue, setTotalRevenue] = useState(0);
-  const [chartData, setChartData] = useState<DailyData[]>(last7Days());
-  const [staff, setStaff] = useState<Staff[]>([]);
-  const [waiterStats, setWaiterStats] = useState<Record<string, { orders: number; revenue: number }>>({});
-  const [counterStats, setCounterStats] = useState<{ orders: number; revenue: number }>({ orders: 0, revenue: 0 });
-  const [bestSellers, setBestSellers] = useState<{ name: string; qty: number; revenue: number }[]>([]);
+
+  const [chartData,    setChartData]    = useState<DailyData[]>([]);
+  const [staff,        setStaff]        = useState<Staff[]>([]);
+  const [waiterStats,  setWaiterStats]  = useState<
+    Record<string, { orders: number; revenue: number; paidRevenue: number }>
+  >({});
+  const [counterStats, setCounterStats] = useState<{
+    orders: number; revenue: number; paidRevenue: number;
+  }>({ orders: 0, revenue: 0, paidRevenue: 0 });
+  const [bestSellers,  setBestSellers]  = useState<{ name: string; qty: number; revenue: number }[]>([]);
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
-  const [todaysVoids, setTodaysVoids] = useState<VoidEntry[]>([]);
+  const [todaysVoids,  setTodaysVoids]  = useState<VoidEntry[]>([]);
   const [staffNameMap, setStaffNameMap] = useState<Record<string, string>>({});
   const [customerOrderingEnabled, setCustomerOrderingEnabled] = useState<boolean | null>(null);
 
@@ -86,7 +152,9 @@ export default function AnalyticsPage() {
       .eq('id', restaurant.id)
       .single()
       .then(({ data }) => {
-        setCustomerOrderingEnabled((data as { customer_ordering_enabled?: boolean } | null)?.customer_ordering_enabled ?? true);
+        setCustomerOrderingEnabled(
+          (data as { customer_ordering_enabled?: boolean } | null)?.customer_ordering_enabled ?? true
+        );
       });
   }, [restaurant?.id]);
 
@@ -101,15 +169,25 @@ export default function AnalyticsPage() {
     if (error) setCustomerOrderingEnabled(!value);
   }
 
+  // Reload data whenever restaurant or range changes.
+  // On mount, loading = true so the spinner shows until first load.
+  // On range change (after mount), we do not re-set loading, so old data
+  // stays visible while new data fetches — no flash.
+  useEffect(() => {
+    if (!restaurant) return;
+    load(restaurant.id, range);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restaurant?.id, range]);
+
+  // Realtime subscription (re-subscribes only when restaurant changes).
   useEffect(() => {
     if (!restaurant) return;
     const supabase = createClient();
     const rid = restaurant.id;
-    load(rid);
     let channel: ReturnType<typeof supabase.channel> | null = null;
 
     function onVisible() {
-      if (document.visibilityState === 'visible') load(rid);
+      if (document.visibilityState === 'visible') load(rid, rangeRef.current);
     }
     document.addEventListener('visibilitychange', onVisible);
 
@@ -125,7 +203,7 @@ export default function AnalyticsPage() {
       channel = supabase
         .channel(`dashboard-${rid}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders',
-            filter: `restaurant_id=eq.${rid}` }, () => load(rid))
+            filter: `restaurant_id=eq.${rid}` }, () => load(rid, rangeRef.current))
         .subscribe((status, err) => {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             console.error('[Realtime/dashboard] channel failed:', status, err);
@@ -138,44 +216,76 @@ export default function AnalyticsPage() {
       if (channel) supabase.removeChannel(channel);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurant]);
+  }, [restaurant?.id]);
 
-  async function load(restaurantId: string) {
+  async function load(restaurantId: string, activeRange: Range) {
     const supabase = createClient();
 
-    // Get the server-authoritative business day window (respects venue timezone
-    // and business_day_start so the boundary is correct even overnight).
+    // business_day_window gives us the timestamp bounds of today's business day.
+    // We use it for two purposes:
+    //   1. Derive today's business_day date string (for range calculations).
+    //   2. Keep the today's-voids section scoped by voided_at timestamp.
     const { data: winRows } = await supabase.rpc('business_day_window', { p_restaurant_id: restaurantId });
     type WinRow = { starts_at: string; ends_at: string };
     const win = Array.isArray(winRows) && winRows[0] ? winRows[0] as WinRow : null;
+
+    const todayBd = win?.ends_at
+      ? todayBdFromWindow(win.ends_at)
+      : new Date().toISOString().split('T')[0];
+
+    // For today's voids, we still filter by voided_at timestamp (voided_at has
+    // no business_day column, so we use the window timestamps directly).
     const winStart = win?.starts_at ?? startOf(new Date());
     const winEnd   = win?.ends_at   ?? startOf(new Date(Date.now() + 86400000));
-    const yesterdayStart = win
-      ? new Date(new Date(winStart).getTime() - 86400000).toISOString()
-      : startOf(new Date(Date.now() - 86400000));
-    const sevenDaysAgo = startOf(new Date(Date.now() - 6 * 86400000));
+
+    const { startDate, endDate } = getRangeDates(activeRange, todayBd);
 
     const [
-      { data: todayData },
-      { data: yesterdayData },
+      { data: rangeOrders },
       { data: allOrders, count: orderCount },
-      { data: orderItems },
+      { data: rangeItems },
       { data: recent },
       { data: staffList },
-      { data: sevenDayOrders },
       { data: voidItems },
     ] = await Promise.all([
-      // is_paid and status fetched to split paid/unpaid tiles and exclude cancelled (migration 021)
-      supabase.from('orders').select('total, handled_by, is_paid, status').eq('restaurant_id', restaurantId).gte('created_at', winStart).lt('created_at', winEnd),
-      supabase.from('orders').select('total, status').eq('restaurant_id', restaurantId).gte('created_at', yesterdayStart).lt('created_at', winStart),
-      // is_paid and status needed so totalRevenue counts paid non-cancelled orders only
-      supabase.from('orders').select('total, is_paid, status', { count: 'exact' }).eq('restaurant_id', restaurantId),
-      supabase.from('order_items').select('item_name, quantity, price, orders!inner(restaurant_id)').eq('orders.restaurant_id', restaurantId),
-      supabase.from('orders').select('id, total, status, table_number, tab_id, tab_number, created_at, handled_by, is_paid, order_items(item_name, quantity, price)').eq('restaurant_id', restaurantId).order('created_at', { ascending: false }).limit(10),
-      supabase.from('staff').select('id, name, role').eq('restaurant_id', restaurantId).order('name'),
-      // is_paid and status needed so chart revenue counts paid non-cancelled only
-      supabase.from('orders').select('total, created_at, handled_by, is_paid, status, source').eq('restaurant_id', restaurantId).gte('created_at', sevenDaysAgo),
-      // Voids today — joined through orders to scope by restaurant
+      // All orders in the selected range.  business_day is used for filtering
+      // so the boundary respects the restaurant's timezone and business_day_start.
+      supabase.from('orders')
+        .select('id, total, handled_by, is_paid, status, source, business_day')
+        .eq('restaurant_id', restaurantId)
+        .gte('business_day', startDate)
+        .lte('business_day', endDate),
+
+      // All-time orders — excludes cancelled so the tile count is meaningful.
+      // All-time revenue = paid + non-cancelled only (matches the original intent).
+      supabase.from('orders')
+        .select('total, is_paid, status', { count: 'exact' })
+        .eq('restaurant_id', restaurantId)
+        .neq('status', 'cancelled'),
+
+      // Best sellers in range — excludes voided items and cancelled orders.
+      supabase.from('order_items')
+        .select('item_name, quantity, price, item_status, orders!inner(restaurant_id, status, business_day)')
+        .eq('orders.restaurant_id', restaurantId)
+        .neq('item_status', 'voided')
+        .neq('orders.status', 'cancelled')
+        .gte('orders.business_day', startDate)
+        .lte('orders.business_day', endDate),
+
+      // Recent orders — always the last 10 by time, not range-scoped.
+      supabase.from('orders')
+        .select('id, total, status, table_number, tab_id, tab_number, created_at, handled_by, is_paid, order_items(item_name, quantity, price)')
+        .eq('restaurant_id', restaurantId)
+        .order('created_at', { ascending: false })
+        .limit(10),
+
+      supabase.from('staff')
+        .select('id, name, role')
+        .eq('restaurant_id', restaurantId)
+        .order('name'),
+
+      // Today's voids — scoped to the current business day by voided_at timestamp.
+      // Not range-dependent: voids always show today's removals.
       supabase.from('order_items')
         .select('id, item_name, quantity, price, void_reason, voided_while_served, voided_at, voided_by, orders!inner(restaurant_id)')
         .eq('orders.restaurant_id', restaurantId)
@@ -185,79 +295,91 @@ export default function AnalyticsPage() {
         .order('voided_at', { ascending: false }),
     ]);
 
-    // Split today's orders into paid / unpaid, both excluding cancelled.
-    // "Today's orders" count also excludes cancelled for the tile subtitles.
-    type TodayRow = { total: number; is_paid: boolean; status: string };
-    const todayRows = (todayData ?? []) as TodayRow[];
-    const todayActive = todayRows.filter(o => o.status !== 'cancelled');
-    const todayPaidRows   = todayActive.filter(o => o.is_paid);
-    const todayUnpaidRows = todayActive.filter(o => !o.is_paid);
+    // ── Range-scoped figures ───────────────────────────────────────────────────
 
-    setPaidTodayRevenue(todayPaidRows.reduce((s, o) => s + (o.total || 0), 0));
-    setPaidTodayCount(todayPaidRows.length);
-    setUnpaidTodayRevenue(todayUnpaidRows.reduce((s, o) => s + (o.total || 0), 0));
-    setUnpaidTodayCount(todayUnpaidRows.length);
-    setTodayOrders(todayActive.length);
+    type RangeOrder = {
+      id: string; total: number; handled_by: string;
+      is_paid: boolean; status: string; source: string; business_day: string;
+    };
+    const active = (rangeOrders ?? [] as RangeOrder[]).filter(
+      (o: RangeOrder) => o.status !== 'cancelled'
+    );
+    const paid   = active.filter(o => o.is_paid);
+    const unpaid = active.filter(o => !o.is_paid);
 
-    type YestRow = { total: number; status: string };
-    const yestRows  = (yesterdayData ?? []) as YestRow[];
-    const yestActive = yestRows.filter(o => o.status !== 'cancelled');
-    const yestRev   = yestActive.reduce((s, o) => s + (o.total || 0), 0);
-    setYesterdayRevenue(yestRev);
-    setYesterdayOrders(yestActive.length);
+    setPaidRevenue(paid.reduce((s, o) => s + (o.total || 0), 0));
+    setPaidCount(paid.length);
+    setUnpaidRevenue(unpaid.reduce((s, o) => s + (o.total || 0), 0));
+    setUnpaidCount(unpaid.length);
+    setRangeOrderCount(active.length);
 
-    // All-time revenue = paid, non-cancelled orders only; count stays unrestricted
-    type AllRow = { total: number; is_paid: boolean; status: string };
-    const allRev = (allOrders ?? [] as AllRow[])
-      .filter((o: AllRow) => o.is_paid && o.status !== 'cancelled')
-      .reduce((s: number, o: AllRow) => s + (o.total || 0), 0);
-    setTotalRevenue(allRev);
-    setTotalOrders(orderCount ?? 0);
+    // Build chart data: one slot per date in range, bucket by business_day.
+    const dateMap: Record<string, DailyData> = {};
+    buildDateRange(startDate, endDate).forEach(d => {
+      dateMap[d] = { date: d, revenue: 0, orders: 0 };
+    });
 
-    // 7-day chart:  revenue = paid, non-cancelled only;  orders = all non-cancelled
-    // Waiter stats: order value = all non-cancelled they handled (not filtered to paid —
-    //   this is the value of work they did, not cash they collected)
-    type SevenRow = { total: number; created_at: string; handled_by: string; is_paid: boolean; status: string; source: string };
-    const days = last7Days();
-    const ws: Record<string, { orders: number; revenue: number }> = {};
-    const cs = { orders: 0, revenue: 0 };
-    (sevenDayOrders ?? [] as SevenRow[]).forEach((o: SevenRow) => {
-      if (o.status === 'cancelled') return;
-      const label = new Date(o.created_at).toLocaleDateString('en-US', { weekday: 'short' });
-      const idx = days.findIndex(d => d.date === label);
-      if (idx !== -1) {
-        days[idx].orders++;
-        if (o.is_paid) days[idx].revenue += o.total || 0;
+    // Waiter / counter performance for the range.
+    const ws: Record<string, { orders: number; revenue: number; paidRevenue: number }> = {};
+    const cs = { orders: 0, revenue: 0, paidRevenue: 0 };
+
+    (active as RangeOrder[]).forEach(o => {
+      if (dateMap[o.business_day]) {
+        dateMap[o.business_day].orders++;
+        if (o.is_paid) dateMap[o.business_day].revenue += o.total || 0;
       }
       if (o.source === 'counter') {
         cs.orders++;
         cs.revenue += o.total || 0;
+        if (o.is_paid) cs.paidRevenue += o.total || 0;
       } else if (o.handled_by) {
-        if (!ws[o.handled_by]) ws[o.handled_by] = { orders: 0, revenue: 0 };
+        if (!ws[o.handled_by]) ws[o.handled_by] = { orders: 0, revenue: 0, paidRevenue: 0 };
         ws[o.handled_by].orders++;
         ws[o.handled_by].revenue += o.total || 0;
+        if (o.is_paid) ws[o.handled_by].paidRevenue += o.total || 0;
       }
     });
-    setChartData([...days]);
+
+    setChartData(Object.values(dateMap));
     setWaiterStats(ws);
     setCounterStats(cs);
-    setStaff((staffList ?? []).filter((s: Staff) => s.role === 'waiter'));
 
-    // Best sellers
+    // ── All-time figures ───────────────────────────────────────────────────────
+
+    type AllRow = { total: number; is_paid: boolean; status: string };
+    // orderCount already excludes cancelled (the query filters it out).
+    setTotalOrders(orderCount ?? 0);
+    // All-time revenue: paid, non-cancelled orders.
+    const allRev = (allOrders ?? [] as AllRow[])
+      .filter((o: AllRow) => o.is_paid)
+      .reduce((s: number, o: AllRow) => s + (o.total || 0), 0);
+    setTotalRevenue(allRev);
+
+    // ── Best sellers ───────────────────────────────────────────────────────────
+
     const totals: Record<string, { qty: number; revenue: number }> = {};
-    (orderItems ?? []).forEach((i: { item_name: string; quantity: number; price: number }) => {
-      if (!totals[i.item_name]) totals[i.item_name] = { qty: 0, revenue: 0 };
-      totals[i.item_name].qty += i.quantity;
-      totals[i.item_name].revenue += i.quantity * i.price;
-    });
-    setBestSellers(Object.entries(totals).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.qty - a.qty).slice(0, 5));
-    setRecentOrders((recent ?? []) as Order[]);
+    (rangeItems ?? []).forEach(
+      (i: { item_name: string; quantity: number; price: number }) => {
+        // Voided items and cancelled-order items already excluded by the query.
+        if (!totals[i.item_name]) totals[i.item_name] = { qty: 0, revenue: 0 };
+        totals[i.item_name].qty     += i.quantity;
+        totals[i.item_name].revenue += i.quantity * i.price;
+      }
+    );
+    setBestSellers(
+      Object.entries(totals)
+        .map(([name, v]) => ({ name, ...v }))
+        .sort((a, b) => b.qty - a.qty)
+        .slice(0, 5)
+    );
 
-    // Staff name map (all roles — voids can be by managers/owners too)
+    // ── Shared / static ───────────────────────────────────────────────────────
+
+    setRecentOrders((recent ?? []) as Order[]);
+    setStaff((staffList ?? []).filter((s: Staff) => s.role === 'waiter'));
     const nameMap: Record<string, string> = {};
     (staffList ?? []).forEach((s: Staff) => { nameMap[s.id] = s.name; });
     setStaffNameMap(nameMap);
-
     setTodaysVoids((voidItems ?? []) as VoidEntry[]);
     setLoading(false);
   }
@@ -266,10 +388,8 @@ export default function AnalyticsPage() {
     return <div className="flex items-center justify-center h-96 text-[#6B6570] text-sm">No restaurant found.</div>;
   }
 
-  const ordTrend  = trend(todayOrders, yesterdayOrders);
-  // revTrend not used: paid/unpaid tiles do not show a vs-yesterday trend
-  const totalOrdersLast7 = chartData.reduce((s, d) => s + d.orders, 0);
-  const totalRevLast7    = chartData.reduce((s, d) => s + d.revenue, 0);
+  const totalRevInRange  = paidRevenue + unpaidRevenue;
+  const tickFmt          = getTickFormatter(range);
 
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto">
@@ -336,58 +456,81 @@ export default function AnalyticsPage() {
         </div>
       ) : (
         <>
+          {/* Range selector */}
+          <div className="flex items-center justify-end mb-4">
+            <div className="inline-flex items-center gap-0.5 bg-[#161616] border border-white/[0.06] rounded-xl p-1">
+              {(['today', 'last7', 'thismonth', 'lastmonth'] as const).map(r => (
+                <button
+                  key={r}
+                  onClick={() => setRange(r)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                    range === r
+                      ? 'bg-[#C41E3A]/15 text-[#C41E3A]'
+                      : 'text-[#6B6570] hover:text-[#9a9098]'
+                  }`}
+                >
+                  {r === 'today' ? 'Today' :
+                   r === 'last7' ? 'Last 7 days' :
+                   r === 'thismonth' ? 'This month' : 'Last month'}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* KPI cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-            {/* Paid today — sum of is_paid=true, status != cancelled */}
+            {/* Paid revenue in range — is_paid=true, status != cancelled */}
             <KpiCard
-              label="Paid today"
-              value={fmt(paidTodayRevenue)}
-              sub={`${paidTodayCount} order${paidTodayCount !== 1 ? 's' : ''}`}
+              label={range === 'today' ? 'Paid today' : 'Paid'}
+              value={fmt(paidRevenue)}
+              sub={`${paidCount} order${paidCount !== 1 ? 's' : ''}`}
               accent
             />
-            {/* Unpaid today — sum of is_paid=false, status != cancelled */}
+            {/* Unpaid revenue in range — is_paid=false, status != cancelled */}
             <KpiCard
               label="Unpaid"
-              value={fmt(unpaidTodayRevenue)}
-              sub={`${unpaidTodayCount} order${unpaidTodayCount !== 1 ? 's' : ''}`}
+              value={fmt(unpaidRevenue)}
+              sub={`${unpaidCount} order${unpaidCount !== 1 ? 's' : ''}`}
             />
+            {/* Total revenue in range (paid + unpaid), with order count */}
             <KpiCard
-              label="7-day revenue"
-              value={fmt(totalRevLast7)}
-              sub={`${totalOrdersLast7} orders`}
+              label={range === 'today' ? 'Revenue today' : 'Revenue'}
+              value={fmt(totalRevInRange)}
+              sub={`${rangeOrderCount} order${rangeOrderCount !== 1 ? 's' : ''}`}
             />
+            {/* All-time orders — excludes cancelled; revenue = paid only */}
             <KpiCard
               label="All-time orders"
               value={totalOrders.toLocaleString()}
-              sub={fmt(totalRevenue) + ' total'}
+              sub={fmt(totalRevenue) + ' paid'}
             />
           </div>
 
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
 
-            {/* Revenue area chart — wider */}
+            {/* Revenue area chart */}
             <div className="lg:col-span-3 bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h2 className="text-[#F0EDE8] text-sm font-semibold">Revenue</h2>
-                  <p className="text-[#4a4a4a] text-xs mt-0.5">Last 7 days · Naira</p>
+                  <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range)} · Naira · paid only</p>
                 </div>
-                <span className="text-[#F0EDE8] text-lg font-bold">{fmt(totalRevLast7)}</span>
+                <span className="text-[#F0EDE8] text-lg font-bold">{fmt(paidRevenue)}</span>
               </div>
-              <RevenueChart data={chartData} />
+              <RevenueChart data={chartData} tickFormatter={tickFmt} />
             </div>
 
-            {/* Orders bar chart — narrower */}
+            {/* Orders bar chart */}
             <div className="lg:col-span-2 bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h2 className="text-[#F0EDE8] text-sm font-semibold">Orders</h2>
-                  <p className="text-[#4a4a4a] text-xs mt-0.5">Last 7 days</p>
+                  <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range)}</p>
                 </div>
-                <span className="text-[#F0EDE8] text-lg font-bold">{totalOrdersLast7}</span>
+                <span className="text-[#F0EDE8] text-lg font-bold">{rangeOrderCount}</span>
               </div>
-              <OrdersChart data={chartData} />
+              <OrdersChart data={chartData} tickFormatter={tickFmt} />
             </div>
           </div>
 
@@ -396,7 +539,10 @@ export default function AnalyticsPage() {
 
             {/* Staff performance */}
             <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">Staff Performance <span className="text-[#4a4a4a] font-normal">(7 days · order value handled)</span></h2>
+              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">
+                Staff Performance{' '}
+                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range)} · handled / paid)</span>
+              </h2>
               {staff.length === 0 ? (
                 <p className="text-[#4a4a4a] text-sm">No staff added yet.</p>
               ) : (
@@ -404,7 +550,7 @@ export default function AnalyticsPage() {
                   {staff
                     .sort((a, b) => (waiterStats[b.id]?.revenue ?? 0) - (waiterStats[a.id]?.revenue ?? 0))
                     .map((w, idx) => {
-                      const s = waiterStats[w.id] ?? { orders: 0, revenue: 0 };
+                      const s = waiterStats[w.id] ?? { orders: 0, revenue: 0, paidRevenue: 0 };
                       const maxRev = Math.max(...staff.map(st => waiterStats[st.id]?.revenue ?? 0), 1);
                       const barPct = Math.round((s.revenue / maxRev) * 100);
                       return (
@@ -419,10 +565,12 @@ export default function AnalyticsPage() {
                             </div>
                             <div className="text-right">
                               <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(s.revenue)}</p>
-                              <p className="text-[#6B6570] text-xs">{s.orders} order{s.orders !== 1 ? 's' : ''}</p>
+                              <p className="text-[#6B6570] text-xs">
+                                {s.orders} order{s.orders !== 1 ? 's' : ''}{' '}·{' '}
+                                <span className="text-emerald-400/70">{fmt(s.paidRevenue)} paid</span>
+                              </p>
                             </div>
                           </div>
-                          {/* Progress bar */}
                           <div className="ml-5 h-1 rounded-full bg-white/[0.05] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-[#C41E3A]/60 transition-all"
@@ -444,7 +592,10 @@ export default function AnalyticsPage() {
                         </div>
                         <div className="text-right">
                           <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(counterStats.revenue)}</p>
-                          <p className="text-[#6B6570] text-xs">{counterStats.orders} order{counterStats.orders !== 1 ? 's' : ''}</p>
+                          <p className="text-[#6B6570] text-xs">
+                            {counterStats.orders} order{counterStats.orders !== 1 ? 's' : ''}{' '}·{' '}
+                            <span className="text-emerald-400/70">{fmt(counterStats.paidRevenue)} paid</span>
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -455,7 +606,10 @@ export default function AnalyticsPage() {
 
             {/* Best sellers */}
             <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">Best Sellers <span className="text-[#4a4a4a] font-normal">(all time)</span></h2>
+              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">
+                Best Sellers{' '}
+                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range)} · excl. voided &amp; cancelled)</span>
+              </h2>
               {bestSellers.length === 0 ? (
                 <p className="text-[#4a4a4a] text-sm">No orders yet.</p>
               ) : (
@@ -489,7 +643,7 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          {/* Voids today */}
+          {/* Voids today — always scoped to current business day regardless of range */}
           {todaysVoids.length > 0 && (
             <div className="bg-[#161616] border border-red-500/10 rounded-2xl p-5">
               <div className="flex items-center justify-between mb-4">
@@ -582,12 +736,9 @@ export default function AnalyticsPage() {
   );
 }
 
-function KpiCard({ label, value, sub, trend: trendPct, accent }: {
-  label: string; value: string; sub: string; trend?: number | null; accent?: boolean;
+function KpiCard({ label, value, sub, accent }: {
+  label: string; value: string; sub: string; accent?: boolean;
 }) {
-  const up   = trendPct != null && trendPct > 0;
-  const down = trendPct != null && trendPct < 0;
-
   return (
     <div className={`bg-[#161616] border rounded-2xl p-4 md:p-5 relative overflow-hidden ${
       accent ? 'border-[#C41E3A]/20' : 'border-white/[0.06]'
@@ -598,16 +749,7 @@ function KpiCard({ label, value, sub, trend: trendPct, accent }: {
       <p className="text-[#6B6570] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
       <p className="text-[#F0EDE8] text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <div className="flex items-center gap-1.5 pl-1">
-        {trendPct != null ? (
-          <>
-            <span className={`text-xs font-semibold ${up ? 'text-emerald-400' : down ? 'text-[#ff6b6b]' : 'text-[#6B6570]'}`}>
-              {up ? '↑' : down ? '↓' : '—'} {Math.abs(trendPct)}%
-            </span>
-            <span className="text-[#4a4a4a] text-xs">{sub}</span>
-          </>
-        ) : (
-          <span className="text-[#4a4a4a] text-xs">{sub}</span>
-        )}
+        <span className="text-[#4a4a4a] text-xs">{sub}</span>
       </div>
     </div>
   );
@@ -629,19 +771,6 @@ function PaymentCell({ order }: { order: Order }) {
     <span className="inline-flex items-center gap-1">
       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
       <span className="text-amber-400 text-xs font-semibold">Unpaid</span>
-    </span>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const styles: Record<string, string> = {
-    served:    'bg-emerald-500/10 text-emerald-400',
-    pending:   'bg-amber-500/10 text-amber-400',
-    cancelled: 'bg-red-500/10 text-red-400',
-  };
-  return (
-    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium capitalize ${styles[status] ?? 'bg-white/5 text-[#6B6570]'}`}>
-      {status}
     </span>
   );
 }

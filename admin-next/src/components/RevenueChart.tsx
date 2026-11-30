@@ -17,7 +17,17 @@ function fmt(n: number) {
   return '₦' + n;
 }
 
-export default function RevenueChart({ data }: { data: DataPoint[] }) {
+export default function RevenueChart({
+  data,
+  tickFormatter,
+}: {
+  data: DataPoint[];
+  tickFormatter?: (d: string) => string;
+}) {
+  // For <= 7 points show every label; for longer ranges (~month) thin them
+  // to ~6 visible ticks so the axis stays readable.
+  const interval = data.length > 7 ? Math.floor(data.length / 6) : 0;
+
   return (
     <ResponsiveContainer width="100%" height={220}>
       <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
@@ -33,6 +43,8 @@ export default function RevenueChart({ data }: { data: DataPoint[] }) {
           tick={{ fill: '#4a4a4a', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
+          interval={interval}
+          tickFormatter={tickFormatter}
         />
         <YAxis
           tickFormatter={fmt}
@@ -51,6 +63,7 @@ export default function RevenueChart({ data }: { data: DataPoint[] }) {
           labelStyle={{ color: '#9a9098', fontSize: 12, marginBottom: 4 }}
           itemStyle={{ color: '#F0EDE8', fontSize: 13, fontWeight: 600 }}
           formatter={(value) => [fmt(Number(value)), 'Revenue']}
+          labelFormatter={tickFormatter ? (d) => tickFormatter(d) : undefined}
           cursor={{ stroke: 'rgba(255,255,255,0.06)' }}
         />
         <Area

@@ -13,8 +13,16 @@ import {
 
 type DataPoint = { date: string; orders: number };
 
-export default function OrdersChart({ data }: { data: DataPoint[] }) {
+export default function OrdersChart({
+  data,
+  tickFormatter,
+}: {
+  data: DataPoint[];
+  tickFormatter?: (d: string) => string;
+}) {
   const max = Math.max(...data.map(d => d.orders), 1);
+  // Thin axis labels for month views (~6 visible ticks).
+  const interval = data.length > 7 ? Math.floor(data.length / 6) : 0;
 
   return (
     <ResponsiveContainer width="100%" height={180}>
@@ -25,6 +33,8 @@ export default function OrdersChart({ data }: { data: DataPoint[] }) {
           tick={{ fill: '#4a4a4a', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
+          interval={interval}
+          tickFormatter={tickFormatter}
         />
         <YAxis
           allowDecimals={false}
@@ -43,6 +53,7 @@ export default function OrdersChart({ data }: { data: DataPoint[] }) {
           labelStyle={{ color: '#9a9098', fontSize: 12, marginBottom: 4 }}
           itemStyle={{ color: '#F0EDE8', fontSize: 13, fontWeight: 600 }}
           formatter={(value) => [Number(value), 'Orders']}
+          labelFormatter={tickFormatter ? (d) => tickFormatter(d) : undefined}
           cursor={{ fill: 'rgba(255,255,255,0.03)' }}
         />
         <Bar dataKey="orders" radius={[6, 6, 0, 0]}>
