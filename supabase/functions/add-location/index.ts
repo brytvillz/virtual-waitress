@@ -11,7 +11,7 @@ const supabase = createClient(
   Deno.env.get("SB_SERVICE_ROLE_KEY")!
 );
 
-const MAX_LOCATIONS: Record<string, number> = { free: 1, growth: 1, pro: 3 };
+const MAX_LOCATIONS: Record<string, number> = { free: 1, growth: 1 };
 
 function toSlug(name: string): string {
   return name
@@ -69,13 +69,16 @@ Deno.serve(async (req) => {
     // Plan is taken from the primary (first) restaurant
     const primary = ownedRestaurants[0];
     const plan = (primary.plan_status === "active") ? (primary.plan || "free") : "free";
-    const maxLocations = MAX_LOCATIONS[plan] ?? 1;
 
-    if (ownedRestaurants.length >= maxLocations) {
-      return new Response(
-        JSON.stringify({ error: `Your ${plan} plan allows up to ${maxLocations} location${maxLocations > 1 ? "s" : ""}. Upgrade to Pro to add more.` }),
-        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    // Pro has no location limit. Free and growth are capped at 1.
+    if (plan !== "pro") {
+      const maxLocations = MAX_LOCATIONS[plan] ?? 1;
+      if (ownedRestaurants.length >= maxLocations) {
+        return new Response(
+          JSON.stringify({ error: `Your ${plan} plan allows up to ${maxLocations} location${maxLocations > 1 ? "s" : ""}. Upgrade to Pro to add more.` }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
     }
 
     // Generate unique slug
