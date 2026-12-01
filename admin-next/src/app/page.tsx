@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
+import PricingSection from '@/components/PricingSection';
 
 export const metadata = {
   title: 'Virtual Waitress — Digital Menu & Ordering for Nigerian Restaurants',
@@ -70,7 +71,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          <p className="text-[#4a4a4a] text-sm mt-4">14 days free · Then ₦9,900/month · Cancel anytime</p>
+          <p className="text-[#4a4a4a] text-sm mt-4">14 days free · Cancel anytime</p>
         </div>
       </section>
 
@@ -223,56 +224,7 @@ export default async function Home() {
       </section>
 
       {/* ── Pricing ──────────────────────────────────────────────────── */}
-      <section className="py-24">
-        <div className="max-w-lg mx-auto px-5 text-center">
-          <p className="text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
-          <h2 className="text-2xl sm:text-3xl font-bold mb-12">Simple pricing. No surprises.</h2>
-
-          <div className="bg-[#161616] border border-[#C41E3A]/30 rounded-2xl overflow-hidden">
-            {/* Trial badge */}
-            <div className="bg-[#C41E3A] py-2">
-              <p className="text-white text-sm font-bold tracking-wide">14 DAYS FREE — NO CREDIT CARD</p>
-            </div>
-
-            <div className="p-8">
-              <p className="text-[#6B6570] text-sm mb-4">Pro plan</p>
-              <div className="flex items-baseline justify-center gap-1 mb-2">
-                <span className="text-[#F0EDE8] text-5xl font-black">₦9,900</span>
-                <span className="text-[#6B6570] text-base">/month</span>
-              </div>
-              <p className="text-[#6B6570] text-sm mb-8">Billed monthly · Cancel anytime</p>
-
-              <ul className="text-left space-y-3 mb-8">
-                {[
-                  'Unlimited menu items & categories',
-                  'Unlimited tables',
-                  'Live order dashboard',
-                  'AI description generator',
-                  'QR code generation',
-                  'Staff & waiter management',
-                  'Custom restaurant branding',
-                  'Priority support',
-                ].map((f, i) => (
-                  <li key={i} className="flex items-center gap-3 text-sm text-[#9a9098]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href="/signup"
-                className="block w-full bg-[#C41E3A] hover:bg-[#a01830] text-white font-bold py-4 rounded-xl text-base transition-colors text-center"
-              >
-                Start your free trial →
-              </Link>
-              <p className="text-[#4a4a4a] text-xs mt-3">Free for 14 days. We&apos;ll remind you before it ends.</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PricingSection />
 
       {/* ── Final CTA ────────────────────────────────────────────────── */}
       <section className="bg-[#C41E3A] py-20">
