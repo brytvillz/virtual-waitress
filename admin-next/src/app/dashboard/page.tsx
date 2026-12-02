@@ -554,21 +554,26 @@ export default function AnalyticsPage() {
                       const maxRev = Math.max(...staff.map(st => waiterStats[st.id]?.revenue ?? 0), 1);
                       const barPct = Math.round((s.revenue / maxRev) * 100);
                       return (
-                        <div key={w.id}>
+                        <Link key={w.id} href={`/dashboard/staff/${w.id}`} className="block group rounded-xl hover:bg-white/[0.03] transition-colors -mx-2 px-2 py-1.5">
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-2">
                               <span className="text-[#4a4a4a] text-xs w-3">{idx + 1}</span>
                               <div className="w-7 h-7 rounded-full bg-brand/15 flex items-center justify-center shrink-0">
                                 <span className="text-brand text-xs font-bold">{w.name.charAt(0).toUpperCase()}</span>
                               </div>
-                              <p className="text-[#F0EDE8] text-sm font-medium">{w.name}</p>
+                              <p className="text-[#F0EDE8] text-sm font-medium group-hover:underline">{w.name}</p>
                             </div>
-                            <div className="text-right">
-                              <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(s.revenue)}</p>
-                              <p className="text-[#6B6570] text-xs">
-                                {s.orders} order{s.orders !== 1 ? 's' : ''}{' '}·{' '}
-                                <span className="text-emerald-400/70">{fmt(s.paidRevenue)} paid</span>
-                              </p>
+                            <div className="flex items-center gap-2">
+                              <div className="text-right">
+                                <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(s.revenue)}</p>
+                                <p className="text-[#6B6570] text-xs">
+                                  {s.orders} order{s.orders !== 1 ? 's' : ''}{' '}·{' '}
+                                  <span className="text-emerald-400/70">{fmt(s.paidRevenue)} paid</span>
+                                </p>
+                              </div>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#4a4a4a] group-hover:text-[#9a9098] transition-colors shrink-0">
+                                <polyline points="9 18 15 12 9 6"/>
+                              </svg>
                             </div>
                           </div>
                           <div className="ml-5 h-1 rounded-full bg-white/[0.05] overflow-hidden">
@@ -577,7 +582,7 @@ export default function AnalyticsPage() {
                               style={{ width: `${barPct}%` }}
                             />
                           </div>
-                        </div>
+                        </Link>
                       );
                     })}
                   {counterStats.orders > 0 && (

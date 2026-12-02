@@ -62,6 +62,10 @@ export default function StaffPage() {
   const [removing, setRemoving] = useState<Record<string, boolean>>({});
   const [removeWarning, setRemoveWarning] = useState<string | null>(null);
   const [removeEligibility, setRemoveEligibility] = useState<Record<string, { canDelete: boolean } | 'checking'>>({});
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
+  const [editNameValue, setEditNameValue] = useState('');
+  const [editNameSaving, setEditNameSaving] = useState(false);
+  const [editNameError, setEditNameError] = useState('');
 
   const load = useCallback(async (restaurantId: string, tz: string) => {
     const supabase = createClient();
@@ -159,6 +163,26 @@ export default function StaffPage() {
     } finally {
       setCreating(false);
     }
+  }
+
+  async function handleSaveName(member: StaffMember) {
+    const name = editNameValue.trim();
+    if (!name) return;
+    setEditNameSaving(true);
+    setEditNameError('');
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('staff')
+      .update({ name })
+      .eq('id', member.id)
+      .eq('restaurant_id', restaurant!.id);
+    if (error) {
+      setEditNameError('Failed to save — try again.');
+    } else {
+      setEditingNameId(null);
+      await load(restaurant!.id, restaurant!.timezone ?? 'Africa/Lagos');
+    }
+    setEditNameSaving(false);
   }
 
   async function handleRegenCode(staffId: string) {
@@ -457,12 +481,53 @@ export default function StaffPage() {
                       </span>
                     </div>
                     <div>
-                      <Link
-                        href={`/dashboard/staff/${member.id}`}
-                        className={`text-sm font-semibold hover:underline ${isSuspended ? 'text-[#555]' : 'text-[#F0EDE8]'}`}
-                      >
-                        {member.name || 'Unnamed'}
-                      </Link>
+                      {editingNameId === member.id ? (
+                        <form
+                          onSubmit={e => { e.preventDefault(); handleSaveName(member); }}
+                          className="flex items-center gap-1.5"
+                        >
+                          <input
+                            type="text"
+                            value={editNameValue}
+                            onChange={e => setEditNameValue(e.target.value)}
+                            autoFocus
+                            className="bg-[#111] border border-brand/40 rounded-lg px-2.5 py-1 text-[#F0EDE8] text-sm font-semibold outline-none focus:border-brand/70 transition-colors w-36"
+                          />
+                          <button
+                            type="submit"
+                            disabled={editNameSaving || !editNameValue.trim()}
+                            className="text-xs font-semibold text-brand border border-brand/30 hover:bg-brand/10 px-2 py-1 rounded-lg transition-colors disabled:opacity-50"
+                          >
+                            {editNameSaving ? '…' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setEditingNameId(null); setEditNameError(''); }}
+                            className="text-[#6B6570] text-xs px-1.5 py-1 rounded-lg hover:text-[#9a9098] transition-colors"
+                          >
+                            ✕
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="flex items-center gap-1.5">
+                          <span className={`text-sm font-semibold ${isSuspended ? 'text-[#555]' : 'text-[#F0EDE8]'}`}>
+                            {member.name || 'Unnamed'}
+                          </span>
+                          <button
+                            onClick={() => { setEditingNameId(member.id); setEditNameValue(member.name); setEditNameError(''); }}
+                            className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-0.5"
+                            title="Edit name"
+                          >
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                              <path d="m18.5 2.5 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                            </svg>
+                          </button>
+                        </div>
+                      )}
+                      {editNameError && editingNameId === member.id && (
+                        <p className="text-[#ff6b6b] text-xs mt-1">{editNameError}</p>
+                      )}
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-[#555]' : 'bg-brand/10 text-brand'}`}>
                           waiter
@@ -476,12 +541,20 @@ export default function StaffPage() {
                     </div>
                   </div>
 
-                  {!isSuspended && (
-                    <div className="text-right shrink-0">
-                      <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(stats.revenue)}</p>
-                      <p className="text-[#6B6570] text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
-                    </div>
-                  )}
+                  <div className="shrink-0 flex flex-col items-end gap-2">
+                    <Link
+                      href={`/dashboard/staff/${member.id}`}
+                      className="text-xs font-semibold text-[#9a9098] hover:text-[#F0EDE8] border border-white/[0.08] hover:bg-white/[0.04] px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                    >
+                      View report →
+                    </Link>
+                    {!isSuspended && (
+                      <div className="text-right">
+                        <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(stats.revenue)}</p>
+                        <p className="text-[#6B6570] text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {!isSuspended && SHOW_TABLES && (
