@@ -63,6 +63,15 @@ export default function MenuPage() {
   const [applyingTemplate, setApplyingTemplate] = useState(false);
   const [categoryModal, setCategoryModal] = useState<CategoryModalState>({ open: false });
   const [itemModal, setItemModal] = useState<ItemModalState>({ open: false });
+  const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
+
+  function toggleCategory(catId: string) {
+    setOpenCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(catId)) next.delete(catId); else next.add(catId);
+      return next;
+    });
+  }
 
   // Scan state
   const [scanOpen, setScanOpen] = useState(false);
@@ -423,12 +432,21 @@ export default function MenuPage() {
             return (
               <div key={cat.id} className="bg-[#161616] border border-white/[0.06] rounded-2xl overflow-hidden">
                 {/* Category header */}
-                <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-white/[0.05]">
-                  <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`flex items-center justify-between px-4 sm:px-5 py-3.5 ${openCategories.has(cat.id) ? 'border-b border-white/[0.05]' : ''}`}>
+                  <button
+                    onClick={() => toggleCategory(cat.id)}
+                    className="flex items-center gap-2.5 flex-1 min-w-0 text-left"
+                  >
                     <CategoryBadge name={cat.name} />
                     <span className="text-[#F0EDE8] font-semibold text-sm sm:text-base truncate">{cat.name}</span>
                     <span className="text-[#4a4a4a] text-xs shrink-0">{catItems.length}</span>
-                  </div>
+                    <svg
+                      width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                      className={`ml-1 text-[#4a4a4a] shrink-0 transition-transform duration-200 ${openCategories.has(cat.id) ? 'rotate-90' : ''}`}
+                    >
+                      <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                  </button>
                   <div className="flex gap-2 ml-3 shrink-0">
                     <button
                       onClick={() => setCategoryModal({ open: true, category: cat })}
@@ -445,6 +463,7 @@ export default function MenuPage() {
                   </div>
                 </div>
 
+                {openCategories.has(cat.id) && (<>
                 {/* Items */}
                 <div className="divide-y divide-white/[0.04]">
                   {catItems.length === 0 ? (
@@ -516,9 +535,17 @@ export default function MenuPage() {
                     + Add item to {cat.name}
                   </button>
                 </div>
+                </>)}
               </div>
             );
           })}
+
+          <button
+            onClick={() => setCategoryModal({ open: true, category: null })}
+            className="border border-white/[0.1] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] text-sm font-medium px-5 py-3 rounded-xl transition-colors self-start"
+          >
+            + Category
+          </button>
         </div>
       )}
 
