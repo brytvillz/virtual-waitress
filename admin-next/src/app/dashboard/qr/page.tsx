@@ -27,6 +27,7 @@ export default function QrPage() {
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
 
   function toSlug(str: string) {
     return str.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -76,6 +77,90 @@ export default function QrPage() {
     const tableNums = tables.map(t => t.table_number).join(',');
     const params = new URLSearchParams({ r: slug, name, tagline, tables: tableNums });
     window.open(`${APP_ORIGIN}/qr-cards?${params.toString()}`, '_blank');
+  }
+
+  async function downloadQr() {
+    if (!menuUrl || !name) return;
+    setDownloading(true);
+    try {
+      const W = 1000;
+      const H = 1300;
+      const QR_SIZE = 700;
+      const PAD = 70;
+      const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif`;
+
+      // Fetch QR image: black on white, no built-in margin
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&margin=0&color=000000&bgcolor=ffffff&data=${encodeURIComponent(menuUrl)}`;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = () => reject(new Error('Failed to load QR image'));
+        img.src = qrSrc;
+      });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d')!;
+
+      // White background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      // Venue name: shrink to fit, then word-wrap
+      let fontSize = 72;
+      ctx.font = `bold ${fontSize}px ${FONT}`;
+      while (ctx.measureText(name).width > W - PAD * 2 && fontSize > 32) {
+        fontSize -= 4;
+        ctx.font = `bold ${fontSize}px ${FONT}`;
+      }
+      const lineHeight = fontSize * 1.25;
+      const words = name.split(' ');
+      const nameLines: string[] = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width > W - PAD * 2 && cur) {
+          nameLines.push(cur);
+          cur = w;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) nameLines.push(cur);
+
+      ctx.fillStyle = '#000000';
+      const nameY = 90;
+      nameLines.forEach((line, i) => ctx.fillText(line, W / 2, nameY + i * lineHeight));
+
+      // QR code
+      const qrY = nameY + nameLines.length * lineHeight + 60;
+      ctx.drawImage(img, (W - QR_SIZE) / 2, qrY, QR_SIZE, QR_SIZE);
+
+      // "Scan to see our menu"
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = `500 36px ${FONT}`;
+      ctx.fillText('Scan to see our menu', W / 2, qrY + QR_SIZE + 55);
+
+      // "Powered by Virtual Waitress"
+      ctx.fillStyle = '#999999';
+      ctx.font = `400 22px ${FONT}`;
+      ctx.fillText('Powered by Virtual Waitress', W / 2, H - 55);
+
+      // Trigger download
+      const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'venue';
+      const a = document.createElement('a');
+      a.download = `${safeName}-menu-qr.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    } catch {
+      alert('Download failed. Check your connection and try again.');
+    } finally {
+      setDownloading(false);
+    }
   }
 
   if (!restaurant) return null;
@@ -136,6 +221,18 @@ export default function QrPage() {
             </div>
             <p className="text-[#F0EDE8] text-sm font-semibold">Your menu code</p>
             <CopyButton text={menuUrl} label="Copy link" />
+            <button
+              onClick={downloadQr}
+              disabled={downloading}
+              className="flex items-center gap-1.5 justify-center w-full text-[#6B6570] hover:text-[#F0EDE8] text-xs font-medium border border-white/[0.06] hover:bg-white/[0.04] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              {downloading ? 'Downloading…' : 'Download card'}
+            </button>
           </div>
         </div>
       ) : tables.length === 0 ? (
