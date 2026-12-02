@@ -169,14 +169,14 @@ export default function LoginPage() {
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Password</span>
-                  <a href="/reset-password" className="text-[#6B6570] hover:text-[#C41E3A] text-xs transition-colors">Forgot password?</a>
+                  <a href="/reset-password" className="text-[#6B6570] hover:text-brand text-xs transition-colors">Forgot password?</a>
                 </div>
                 <div className="relative">
                   <input
@@ -186,7 +186,7 @@ export default function LoginPage() {
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete="current-password"
-                    className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                    className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                   />
                   <button
                     type="button"
@@ -208,7 +208,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-1 bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3 transition-colors"
+                className="mt-1 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3 transition-colors"
               >
                 {loading ? 'Signing in…' : 'Sign in'}
               </button>
@@ -235,7 +235,7 @@ export default function LoginPage() {
                   onChange={e => handleOtpInput(i, e.target.value)}
                   onKeyDown={e => handleOtpKey(i, e)}
                   onFocus={e => e.target.select()}
-                  className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-[#C41E3A]/60 transition-colors caret-transparent"
+                  className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
                 />
               ))}
             </div>
@@ -243,7 +243,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={handlePaste}
-              className="w-full text-[#C41E3A] text-sm font-medium py-1 mb-1 hover:underline transition-colors"
+              className="w-full text-brand text-sm font-medium py-1 mb-1 hover:underline transition-colors"
             >
               Paste code
             </button>
@@ -255,7 +255,7 @@ export default function LoginPage() {
             <button
               onClick={submitOtp}
               disabled={otpValue.length < 8 || verifying}
-              className="w-full mt-4 bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3 transition-colors"
+              className="w-full mt-4 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3 transition-colors"
             >
               {verifying ? 'Verifying…' : 'Verify and sign in'}
             </button>

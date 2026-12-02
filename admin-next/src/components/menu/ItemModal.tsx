@@ -169,7 +169,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="e.g. Egusi Soup"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
             />
           </label>
 
@@ -182,7 +182,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               value={price}
               onChange={e => setPrice(e.target.value)}
               placeholder="1500"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
             />
           </label>
 
@@ -192,11 +192,11 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               type="button"
               onClick={handleGenerate}
               disabled={generating}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#C41E3A]/30 bg-[#C41E3A]/5 text-[#C41E3A] text-xs font-medium hover:bg-[#C41E3A]/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-brand/30 bg-brand/5 text-brand text-xs font-medium hover:bg-brand/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {generating ? (
                 <>
-                  <span className="w-3 h-3 border border-[#C41E3A] border-t-transparent rounded-full animate-spin" />
+                  <span className="w-3 h-3 border border-brand border-t-transparent rounded-full animate-spin" />
                   Writing…
                 </>
               ) : (
@@ -222,7 +222,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               onChange={e => setDescription(e.target.value)}
               placeholder="Short description of the dish"
               rows={2}
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors resize-none"
+              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors resize-none"
             />
           </label>
 
@@ -234,7 +234,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               onChange={e => setAdaMessage(e.target.value)}
               placeholder="e.g. Egusi is loaded with protein — great with pounded yam! 💪"
               rows={2}
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors resize-none"
+              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors resize-none"
             />
           </label>
 
@@ -250,7 +250,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
                   onClick={() => setStation(val)}
                   className={`flex-1 py-2 rounded-xl text-sm font-medium border transition-colors ${
                     station === val
-                      ? 'bg-[#C41E3A]/15 border-[#C41E3A]/40 text-[#F0EDE8]'
+                      ? 'bg-brand/15 border-brand/40 text-[#F0EDE8]'
                       : 'border-white/[0.08] text-[#6B6570] hover:bg-white/[0.04]'
                   }`}
                 >
@@ -277,7 +277,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 py-3 rounded-xl bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+              className="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
             >
               {saving ? 'Saving…' : 'Save'}
             </button>

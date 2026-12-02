@@ -33,8 +33,8 @@ export default function RevenueChart({
       <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#C41E3A" stopOpacity={0.25} />
-            <stop offset="95%" stopColor="#C41E3A" stopOpacity={0} />
+            <stop offset="5%" stopColor="#1FA463" stopOpacity={0.25} />
+            <stop offset="95%" stopColor="#1FA463" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
@@ -69,11 +69,11 @@ export default function RevenueChart({
         <Area
           type="monotone"
           dataKey="revenue"
-          stroke="#C41E3A"
+          stroke="#1FA463"
           strokeWidth={2}
           fill="url(#revenueGrad)"
           dot={false}
-          activeDot={{ r: 4, fill: '#C41E3A', strokeWidth: 0 }}
+          activeDot={{ r: 4, fill: '#1FA463', strokeWidth: 0 }}
         />
       </AreaChart>
     </ResponsiveContainer>

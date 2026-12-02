@@ -19,7 +19,7 @@ export default async function Home() {
       <nav className="sticky top-0 z-50 bg-[#0a0a0a]/90 backdrop-blur border-b border-white/[0.06]">
         <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[8px] bg-[#C41E3A] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-[8px] bg-brand flex items-center justify-center shrink-0">
               <span className="text-white text-[9px] font-black tracking-wide">VW</span>
             </div>
             <span className="text-[#F0EDE8] font-bold text-sm tracking-tight">Virtual Waitress</span>
@@ -28,7 +28,7 @@ export default async function Home() {
             <Link href="/login" className="text-[#6B6570] hover:text-[#F0EDE8] text-sm font-medium transition-colors px-3 py-2">
               Log in
             </Link>
-            <Link href="/signup" className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+            <Link href="/signup" className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
               Start free trial
             </Link>
           </div>
@@ -38,17 +38,17 @@ export default async function Home() {
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         {/* Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#C41E3A]/10 blur-[100px] pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-brand/10 blur-[100px] pointer-events-none" />
 
         <div className="max-w-6xl mx-auto px-5 pt-24 pb-20 text-center relative">
-          <div className="inline-flex items-center gap-2 bg-[#C41E3A]/10 border border-[#C41E3A]/20 text-[#e87a8a] text-xs font-medium px-4 py-1.5 rounded-full mb-8">
-            <span className="w-1.5 h-1.5 bg-[#C41E3A] rounded-full" />
+          <div className="inline-flex items-center gap-2 bg-brand/10 border border-brand/20 text-[#e87a8a] text-xs font-medium px-4 py-1.5 rounded-full mb-8">
+            <span className="w-1.5 h-1.5 bg-brand rounded-full" />
             14-day free trial — no credit card required
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6 max-w-4xl mx-auto">
             Give every table its own<br />
-            <span className="text-[#C41E3A]">digital waiter.</span>
+            <span className="text-brand">digital waiter.</span>
           </h1>
 
           <p className="text-[#9a9098] text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -58,7 +58,7 @@ export default async function Home() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
             <Link
               href="/signup"
-              className="bg-[#C41E3A] hover:bg-[#a01830] text-white font-bold px-8 py-4 rounded-xl text-base transition-colors w-full sm:w-auto text-center"
+              className="bg-brand hover:bg-brand-hover text-white font-bold px-8 py-4 rounded-xl text-base transition-colors w-full sm:w-auto text-center"
             >
               Start your free trial →
             </Link>
@@ -85,7 +85,7 @@ export default async function Home() {
             {[
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                   </svg>
                 ),
@@ -94,7 +94,7 @@ export default async function Home() {
               },
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
                     <rect x="9" y="3" width="6" height="4" rx="1"/>
                     <path d="M9 12h6M9 16h4"/>
@@ -105,7 +105,7 @@ export default async function Home() {
               },
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -116,7 +116,7 @@ export default async function Home() {
               },
             ].map((item, i) => (
               <div key={i} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6">
-                <div className="w-10 h-10 rounded-xl bg-[#C41E3A]/10 flex items-center justify-center mb-4">
+                <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center mb-4">
                   {item.icon}
                 </div>
                 <h3 className="text-[#F0EDE8] font-semibold mb-2">{item.title}</h3>
@@ -154,7 +154,7 @@ export default async function Home() {
               },
             ].map((item, i) => (
               <div key={i} className="relative">
-                <span className="text-[#C41E3A]/20 text-7xl font-black leading-none absolute -top-4 -left-2 select-none">
+                <span className="text-brand/20 text-7xl font-black leading-none absolute -top-4 -left-2 select-none">
                   {item.step}
                 </span>
                 <div className="relative pt-8">
@@ -210,7 +210,7 @@ export default async function Home() {
             ].map((f, i) => (
               <div key={i} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
                 <div className="w-9 h-9 rounded-xl bg-[#1f1f1f] flex items-center justify-center mb-4">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d={f.icon}/>
                   </svg>
                 </div>
@@ -228,9 +228,9 @@ export default async function Home() {
           <p className="text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
           <h2 className="text-2xl sm:text-3xl font-bold mb-12">Simple pricing. No surprises.</h2>
 
-          <div className="bg-[#161616] border border-[#C41E3A]/30 rounded-2xl overflow-hidden">
+          <div className="bg-[#161616] border border-brand/30 rounded-2xl overflow-hidden">
             {/* Trial badge */}
-            <div className="bg-[#C41E3A] py-2">
+            <div className="bg-brand py-2">
               <p className="text-white text-sm font-bold tracking-wide">14 DAYS FREE — NO CREDIT CARD</p>
             </div>
 
@@ -254,7 +254,7 @@ export default async function Home() {
                   'Priority support',
                 ].map((f, i) => (
                   <li key={i} className="flex items-center gap-3 text-sm text-[#9a9098]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
                     {f}
@@ -264,7 +264,7 @@ export default async function Home() {
 
               <Link
                 href="/signup"
-                className="block w-full bg-[#C41E3A] hover:bg-[#a01830] text-white font-bold py-4 rounded-xl text-base transition-colors text-center"
+                className="block w-full bg-brand hover:bg-brand-hover text-white font-bold py-4 rounded-xl text-base transition-colors text-center"
               >
                 Start your free trial →
               </Link>
@@ -275,7 +275,7 @@ export default async function Home() {
       </section>
 
       {/* ── Final CTA ────────────────────────────────────────────────── */}
-      <section className="bg-[#C41E3A] py-20">
+      <section className="bg-brand py-20">
         <div className="max-w-3xl mx-auto px-5 text-center">
           <h2 className="text-3xl sm:text-4xl font-black text-white mb-4 leading-tight">
             Your restaurant deserves a smarter way to take orders.
@@ -285,7 +285,7 @@ export default async function Home() {
           </p>
           <Link
             href="/signup"
-            className="inline-block bg-white text-[#C41E3A] font-bold px-10 py-4 rounded-xl text-base hover:bg-[#F0EDE8] transition-colors"
+            className="inline-block bg-white text-brand font-bold px-10 py-4 rounded-xl text-base hover:bg-[#F0EDE8] transition-colors"
           >
             Get started free — 14 days on us
           </Link>
@@ -296,7 +296,7 @@ export default async function Home() {
       <footer className="bg-[#0a0a0a] border-t border-white/[0.06] py-10">
         <div className="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-[7px] bg-[#C41E3A] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-[7px] bg-brand flex items-center justify-center shrink-0">
               <span className="text-white text-[8px] font-black tracking-wide">VW</span>
             </div>
             <span className="text-[#6B6570] text-sm">Virtual Waitress</span>

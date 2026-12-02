@@ -587,17 +587,17 @@ export default function OrdersPage() {
           <div className="flex rounded-xl overflow-hidden border border-white/[0.08]">
             <button
               onClick={() => setViewMode('orders')}
-              className={`px-4 py-2 text-xs font-semibold transition-colors ${viewMode === 'orders' ? 'bg-[#C41E3A] text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
+              className={`px-4 py-2 text-xs font-semibold transition-colors ${viewMode === 'orders' ? 'bg-brand text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
             >
               Orders
             </button>
             <button
               onClick={() => setViewMode('tabs')}
-              className={`px-4 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === 'tabs' ? 'bg-[#C41E3A] text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
+              className={`px-4 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === 'tabs' ? 'bg-brand text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
             >
               Tabs
               {openTabs.length > 0 && (
-                <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${viewMode === 'tabs' ? 'bg-white/25 text-white' : 'bg-[#C41E3A] text-white'}`}>
+                <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${viewMode === 'tabs' ? 'bg-white/25 text-white' : 'bg-brand text-white'}`}>
                   {openTabs.length}
                 </span>
               )}
@@ -1195,7 +1195,7 @@ function OrderCard({
           <button
             onClick={onAdvance}
             disabled={!!advancing}
-            className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors"
           >
             {advancing ? 'Updating…' : NEXT_LABEL[order.status]}
           </button>

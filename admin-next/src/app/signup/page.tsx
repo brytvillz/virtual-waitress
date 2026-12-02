@@ -58,8 +58,8 @@ function FeatureItem({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
       <svg className="mt-0.5 shrink-0" width="15" height="15" viewBox="0 0 15 15" fill="none">
-        <circle cx="7.5" cy="7.5" r="7.5" fill="rgba(196,30,58,0.15)"/>
-        <path d="M4.5 7.5l2 2 4-4" stroke="#C41E3A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="7.5" cy="7.5" r="7.5" fill="rgba(31,164,99,0.15)"/>
+        <path d="M4.5 7.5l2 2 4-4" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
       <span className="text-[#9a9098] text-sm leading-snug">{children}</span>
     </div>
@@ -248,7 +248,7 @@ export default function SignupPage() {
       <div className="hidden lg:flex flex-col justify-center px-16 py-12 w-[480px] shrink-0 border-r border-white/[0.06] relative overflow-hidden">
         {/* Radial glow */}
         <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full"
-          style={{ background: 'radial-gradient(circle, rgba(196,30,58,0.08) 0%, transparent 65%)' }} />
+          style={{ background: 'radial-gradient(circle, rgba(31,164,99,0.08) 0%, transparent 65%)' }} />
 
         <a href="https://virtualwaitress.com" className="flex mb-16 relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -300,7 +300,7 @@ export default function SignupPage() {
                     spellCheck={false}
                     maxLength={40}
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors font-mono tracking-widest uppercase"
+                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors font-mono tracking-widest uppercase"
                   />
                   <p className="text-[#4a4a4a] text-xs leading-snug">
                     Virtual Waitress is in a limited pilot. Message us on WhatsApp ({WA_CONTACT}) if you need a code.
@@ -320,7 +320,7 @@ export default function SignupPage() {
                     autoComplete="organization"
                     maxLength={80}
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                   />
                 </div>
 
@@ -334,7 +334,7 @@ export default function SignupPage() {
                     placeholder="you@restaurant.com"
                     autoComplete="email"
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                   />
                 </div>
 
@@ -349,7 +349,7 @@ export default function SignupPage() {
                       placeholder="Min 8 chars, uppercase &amp; number"
                       autoComplete="new-password"
                       required
-                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                     />
                     <button
                       type="button"
@@ -386,7 +386,7 @@ export default function SignupPage() {
                       placeholder="Repeat your password"
                       autoComplete="new-password"
                       required
-                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                     />
                     <button
                       type="button"
@@ -417,7 +417,7 @@ export default function SignupPage() {
                     />
                     <div className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded-[5px] border flex items-center justify-center transition-colors ${
                       agreed
-                        ? 'bg-[#C41E3A] border-[#C41E3A]'
+                        ? 'bg-brand border-brand'
                         : 'bg-[#1f1f1f] border-white/[0.12]'
                     }`}>
                       {agreed && (
@@ -429,9 +429,9 @@ export default function SignupPage() {
                   </div>
                   <span className="text-[#6B6570] text-sm leading-snug">
                     I agree to the{' '}
-                    <a href="https://virtualwaitress.com/terms" target="_blank" rel="noopener" className="text-[#C41E3A] hover:underline">Terms of Service</a>
+                    <a href="https://virtualwaitress.com/terms" target="_blank" rel="noopener" className="text-brand hover:underline">Terms of Service</a>
                     {' '}and{' '}
-                    <a href="https://virtualwaitress.com/privacy" target="_blank" rel="noopener" className="text-[#C41E3A] hover:underline">Privacy Policy</a>
+                    <a href="https://virtualwaitress.com/privacy" target="_blank" rel="noopener" className="text-brand hover:underline">Privacy Policy</a>
                   </span>
                 </label>
 
@@ -439,7 +439,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={!agreed || submitting}
-                  className="w-full bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors shadow-[0_6px_20px_rgba(196,30,58,0.28)]"
+                  className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors shadow-[0_6px_20px_rgba(31,164,99,0.28)]"
                 >
                   {submitting ? 'Creating your account…' : 'Create My Account'}
                 </button>
@@ -447,7 +447,7 @@ export default function SignupPage() {
 
               <p className="text-center text-[#6B6570] text-sm mt-6">
                 Already have an account?{' '}
-                <a href="/login" className="text-[#C41E3A] hover:underline transition-colors">Sign in</a>
+                <a href="/login" className="text-brand hover:underline transition-colors">Sign in</a>
               </p>
             </>
           )}
@@ -472,7 +472,7 @@ export default function SignupPage() {
                     onChange={e => handleOtpInput(i, e.target.value)}
                     onKeyDown={e => handleOtpKey(i, e)}
                     onFocus={e => e.target.select()}
-                    className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-[#C41E3A]/60 transition-colors caret-transparent"
+                    className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
                   />
                 ))}
               </div>
@@ -480,7 +480,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={handlePaste}
-                className="w-full text-[#C41E3A] text-sm font-medium py-1 mb-1 hover:underline transition-colors"
+                className="w-full text-brand text-sm font-medium py-1 mb-1 hover:underline transition-colors"
               >
                 Paste code
               </button>
@@ -492,7 +492,7 @@ export default function SignupPage() {
               <button
                 onClick={submitOtp}
                 disabled={otpValue.length < 8 || verifying}
-                className="w-full mt-4 bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors"
+                className="w-full mt-4 bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors"
               >
                 {verifying ? 'Verifying…' : 'Verify & Sign In'}
               </button>

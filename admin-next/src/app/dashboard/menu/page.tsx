@@ -49,7 +49,7 @@ function IconFood() {
 
 function CategoryBadge({ name }: { name: string }) {
   return (
-    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1a0f14] border border-[#C41E3A]/25 text-[#C41E3A] text-xs font-bold shrink-0 select-none">
+    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1a0f14] border border-brand/25 text-brand text-xs font-bold shrink-0 select-none">
       {(name || '?').charAt(0).toUpperCase()}
     </span>
   );
@@ -370,7 +370,7 @@ export default function MenuPage() {
             </button>
             <button
               onClick={() => setCategoryModal({ open: true, category: null })}
-              className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
             >
               + Category
             </button>
@@ -397,7 +397,7 @@ export default function MenuPage() {
             <button
               onClick={applyTemplate}
               disabled={applyingTemplate}
-              className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
             >
               {applyingTemplate ? 'Applying…' : 'Use Nigerian Restaurant Template'}
             </button>
@@ -475,7 +475,7 @@ export default function MenuPage() {
                           {/* Toggle */}
                           <button
                             onClick={() => toggleAvailable(item, !item.available)}
-                            className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${item.available ? 'bg-[#C41E3A]' : 'bg-[#333]'}`}
+                            className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${item.available ? 'bg-brand' : 'bg-[#333]'}`}
                             title={item.available ? 'Mark as sold out' : 'Mark as available'}
                             aria-label={item.available ? 'Mark as sold out' : 'Mark as available'}
                           >
@@ -551,7 +551,7 @@ export default function MenuPage() {
             {/* Modal header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#1a0f14] border border-[#C41E3A]/25 flex items-center justify-center text-[#C41E3A]">
+                <div className="w-8 h-8 rounded-lg bg-[#1a0f14] border border-brand/25 flex items-center justify-center text-brand">
                   <IconScan />
                 </div>
                 <div>
@@ -581,7 +581,7 @@ export default function MenuPage() {
                   ) : (
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full mb-4 border-2 border-dashed border-white/[0.1] hover:border-[#C41E3A]/40 rounded-xl p-8 flex flex-col items-center gap-3 text-[#6B6570] hover:text-[#9a9098] transition-colors"
+                      className="w-full mb-4 border-2 border-dashed border-white/[0.1] hover:border-brand/40 rounded-xl p-8 flex flex-col items-center gap-3 text-[#6B6570] hover:text-[#9a9098] transition-colors"
                     >
                       <span className="text-[#4a4a4a]"><IconCamera /></span>
                       <span className="text-sm font-medium">Tap to take a photo or upload an image</span>
@@ -602,7 +602,7 @@ export default function MenuPage() {
                   <button
                     onClick={analyseScan}
                     disabled={!scanFile || scanLoading}
-                    className="w-full bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-40 text-white text-sm font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+                    className="w-full bg-brand hover:bg-brand-hover disabled:opacity-40 text-white text-sm font-semibold py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {scanLoading ? (
                       <>
@@ -652,7 +652,7 @@ export default function MenuPage() {
                     </button>
                     <button
                       onClick={importScanResult}
-                      className="flex-1 bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
+                      className="flex-1 bg-brand hover:bg-brand-hover text-white text-sm font-semibold py-2.5 rounded-xl transition-colors"
                     >
                       Import {totalItems} items
                     </button>
@@ -663,7 +663,7 @@ export default function MenuPage() {
               {/* Step: importing */}
               {scanStep === 'importing' && (
                 <div className="py-8 flex flex-col items-center gap-4">
-                  <span className="w-8 h-8 border-2 border-[#C41E3A]/30 border-t-[#C41E3A] rounded-full animate-spin" />
+                  <span className="w-8 h-8 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
                   <p className="text-[#9a9098] text-sm">Importing your menu…</p>
                 </div>
               )}

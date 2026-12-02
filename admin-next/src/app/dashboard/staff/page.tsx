@@ -308,7 +308,7 @@ export default function StaffPage() {
         </div>
         <button
           onClick={() => { setModalOpen(true); setWaiterName(''); setAddError(''); }}
-          className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
         >
           + Add waiter
         </button>
@@ -413,7 +413,7 @@ export default function StaffPage() {
           <p className="text-[#6B6570] text-sm mb-6">Add waiters and share their login code.</p>
           <button
             onClick={() => setModalOpen(true)}
-            className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
           >
             + Add your first waiter
           </button>
@@ -450,8 +450,8 @@ export default function StaffPage() {
               <div key={member.id} className={`border rounded-2xl p-5 ${isSuspended ? 'bg-[#111] border-white/[0.03] opacity-60' : 'bg-[#161616] border-white/[0.06]'}`}>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isSuspended ? 'bg-white/[0.04]' : 'bg-[#C41E3A]/15'}`}>
-                      <span className={`text-sm font-bold ${isSuspended ? 'text-[#555]' : 'text-[#C41E3A]'}`}>
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isSuspended ? 'bg-white/[0.04]' : 'bg-brand/15'}`}>
+                      <span className={`text-sm font-bold ${isSuspended ? 'text-[#555]' : 'text-brand'}`}>
                         {(member.name || '?')[0].toUpperCase()}
                       </span>
                     </div>
@@ -463,7 +463,7 @@ export default function StaffPage() {
                         {member.name || 'Unnamed'}
                       </Link>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-[#555]' : 'bg-[#C41E3A]/10 text-[#C41E3A]'}`}>
+                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-[#555]' : 'bg-brand/10 text-brand'}`}>
                           waiter
                         </span>
                         {isSuspended && (
@@ -698,7 +698,7 @@ export default function StaffPage() {
                   onChange={e => setWaiterName(e.target.value)}
                   placeholder="e.g. Chidi Okafor"
                   autoFocus
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
@@ -719,7 +719,7 @@ export default function StaffPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 py-3 rounded-xl bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                  className="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
                 >
                   {creating ? 'Creating…' : 'Create Waiter'}
                 </button>

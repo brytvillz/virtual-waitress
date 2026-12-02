@@ -91,7 +91,7 @@ export default function QrPage() {
         {tables.length > 0 && (
           <button
             onClick={handlePrint}
-            className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
           >
             Print QR Cards
           </button>
@@ -133,7 +133,7 @@ export default function QrPage() {
           </p>
           <Link
             href="/dashboard/tables"
-            className="inline-block bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
+            className="inline-block bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
           >
             Go to Tables →
           </Link>

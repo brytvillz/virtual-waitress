@@ -202,7 +202,7 @@ export default function DashboardShell({
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-[#C41E3A]/15 text-[#F0EDE8]'
+                  ? 'bg-brand/15 text-[#F0EDE8]'
                   : 'text-[#6B6570] hover:text-[#c4bec9] hover:bg-white/[0.04]'
               }`}
             >
@@ -416,7 +416,7 @@ function LocationSwitcher({
                 {r.name}
               </span>
               {r.id === restaurant.id && (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C41E3A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               )}
@@ -434,7 +434,7 @@ function LocationSwitcher({
                 onChange={e => setAddName(e.target.value)}
                 placeholder="Location name"
                 maxLength={80}
-                className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 w-full"
+                className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 w-full"
               />
               {addError && (
                 <p className="text-[#ff6b6b] text-xs leading-snug">{addError}</p>
@@ -443,7 +443,7 @@ function LocationSwitcher({
                 <button
                   type="submit"
                   disabled={addLoading || !addName.trim()}
-                  className="flex-1 bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-40 text-white text-xs font-semibold py-2 rounded-lg transition-colors"
+                  className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-40 text-white text-xs font-semibold py-2 rounded-lg transition-colors"
                 >
                   {addLoading ? 'Creating…' : 'Create'}
                 </button>
@@ -476,7 +476,7 @@ function LocationSwitcher({
 /* ── Icons ─────────────────────────────────────────────────────────────────── */
 function IconChart({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
       <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
     </svg>
@@ -484,7 +484,7 @@ function IconChart({ active }: { active: boolean }) {
 }
 function IconOrders({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
       <rect x="9" y="3" width="6" height="4" rx="1"/>
       <path d="M9 12h6M9 16h4"/>
@@ -493,14 +493,14 @@ function IconOrders({ active }: { active: boolean }) {
 }
 function IconMenu({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M3 2h18"/><path d="M3 12h18"/><path d="M3 22h18"/>
     </svg>
   );
 }
 function IconTable({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2"/>
       <line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/>
       <line x1="9" y1="9" x2="9" y2="21"/>
@@ -509,7 +509,7 @@ function IconTable({ active }: { active: boolean }) {
 }
 function IconStaff({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
       <circle cx="9" cy="7" r="4"/>
       <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -518,7 +518,7 @@ function IconStaff({ active }: { active: boolean }) {
 }
 function IconQr({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
       <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
     </svg>
@@ -526,7 +526,7 @@ function IconQr({ active }: { active: boolean }) {
 }
 function IconSettings({ active }: { active: boolean }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#C41E3A' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="3"/>
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>

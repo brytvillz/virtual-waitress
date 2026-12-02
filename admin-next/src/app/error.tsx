@@ -8,7 +8,7 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
         <p className="text-[#6B6570] text-sm mb-6">An unexpected error occurred. Try refreshing the page.</p>
         <button
           onClick={reset}
-          className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
         >
           Try again
         </button>

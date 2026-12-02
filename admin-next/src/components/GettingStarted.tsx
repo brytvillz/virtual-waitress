@@ -131,7 +131,7 @@ export default function GettingStarted({
       {/* Progress bar */}
       <div className="h-1 bg-white/[0.05] rounded-full mb-5 mt-3 overflow-hidden">
         <div
-          className="h-full bg-[#C41E3A] rounded-full transition-all duration-500"
+          className="h-full bg-brand rounded-full transition-all duration-500"
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
@@ -151,14 +151,14 @@ export default function GettingStarted({
             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
               step.done
                 ? 'bg-emerald-500/15'
-                : 'bg-white/[0.05] border border-white/[0.10] group-hover:border-[#C41E3A]/40'
+                : 'bg-white/[0.05] border border-white/[0.10] group-hover:border-brand/40'
             }`}>
               {step.done ? (
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6L9 17l-5-5"/>
                 </svg>
               ) : (
-                <span className="text-[#6B6570] text-xs font-semibold group-hover:text-[#C41E3A] transition-colors">{idx + 1}</span>
+                <span className="text-[#6B6570] text-xs font-semibold group-hover:text-brand transition-colors">{idx + 1}</span>
               )}
             </div>
 

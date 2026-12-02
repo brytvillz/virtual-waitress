@@ -51,8 +51,8 @@ function ColumnChart({ labels, values }: { labels: string[]; values: number[] })
           <g key={i}>
             {barH > 0 && (
               <>
-                <rect x={x} y={y} width={barW} height={barH} fill="#C41E3A" rx={3} />
-                <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize={11} fill="#C41E3A" fontWeight={700}>{values[i]}</text>
+                <rect x={x} y={y} width={barW} height={barH} fill="#1FA463" rx={3} />
+                <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize={11} fill="#1FA463" fontWeight={700}>{values[i]}</text>
               </>
             )}
             <text x={x + barW / 2} y={PT + cH + 16} textAnchor="middle" fontSize={10} fill="#555">{label}</text>
@@ -80,9 +80,9 @@ function HBarChart({ labels, values, formatFn }: { labels: string[]; values: num
         return (
           <g key={i}>
             <rect x={PL} y={y} width={cW} height={BAR_H} fill="#18181b" rx={4} />
-            {barLen > 0 && <rect x={PL} y={y} width={barLen} height={BAR_H} fill="#C41E3A" rx={4} opacity={0.88} />}
+            {barLen > 0 && <rect x={PL} y={y} width={barLen} height={BAR_H} fill="#1FA463" rx={4} opacity={0.88} />}
             <text x={PL - 8} y={y + BAR_H / 2 + 4} textAnchor="end" fontSize={12} fill="#ccc">{name}</text>
-            <text x={PL + cW + 10} y={y + BAR_H / 2 + 4} fontSize={11} fill="#C41E3A" fontWeight={700}>{formatFn(values[i])}</text>
+            <text x={PL + cW + 10} y={y + BAR_H / 2 + 4} fontSize={11} fill="#1FA463" fontWeight={700}>{formatFn(values[i])}</text>
           </g>
         );
       })}
@@ -140,7 +140,7 @@ export default function SuperAdminPage() {
   if (view === 'loading') {
     return (
       <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center">
-        <span className="w-6 h-6 border-2 border-[#C41E3A] border-t-transparent rounded-full animate-spin" />
+        <span className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -167,13 +167,13 @@ export default function SuperAdminPage() {
           <input
             type="email" required placeholder="Email" value={email}
             onChange={e => setEmail(e.target.value)}
-            className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+            className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
           />
           <div className="relative">
             <input
               type={showPass ? 'text' : 'password'} required placeholder="Password" value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+              className="w-full bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
             />
             <button type="button" onClick={() => setShowPass(v => !v)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1">
@@ -191,11 +191,11 @@ export default function SuperAdminPage() {
           {loginError && <p className="text-[#ff6b6b] text-sm">{loginError}</p>}
           <button
             type="submit" disabled={loginLoading}
-            className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors"
           >
             {loginLoading ? 'Logging in…' : 'Log In'}
           </button>
-          <a href="/reset-password" className="text-center text-[#6B6570] hover:text-[#C41E3A] text-xs transition-colors">
+          <a href="/reset-password" className="text-center text-[#6B6570] hover:text-brand text-xs transition-colors">
             Forgot password?
           </a>
         </form>
@@ -217,7 +217,7 @@ export default function SuperAdminPage() {
     <div className="min-h-screen bg-[#0D0D0D]">
       <header className="border-b border-white/[0.06] px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[8px] bg-[#C41E3A] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-[8px] bg-brand flex items-center justify-center">
             <span className="text-white text-xs font-black">VW</span>
           </div>
           <div>

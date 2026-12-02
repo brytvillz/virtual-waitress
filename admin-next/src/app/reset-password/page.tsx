@@ -155,11 +155,11 @@ export default function ResetPasswordPage() {
                 type="email" required placeholder="you@example.com"
                 value={reqEmail} onChange={e => setReqEmail(e.target.value)}
                 autoComplete="email"
-                className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
               />
               {reqError && <p className="text-[#ff6b6b] text-sm">{reqError}</p>}
               <button type="submit" disabled={reqLoading}
-                className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold rounded-xl py-3 transition-colors">
+                className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl py-3 transition-colors">
                 {reqLoading ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
@@ -210,7 +210,7 @@ export default function ResetPasswordPage() {
           <div className="flex flex-col sm:flex-row items-center gap-3 justify-center">
             <button
               onClick={() => setScreen('request')}
-              className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold rounded-xl px-6 py-3 transition-colors"
+              className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-xl px-6 py-3 transition-colors"
             >
               Request a new link
             </button>
@@ -250,7 +250,7 @@ export default function ResetPasswordPage() {
 
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-10">
-          <div className="w-9 h-9 rounded-[10px] bg-[#C41E3A] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-[10px] bg-brand flex items-center justify-center">
             <span className="text-white text-[10px] font-black tracking-wide">VW</span>
           </div>
           <span className="text-[#F0EDE8] text-base font-semibold tracking-tight">Virtual Waitress</span>
@@ -273,7 +273,7 @@ export default function ResetPasswordPage() {
                   placeholder="Min 8 chars, uppercase &amp; number"
                   autoComplete="new-password"
                   required
-                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
                 <button
                   type="button"
@@ -309,7 +309,7 @@ export default function ResetPasswordPage() {
                   placeholder="Repeat your password"
                   autoComplete="new-password"
                   required
-                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
                 <button
                   type="button"
@@ -330,7 +330,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors"
+              className="w-full bg-brand hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl py-3.5 transition-colors"
             >
               {loading ? 'Updating…' : 'Update Password'}
             </button>

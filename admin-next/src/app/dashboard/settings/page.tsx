@@ -452,7 +452,7 @@ export default function SettingsPage() {
                     onClick={() => setSettings(s => ({ ...s, menu_theme: theme.id }))}
                     className={`relative flex flex-col rounded-xl overflow-hidden border-2 transition-all text-left ${
                       active
-                        ? 'border-[#C41E3A] ring-2 ring-[#C41E3A]/25 scale-[1.03]'
+                        ? 'border-brand ring-2 ring-brand/25 scale-[1.03]'
                         : 'border-white/[0.06] hover:border-white/20'
                     }`}
                   >
@@ -479,7 +479,7 @@ export default function SettingsPage() {
                     </div>
                     {/* check badge */}
                     {active && (
-                      <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#C41E3A] flex items-center justify-center shadow-lg">
+                      <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand flex items-center justify-center shadow-lg">
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                           <path d="M2 5l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
@@ -495,7 +495,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={restStatus === 'saving'}
-              className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
             >
               {restStatus === 'saving' ? 'Saving…' : 'Save changes'}
             </button>
@@ -550,14 +550,14 @@ export default function SettingsPage() {
               type="button"
               onClick={handleGenerateCode}
               disabled={generatingCode}
-              className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
             >
               {generatingCode ? 'Generating…' : 'New pairing code'}
             </button>
           </div>
 
           {pairingCode && pairingExpiry && new Date(pairingExpiry) > new Date() && (
-            <div className="bg-[#111] border border-[#C41E3A]/20 rounded-xl p-4 mb-5">
+            <div className="bg-[#111] border border-brand/20 rounded-xl p-4 mb-5">
               <p className="text-[#9a9098] text-xs mb-2 uppercase tracking-wider font-medium">Pairing code — valid for 10 minutes</p>
               <p className="text-[#F0EDE8] text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
               <p className="text-[#9a9098] text-sm text-center mt-3 mb-2">
@@ -664,7 +664,7 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Current Password</span>
-              <a href="/reset-password" className="text-[#6B6570] hover:text-[#C41E3A] text-xs transition-colors">Forgot password?</a>
+              <a href="/reset-password" className="text-[#6B6570] hover:text-brand text-xs transition-colors">Forgot password?</a>
             </div>
             <span className="text-[#4a4a4a] text-xs -mt-0.5">Required to set a new password</span>
             <div className="relative">
@@ -734,7 +734,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={accountStatus === 'saving'}
-              className="bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+              className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
             >
               {accountStatus === 'saving' ? 'Updating…' : 'Update account'}
             </button>
@@ -812,7 +812,7 @@ export default function SettingsPage() {
   );
 }
 
-const inputCls = 'bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors w-full';
+const inputCls = 'bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors w-full';
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -838,8 +838,8 @@ function AlertToggle({ label, hint, checked, onChange }: {
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C41E3A]/50 ${
-          checked ? 'bg-[#C41E3A]' : 'bg-white/[0.12]'
+        className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${
+          checked ? 'bg-brand' : 'bg-white/[0.12]'
         }`}
       >
         <span className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${

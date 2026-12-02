@@ -286,11 +286,11 @@ export default function StaffDetailPage() {
               <div className="flex items-center gap-3">
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${
                   member?.removed_at ? 'bg-white/[0.03]' :
-                  member?.suspended_at ? 'bg-white/[0.04]' : 'bg-[#C41E3A]/15'
+                  member?.suspended_at ? 'bg-white/[0.04]' : 'bg-brand/15'
                 }`}>
                   <span className={`text-lg font-bold ${
                     member?.removed_at ? 'text-[#444]' :
-                    member?.suspended_at ? 'text-[#555]' : 'text-[#C41E3A]'
+                    member?.suspended_at ? 'text-[#555]' : 'text-brand'
                   }`}>
                     {(member?.name || '?')[0].toUpperCase()}
                   </span>
@@ -333,7 +333,7 @@ export default function StaffDetailPage() {
                   onClick={() => setRange(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     range === r
-                      ? 'bg-[#C41E3A]/15 text-[#C41E3A]'
+                      ? 'bg-brand/15 text-brand'
                       : 'text-[#6B6570] hover:text-[#9a9098]'
                   }`}
                 >
@@ -437,10 +437,10 @@ function StatCard({ label, value, sub, accent }: {
 }) {
   return (
     <div className={`bg-[#161616] border rounded-2xl p-4 relative overflow-hidden ${
-      accent ? 'border-[#C41E3A]/20' : 'border-white/[0.06]'
+      accent ? 'border-brand/20' : 'border-white/[0.06]'
     }`}>
       {accent && (
-        <div className="absolute top-0 left-0 w-1 h-full bg-[#C41E3A] rounded-l-2xl" />
+        <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
       <p className="text-[#6B6570] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
       <p className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-1 pl-1">{value}</p>

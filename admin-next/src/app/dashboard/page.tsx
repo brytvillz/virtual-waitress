@@ -420,7 +420,7 @@ export default function AnalyticsPage() {
               </a>
               <CopyButton text={menuUrl} />
             </div>
-            <Link href="/dashboard/qr" className="text-[#C41E3A] text-xs hover:underline transition-colors">
+            <Link href="/dashboard/qr" className="text-brand text-xs hover:underline transition-colors">
               Print QR codes
             </Link>
             {customerOrderingEnabled !== null && (
@@ -433,8 +433,8 @@ export default function AnalyticsPage() {
                   role="switch"
                   aria-checked={customerOrderingEnabled}
                   onClick={() => handleOrderingToggle(!customerOrderingEnabled)}
-                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C41E3A]/50 ${
-                    customerOrderingEnabled ? 'bg-[#C41E3A]' : 'bg-white/[0.12]'
+                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${
+                    customerOrderingEnabled ? 'bg-brand' : 'bg-white/[0.12]'
                   }`}
                 >
                   <span className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${
@@ -465,7 +465,7 @@ export default function AnalyticsPage() {
                   onClick={() => setRange(r)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     range === r
-                      ? 'bg-[#C41E3A]/15 text-[#C41E3A]'
+                      ? 'bg-brand/15 text-brand'
                       : 'text-[#6B6570] hover:text-[#9a9098]'
                   }`}
                 >
@@ -558,8 +558,8 @@ export default function AnalyticsPage() {
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-2">
                               <span className="text-[#4a4a4a] text-xs w-3">{idx + 1}</span>
-                              <div className="w-7 h-7 rounded-full bg-[#C41E3A]/15 flex items-center justify-center shrink-0">
-                                <span className="text-[#C41E3A] text-xs font-bold">{w.name.charAt(0).toUpperCase()}</span>
+                              <div className="w-7 h-7 rounded-full bg-brand/15 flex items-center justify-center shrink-0">
+                                <span className="text-brand text-xs font-bold">{w.name.charAt(0).toUpperCase()}</span>
                               </div>
                               <p className="text-[#F0EDE8] text-sm font-medium">{w.name}</p>
                             </div>
@@ -573,7 +573,7 @@ export default function AnalyticsPage() {
                           </div>
                           <div className="ml-5 h-1 rounded-full bg-white/[0.05] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#C41E3A]/60 transition-all"
+                              className="h-full rounded-full bg-brand/60 transition-all"
                               style={{ width: `${barPct}%` }}
                             />
                           </div>
@@ -631,7 +631,7 @@ export default function AnalyticsPage() {
                         </div>
                         <div className="ml-7 h-1 rounded-full bg-white/[0.05] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#C41E3A]/40 transition-all"
+                            className="h-full rounded-full bg-brand/40 transition-all"
                             style={{ width: `${barPct}%` }}
                           />
                         </div>
@@ -741,10 +741,10 @@ function KpiCard({ label, value, sub, accent }: {
 }) {
   return (
     <div className={`bg-[#161616] border rounded-2xl p-4 md:p-5 relative overflow-hidden ${
-      accent ? 'border-[#C41E3A]/20' : 'border-white/[0.06]'
+      accent ? 'border-brand/20' : 'border-white/[0.06]'
     }`}>
       {accent && (
-        <div className="absolute top-0 left-0 w-1 h-full bg-[#C41E3A] rounded-l-2xl" />
+        <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
       <p className="text-[#6B6570] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
       <p className="text-[#F0EDE8] text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>

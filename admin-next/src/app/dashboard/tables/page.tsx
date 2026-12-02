@@ -155,7 +155,7 @@ export default function TablesPage() {
         </div>
         <button
           onClick={() => { setModalOpen(true); setTableNumber(''); setTableLabel(''); setAddError(''); }}
-          className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+          className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
         >
           + Add table
         </button>
@@ -175,7 +175,7 @@ export default function TablesPage() {
           <p className="text-[#6B6570] text-sm mb-6">Add your tables and assign waiters for each shift.</p>
           <button
             onClick={() => setModalOpen(true)}
-            className="bg-[#C41E3A] hover:bg-[#a01830] text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
+            className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
           >
             + Add your first table
           </button>
@@ -190,7 +190,7 @@ export default function TablesPage() {
               <div
                 key={table.id}
                 className={`bg-[#161616] border rounded-2xl p-4 flex flex-col gap-3 transition-colors ${
-                  isAssigned ? 'border-[#C41E3A]/30' : 'border-white/[0.06]'
+                  isAssigned ? 'border-brand/30' : 'border-white/[0.06]'
                 }`}
               >
                 {/* Number + waiter badge */}
@@ -199,7 +199,7 @@ export default function TablesPage() {
                     {table.table_number}
                   </span>
                   {isAssigned && (
-                    <span className="bg-[#C41E3A]/15 text-[#C41E3A] text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="bg-brand/15 text-brand text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
                       {assignment.waiter_name.split(' ')[0]}
                     </span>
                   )}
@@ -212,7 +212,7 @@ export default function TablesPage() {
                 <select
                   value={assignment?.waiter_id ?? ''}
                   onChange={e => handleAssign(table.id, e.target.value)}
-                  className="bg-[#111] border border-white/[0.08] rounded-lg px-3 py-2 text-[#9a9098] text-xs outline-none focus:border-[#C41E3A]/50 transition-colors w-full"
+                  className="bg-[#111] border border-white/[0.08] rounded-lg px-3 py-2 text-[#9a9098] text-xs outline-none focus:border-brand/50 transition-colors w-full"
                 >
                   <option value="">Unassigned</option>
                   {waiters.map(w => (
@@ -250,7 +250,7 @@ export default function TablesPage() {
                   onChange={e => setTableNumber(e.target.value)}
                   placeholder="1"
                   autoFocus
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
@@ -262,7 +262,7 @@ export default function TablesPage() {
                   value={tableLabel}
                   onChange={e => setTableLabel(e.target.value)}
                   placeholder="e.g. Outdoor Table 1"
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#C41E3A]/50 transition-colors"
+                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
@@ -283,7 +283,7 @@ export default function TablesPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-3 rounded-xl bg-[#C41E3A] hover:bg-[#a01830] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                  className="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
                 >
                   {saving ? 'Adding…' : 'Add Table'}
                 </button>

@@ -60,7 +60,7 @@ export default function OrdersChart({
           {data.map((entry, index) => (
             <Cell
               key={index}
-              fill={entry.orders === max && entry.orders > 0 ? '#C41E3A' : 'rgba(196,30,58,0.3)'}
+              fill={entry.orders === max && entry.orders > 0 ? '#1FA463' : 'rgba(31,164,99,0.3)'}
             />
           ))}
         </Bar>
