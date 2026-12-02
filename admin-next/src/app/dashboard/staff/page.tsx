@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
 import CopyButton from '@/components/CopyButton';
+import { SHOW_TABLES } from '@/lib/features';
 
 const APP_ORIGIN = 'https://app.virtualwaitress.com';
 
@@ -483,7 +484,7 @@ export default function StaffPage() {
                   )}
                 </div>
 
-                {!isSuspended && (
+                {!isSuspended && SHOW_TABLES && (
                   <p className="text-[#6B6570] text-xs mb-3">
                     {tables.length
                       ? 'Tables today: ' + tables.join(', ')

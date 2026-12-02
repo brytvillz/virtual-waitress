@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
+import { SHOW_TABLES } from '@/lib/features';
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -427,16 +428,18 @@ export default function SettingsPage() {
             </div>
           </Field>
 
-          <Field label="Max Tables Per Waiter" hint="Soft cap — you'll be asked to confirm if exceeded">
-            <input
-              type="number"
-              min={1}
-              max={20}
-              value={settings.max_tables_per_waiter}
-              onChange={e => setSettings(s => ({ ...s, max_tables_per_waiter: Number(e.target.value) }))}
-              className={`${inputCls} w-24`}
-            />
-          </Field>
+          {SHOW_TABLES && (
+            <Field label="Max Tables Per Waiter" hint="Soft cap — you'll be asked to confirm if exceeded">
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={settings.max_tables_per_waiter}
+                onChange={e => setSettings(s => ({ ...s, max_tables_per_waiter: Number(e.target.value) }))}
+                className={`${inputCls} w-24`}
+              />
+            </Field>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Menu Theme</span>

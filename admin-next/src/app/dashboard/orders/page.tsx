@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useCancelCount } from '@/components/DashboardShell';
 import { orderLabel } from '@/lib/orderLabel';
+import { SHOW_TABLES } from '@/lib/features';
 
 type OrderItem = { item_name: string; quantity: number; price: number };
 
@@ -1161,9 +1162,11 @@ function OrderCard({
       {/* Top row */}
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
-            <span className="text-[#F0EDE8] text-sm font-bold">{order.tab_number ?? order.table_number ?? '—'}</span>
-          </div>
+          {(order.tab_id || order.table_number != null || SHOW_TABLES) && (
+            <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
+              <span className="text-[#F0EDE8] text-sm font-bold">{order.tab_number ?? order.table_number ?? '—'}</span>
+            </div>
+          )}
           <div>
             <p className="text-[#F0EDE8] text-sm font-semibold">{orderLabel(order)}</p>
             <p className="text-[#6B6570] text-xs mt-0.5">{timeAgo(order.created_at)} · {waiter}</p>

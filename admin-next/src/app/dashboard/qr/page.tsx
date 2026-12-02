@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
 import CopyButton from '@/components/CopyButton';
+import { SHOW_TABLES } from '@/lib/features';
 
 const APP_ORIGIN = 'https://app.virtualwaitress.com';
 const WA = 'https://wa.me/2347018814381';
@@ -33,10 +34,8 @@ export default function QrPage() {
 
   const load = useCallback(async (restaurantId: string) => {
     const supabase = createClient();
-    const [{ data: rest }, { data: tbls }] = await Promise.all([
-      supabase.from('restaurants').select('slug, name, tagline').eq('id', restaurantId).single(),
-      supabase.from('tables').select('table_number').eq('restaurant_id', restaurantId).order('table_number'),
-    ]);
+    const { data: rest } = await supabase
+      .from('restaurants').select('slug, name, tagline').eq('id', restaurantId).single();
     if (rest) {
       setName(rest.name ?? 'Restaurant');
       setTagline(rest.tagline ?? '');
@@ -60,7 +59,11 @@ export default function QrPage() {
         setSlug(candidate);
       }
     }
-    setTables((tbls ?? []) as Table[]);
+    if (SHOW_TABLES) {
+      const { data: tbls } = await supabase
+        .from('tables').select('table_number').eq('restaurant_id', restaurantId).order('table_number');
+      setTables((tbls ?? []) as Table[]);
+    }
     setLoading(false);
   }, []);
 
@@ -85,10 +88,10 @@ export default function QrPage() {
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">QR Codes</h1>
-          <p className="text-[#6B6570] text-sm mt-1">One QR code per table — customers scan to view your menu</p>
+          <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">QR Code</h1>
+          <p className="text-[#6B6570] text-sm mt-1">Customers scan to view your menu</p>
         </div>
-        {tables.length > 0 && (
+        {SHOW_TABLES && tables.length > 0 && (
           <button
             onClick={handlePrint}
             className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
@@ -119,7 +122,24 @@ export default function QrPage() {
           <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
+      ) : !SHOW_TABLES ? (
+        /* ── Single venue QR code ──────────────────────────────────── */
+        <div className="flex justify-start">
+          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6 flex flex-col items-center gap-3 w-56">
+            <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#FFF8F0]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={qrImageSrc(menuUrl)}
+                alt="QR code for your menu"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <p className="text-[#F0EDE8] text-sm font-semibold">Your menu code</p>
+            <CopyButton text={menuUrl} label="Copy link" />
+          </div>
+        </div>
       ) : tables.length === 0 ? (
+        /* ── No tables yet (SHOW_TABLES = true) ───────────────────── */
         <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-12 text-center">
           <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#1f1f1f] flex items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -139,6 +159,7 @@ export default function QrPage() {
           </Link>
         </div>
       ) : (
+        /* ── Per-table QR grid (SHOW_TABLES = true) ───────────────── */
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {tables.map(table => {
             const url = qrUrl(slug, table.table_number);
