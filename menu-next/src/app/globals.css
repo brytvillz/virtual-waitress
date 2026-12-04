@@ -4631,3 +4631,87 @@ body {
     font-size: 1rem;
   }
 }
+
+/* ── Live feed segmented control (mobile only) ───────────────────────────── */
+
+/* Hidden at ≥900px; the three columns show side-by-side there already. */
+.w-live-seg { display: none; }
+
+.w-live-seg-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: var(--w-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+  touch-action: manipulation;
+}
+.w-live-seg-btn.active {
+  background: var(--w-surface-2);
+  color: var(--w-text);
+}
+
+/* Count badge — same green as the ready state */
+.w-live-seg-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: var(--w-green);
+  color: #fff;
+  line-height: 1;
+}
+
+@media (max-width: 899px) {
+  /* Segmented control becomes visible */
+  .w-live-seg {
+    display: flex;
+    gap: 2px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    padding: 3px;
+    margin: 12px 16px 0;
+  }
+
+  /* Live container: stack-layout; becomes a positioning context for
+     inactive columns so they stay mounted but out of flow. */
+  .w-live {
+    display: block;
+    position: relative;
+  }
+
+  /* Inactive columns: out of flow but alive — scroll position is preserved
+     because the DOM node is never unmounted or hidden via display:none. */
+  .w-live > .w-col-calls,
+  .w-live > .w-col-orders,
+  .w-live > .w-col-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Active column: back in flow, full width, visible */
+  .w-live.mob-orders > .w-col-orders,
+  .w-live.mob-calls  > .w-col-calls,
+  .w-live.mob-menu   > .w-col-menu {
+    position: relative;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}

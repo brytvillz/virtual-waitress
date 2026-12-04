@@ -391,6 +391,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [activeTab,  setActiveTab]  = useState<'live' | 'tabs' | 'shift'>('live');
   const [toasts,     setToasts]     = useState<Toast[]>([]);
   const [tick,       setTick]       = useState(0);
+  const [mobileLiveTab, setMobileLiveTab] = useState<'orders' | 'calls' | 'menu'>('orders');
   const [pushStatus, setPushStatus] = useState<'granted' | 'denied' | 'default' | 'unsupported'>('default');
   const [pushBannerDismissed, setPushBannerDismissed] = useState(false);
 
@@ -1689,10 +1690,35 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
 
       {/* ── Live view ── */}
       {activeTab === 'live' && (
-        <div className="w-live">
+        <div className={`w-live mob-${mobileLiveTab}`}>
+
+          {/* Mobile segmented control — hidden at ≥900px via CSS */}
+          <div className="w-live-seg">
+            <button
+              className={`w-live-seg-btn${mobileLiveTab === 'orders' ? ' active' : ''}`}
+              onClick={() => setMobileLiveTab('orders')}
+            >
+              Orders
+            </button>
+            <button
+              className={`w-live-seg-btn${mobileLiveTab === 'calls' ? ' active' : ''}`}
+              onClick={() => setMobileLiveTab('calls')}
+            >
+              Calls
+              {calls.length > 0 && (
+                <span className="w-live-seg-badge">{calls.length}</span>
+              )}
+            </button>
+            <button
+              className={`w-live-seg-btn${mobileLiveTab === 'menu' ? ' active' : ''}`}
+              onClick={() => setMobileLiveTab('menu')}
+            >
+              Menu
+            </button>
+          </div>
 
           {/* Calls column — hidden while SHOW_LIVE_FEED is false */}
-          {SHOW_LIVE_FEED && <div className="w-col">
+          {SHOW_LIVE_FEED && <div className="w-col w-col-calls">
             <div className="w-col-head">
               <span className="w-col-title">Calls</span>
               <span className={`w-col-count${calls.length > 0 ? ' has-items' : ''}`}>{calls.length}</span>
@@ -1726,7 +1752,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </div>}
 
           {/* Orders column — hidden while SHOW_LIVE_FEED is false */}
-          {SHOW_LIVE_FEED && <div className="w-col">
+          {SHOW_LIVE_FEED && <div className="w-col w-col-orders">
             <div className="w-col-head">
               <span className="w-col-title">Orders</span>
               <span className={`w-col-count${orders.length > 0 ? ' has-items' : ''}`}>{orders.length}</span>
@@ -1872,7 +1898,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </div>}
 
           {/* Menu column */}
-          <div className="w-col">
+          <div className="w-col w-col-menu">
             <div className="w-col-head">
               <span className="w-col-title">Menu</span>
               <span className="w-col-count">{menuItems.length}</span>
