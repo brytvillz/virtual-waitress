@@ -106,7 +106,7 @@ export default function MenuPage() {
     try {
       const res = await fetch('/data/menu-templates.json');
       const templates = await res.json();
-      const template = templates.find((t: { id: string }) => t.id === 'nigerian-restaurant');
+      const template = templates.find((t: { id: string }) => t.id === 'nigerian-bar-lounge');
       if (!template) throw new Error('Template not found');
 
       for (let ci = 0; ci < template.categories.length; ci++) {
@@ -408,7 +408,7 @@ export default function MenuPage() {
               disabled={applyingTemplate}
               className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
             >
-              {applyingTemplate ? 'Applying…' : 'Use Nigerian Restaurant Template'}
+              {applyingTemplate ? 'Applying…' : 'Use Nigerian Bar & Lounge Template'}
             </button>
             <button
               onClick={openScan}

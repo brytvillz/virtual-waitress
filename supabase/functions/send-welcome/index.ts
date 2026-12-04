@@ -113,7 +113,7 @@ function buildWelcomeEmail(restaurantName: string, slug: string): string {
           <tr>
             <td align="center" style="padding-top:28px;">
               <p style="color:#333333;font-size:12px;margin:0 0 6px;line-height:1.5;">
-                &copy; 2026 Virtual Waitress &mdash; Built for African restaurants
+                &copy; 2026 Virtual Waitress &mdash; Built for African bars, lounges and clubs
               </p>
               <p style="margin:0;">
                 <a href="https://virtualwaitress.com" style="color:#4a4a4a;font-size:12px;text-decoration:none;">virtualwaitress.com</a>

@@ -1,7 +1,104 @@
 [
   {
+    "id": "nigerian-bar-lounge",
+    "name": "Nigerian Bar & Lounge Menu",
+    "description": "Beer, spirits, wine, soft drinks & small chops — ready to customise",
+    "emoji": "🍺",
+    "categories": [
+      {
+        "name": "Beer",
+        "emoji": "🍺",
+        "ada_message": "Cold beer served fresh! 🍺 Tap any beer to learn more.",
+        "items": [
+          { "name": "Star",           "price": 0, "description": "Ice cold",  "ada_message": "Nigeria's favourite! Smooth and refreshing 🌟" },
+          { "name": "Gulder",         "price": 0, "description": "Ice cold",  "ada_message": "The ultimate lager — full-bodied and crisp 🍺" },
+          { "name": "Trophy",         "price": 0, "description": "Ice cold",  "ada_message": "Smooth and easy to drink 🏆" },
+          { "name": "Hero",           "price": 0, "description": "Ice cold",  "ada_message": "Brewed with pride in the South-East 💪" },
+          { "name": "Life",           "price": 0, "description": "Ice cold",  "ada_message": "Light and refreshing — great for warm evenings 🌿" },
+          { "name": "Goldberg",       "price": 0, "description": "Ice cold",  "ada_message": "Bold flavour, smooth finish ✨" },
+          { "name": "Heineken",       "price": 0, "description": "Ice cold",  "ada_message": "World-class lager with a crisp, clean taste 🌍" },
+          { "name": "Budweiser",      "price": 0, "description": "Ice cold",  "ada_message": "The King of Beers — light and smooth 👑" },
+          { "name": "Desperados",     "price": 0, "description": "Ice cold",  "ada_message": "Tequila-flavoured lager — a unique party drink 🎉" },
+          { "name": "Guinness Stout", "price": 0, "description": "Ice cold",  "ada_message": "Rich, smooth and satisfying — best enjoyed ice cold 🖤" },
+          { "name": "Legend Stout",   "price": 0, "description": "Ice cold",  "ada_message": "Deep, full-bodied Nigerian stout 💪" },
+          { "name": "Orijin",         "price": 0, "description": "Ice cold — herbal bitters blend", "ada_message": "A unique blend of African herbs and botanicals 🌿" },
+          { "name": "Smirnoff Ice",   "price": 0, "description": "Ice cold",  "ada_message": "Crisp, refreshing and slightly sweet 🧊" }
+        ]
+      },
+      {
+        "name": "Spirits",
+        "emoji": "🥃",
+        "ada_message": "Premium spirits — served neat, on the rocks, or as a mix. 🥃 Ask your waiter for recommendations.",
+        "items": [
+          { "name": "Hennessy",        "price": 0, "description": "Cognac — bottle or glass", "ada_message": "The world's favourite cognac — smooth and complex 🥃" },
+          { "name": "Martell",         "price": 0, "description": "Cognac — bottle or glass", "ada_message": "One of the oldest cognac houses — refined and elegant ✨" },
+          { "name": "Jameson",         "price": 0, "description": "Irish whiskey — bottle or glass", "ada_message": "Triple-distilled Irish whiskey — smooth and approachable 🍀" },
+          { "name": "Chivas Regal",    "price": 0, "description": "Scotch whisky — bottle or glass", "ada_message": "Blended Scotch with a rich, smooth character 👑" },
+          { "name": "Johnnie Walker",  "price": 0, "description": "Scotch whisky — bottle or glass", "ada_message": "Iconic Scotch whisky — keep walking 🚶" },
+          { "name": "Jack Daniel's",   "price": 0, "description": "Tennessee whiskey — bottle or glass", "ada_message": "America's most celebrated whiskey — charcoal mellowed 🇺🇸" },
+          { "name": "Campari",         "price": 0, "description": "Bitter liqueur — served over ice or in a Negroni", "ada_message": "Bold, bitter and brilliant — the soul of classic cocktails 🍊" },
+          { "name": "Baileys",         "price": 0, "description": "Irish cream liqueur — over ice or blended", "ada_message": "Creamy, indulgent and delicious — a dessert in a glass 🍫" },
+          { "name": "Glenfiddich",     "price": 0, "description": "Single malt Scotch — bottle or glass", "ada_message": "World's most awarded single malt Scotch 🏆" }
+        ]
+      },
+      {
+        "name": "Wine & Champagne",
+        "emoji": "🍾",
+        "ada_message": "Toast the night with a great glass of wine or champagne. 🍾 Ask your waiter for recommendations.",
+        "items": [
+          { "name": "Red Wine",        "price": 0, "description": "Glass or bottle — ask your waiter for today's selection", "ada_message": "Bold, rich and full of character 🍷" },
+          { "name": "White Wine",      "price": 0, "description": "Glass or bottle — ask your waiter for today's selection", "ada_message": "Crisp, refreshing and elegant 🥂" },
+          { "name": "Moët",            "price": 0, "description": "Champagne — bottle",  "ada_message": "The champagne of celebrations 🎉" },
+          { "name": "Veuve Clicquot",  "price": 0, "description": "Champagne — bottle",  "ada_message": "The great Champagne of France — complex and distinctive 🍾" },
+          { "name": "Four Cousins",    "price": 0, "description": "South African wine — glass or bottle", "ada_message": "Light, fruity and easy to enjoy 🍇" },
+          { "name": "André",           "price": 0, "description": "Sparkling wine — bottle", "ada_message": "Effervescent and fun — great for toasting 🥂" }
+        ]
+      },
+      {
+        "name": "Soft Drinks & Mixers",
+        "emoji": "🥤",
+        "ada_message": "Great on their own or as the perfect mixer. 🥤",
+        "items": [
+          { "name": "Coke",         "price": 0, "description": "Ice cold", "ada_message": "Nothing beats an ice cold Coke! 🥤" },
+          { "name": "Fanta",        "price": 0, "description": "Ice cold", "ada_message": "Sweet and fizzy — great for cooling down 🍊" },
+          { "name": "Sprite",       "price": 0, "description": "Ice cold", "ada_message": "Light and refreshing — the perfect mixer 💚" },
+          { "name": "Chapman",      "price": 0, "description": "Ice cold", "ada_message": "Nigeria's signature mocktail — sweet, fruity and iconic 🍹" },
+          { "name": "Schweppes",    "price": 0, "description": "Ginger ale or bitter lemon — ice cold", "ada_message": "Crisp and lively — a classic mixer 🫧" },
+          { "name": "Tonic Water",  "price": 0, "description": "Ice cold — perfect with gin", "ada_message": "The classic G&T companion 🌿" },
+          { "name": "Soda Water",   "price": 0, "description": "Ice cold", "ada_message": "Clean and neutral — the mixologist's best friend 💧" },
+          { "name": "Red Bull",     "price": 0, "description": "Energy drink", "ada_message": "Gives you wings for the rest of the night! 🐂" }
+        ]
+      },
+      {
+        "name": "Water",
+        "emoji": "💧",
+        "ada_message": "Stay hydrated between rounds! 💧",
+        "items": [
+          { "name": "Bottled Water",   "price": 0, "description": "50cl — still", "ada_message": "Stay hydrated! 💧" },
+          { "name": "Big Bottle Water","price": 0, "description": "1.5L — still", "ada_message": "Sharing size — great for the table 💧" }
+        ]
+      },
+      {
+        "name": "Small Chops & Grills",
+        "emoji": "🍗",
+        "ada_message": "The perfect accompaniment to your drinks! 🔥 Everything here is freshly prepared.",
+        "items": [
+          { "name": "Peppered Chicken",          "price": 0, "description": "Spicy and tender — marinated and grilled to perfection",  "ada_message": "Marinated for hours — the flavour goes all the way in! 🔥" },
+          { "name": "Peppered Gizzard",          "price": 0, "description": "Crunchy, spicy and completely addictive",                 "ada_message": "High in protein, low in fat — and absolutely addictive 😄" },
+          { "name": "Suya",                      "price": 0, "description": "Skewered beef with our secret spice blend",               "ada_message": "Our suya spice blend is a family secret 🥩" },
+          { "name": "Asun",                      "price": 0, "description": "Smoky spicy goat meat — a true Yoruba classic",          "ada_message": "Bold, smoky and fiery — a true party favourite! 🐐" },
+          { "name": "Isi Ewu",                   "price": 0, "description": "Spiced goat head — a rich Igbo delicacy",                "ada_message": "A bold, deeply flavoured Igbo classic — not for the faint-hearted 😄" },
+          { "name": "Nkwobi",                    "price": 0, "description": "Spiced cow foot in palm kernel sauce",                   "ada_message": "Rich, spicy and tender — the ultimate bar delicacy 🌶️" },
+          { "name": "Catfish Pepper Soup",       "price": 0, "description": "Fresh catfish in spiced pepper soup broth",              "ada_message": "Hot, light and deeply satisfying — the perfect pairing with cold beer 🐟" },
+          { "name": "Goat Meat Pepper Soup",     "price": 0, "description": "Tender goat meat in spiced broth",                       "ada_message": "Warming, spicy and full of flavour — a Nigerian staple 🐐" },
+          { "name": "Chips and Chicken",         "price": 0, "description": "Crispy fries and fried chicken",                         "ada_message": "A crowd-pleaser every time! 🍗" }
+        ]
+      }
+    ]
+  },
+  {
     "id": "nigerian-restaurant",
-    "name": "Nigerian Restaurant",
+    "name": "Nigerian Restaurant Menu",
     "description": "Soups, swallows, rice dishes, grills, small chops & drinks — ready to customise",
     "emoji": "🍲",
     "categories": [
