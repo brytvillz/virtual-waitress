@@ -370,7 +370,7 @@ function HourlyChart({ orders }: { orders: Order[] }) {
 
 // ── Main component ─────────────────────────────────────────────────────────────
 // Set to true to restore the live orders/calls feed in the Menu tab.
-const SHOW_LIVE_FEED = false;
+const SHOW_LIVE_FEED = true;
 
 export default function WaiterApp({ slug }: { slug: string | null }) {
   const [isLoggedIn,   setIsLoggedIn]   = useState(false);
@@ -409,6 +409,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [newOrderConfirmOpen, setNewOrderConfirmOpen] = useState(false);
   const [newOrderSubmitting, setNewOrderSubmitting] = useState(false);
   const [newOrderError,      setNewOrderError]      = useState<string | null>(null);
+  const [newOrderSuccess,    setNewOrderSuccess]    = useState<{ label: string; total: number } | null>(null);
 
   // Destination picker state
   const [destPickerOpen, setDestPickerOpen] = useState(false);
@@ -800,7 +801,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     // New order state
     setNewOrderOpen(false); setNewOrderClientId(''); setNewOrderTabId(null); setNewOrderCart({});
     setNewOrderSearch(''); setNewOrderActiveCat(''); setNewOrderConfirmOpen(false);
-    setNewOrderSubmitting(false); setNewOrderError(null);
+    setNewOrderSubmitting(false); setNewOrderError(null); setNewOrderSuccess(null);
     // Destination picker + new tab state
     setDestPickerOpen(false); setNewTabOpen(false); setNewTabNote(''); setNewTabClientId('');
     setNewTabSubmitting(false); setNewTabError(null);
@@ -836,6 +837,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     setNewOrderConfirmOpen(false);
     setNewOrderError(null);
     setNewOrderTabId(null);
+    setNewOrderSuccess(null);
   }
 
   function openNewTabSheet() {
@@ -877,6 +879,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   }
 
   async function handleSendOrder() {
+    const sentTotal = cartTotal;
+    const sentLabel = newOrderDestLabel;
     setNewOrderSubmitting(true);
     setNewOrderError(null);
     try {
@@ -892,7 +896,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         p_tab_id:          newOrderTabId,
       });
       if (error) { setNewOrderError(sanitiseOrderError(error.message)); return; }
-      closeNewOrder();
+      setNewOrderSuccess({ label: sentLabel, total: sentTotal });
       const rid = ridRef.current;
       if (rid) { fetchOrders(rid); fetchTabs(rid); }
     } catch {
@@ -1381,7 +1385,22 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
             </div>
           )}
 
-          {newOrderConfirmOpen && (
+          {newOrderSuccess && (
+            <div className="w-no-confirm-overlay">
+              <div className="w-no-confirm-card">
+                <p className="w-no-confirm-title" style={{ color: 'var(--w-green, #10b981)' }}>Order sent</p>
+                <p className="w-no-confirm-dest">{newOrderSuccess.label}</p>
+                <div className="w-no-confirm-total">{fmt(newOrderSuccess.total)}</div>
+                <div className="w-no-confirm-actions">
+                  <button className="w-action-btn primary" onClick={closeNewOrder}>
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {newOrderConfirmOpen && !newOrderSuccess && (
             <div className="w-no-confirm-overlay">
               <div className="w-no-confirm-card">
                 <p className="w-no-confirm-title">Confirm order</p>
