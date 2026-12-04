@@ -771,6 +771,25 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     if (rtRef.current) { db.removeChannel(rtRef.current); rtRef.current = null; }
   }, []);
 
+  // Keep --w-chrome-top in sync with actual rendered chrome heights so
+  // .w-col-head sticky offset is always correct.
+  // Mobile: topbar + seg-wrap (which is itself sticky at top: 56px).
+  // Desktop: topbar only (strip and tabs are not sticky and scroll away).
+  useEffect(() => {
+    function measureChrome() {
+      const topbar = document.querySelector<HTMLElement>('.w-topbar');
+      const seg    = document.querySelector<HTMLElement>('.w-live-seg');
+      const wrap   = document.querySelector<HTMLElement>('.w-live-seg-wrap');
+      const topbarH = topbar?.offsetHeight ?? 0;
+      const isMobile = !!seg && getComputedStyle(seg).display !== 'none';
+      const h = isMobile && wrap ? topbarH + wrap.offsetHeight : topbarH;
+      document.documentElement.style.setProperty('--w-chrome-top', `${h}px`);
+    }
+    measureChrome();
+    window.addEventListener('resize', measureChrome);
+    return () => window.removeEventListener('resize', measureChrome);
+  }, [isLoggedIn]);
+
   // ── Actions ──────────────────────────────────────────────────────────────────
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -1693,28 +1712,30 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         <div className={`w-live mob-${mobileLiveTab}`}>
 
           {/* Mobile segmented control — hidden at ≥900px via CSS */}
-          <div className="w-live-seg">
-            <button
-              className={`w-live-seg-btn${mobileLiveTab === 'orders' ? ' active' : ''}`}
-              onClick={() => setMobileLiveTab('orders')}
-            >
-              Orders
-            </button>
-            <button
-              className={`w-live-seg-btn${mobileLiveTab === 'calls' ? ' active' : ''}`}
-              onClick={() => setMobileLiveTab('calls')}
-            >
-              Calls
-              {calls.length > 0 && (
-                <span className="w-live-seg-badge">{calls.length}</span>
-              )}
-            </button>
-            <button
-              className={`w-live-seg-btn${mobileLiveTab === 'menu' ? ' active' : ''}`}
-              onClick={() => setMobileLiveTab('menu')}
-            >
-              Menu
-            </button>
+          <div className="w-live-seg-wrap">
+            <div className="w-live-seg">
+              <button
+                className={`w-live-seg-btn${mobileLiveTab === 'orders' ? ' active' : ''}`}
+                onClick={() => setMobileLiveTab('orders')}
+              >
+                Orders
+              </button>
+              <button
+                className={`w-live-seg-btn${mobileLiveTab === 'calls' ? ' active' : ''}`}
+                onClick={() => setMobileLiveTab('calls')}
+              >
+                Calls
+                {calls.length > 0 && (
+                  <span className="w-live-seg-badge">{calls.length}</span>
+                )}
+              </button>
+              <button
+                className={`w-live-seg-btn${mobileLiveTab === 'menu' ? ' active' : ''}`}
+                onClick={() => setMobileLiveTab('menu')}
+              >
+                Menu
+              </button>
+            </div>
           </div>
 
           {/* Calls column — hidden while SHOW_LIVE_FEED is false */}

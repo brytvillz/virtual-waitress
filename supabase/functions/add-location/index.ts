@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
 
     const { restaurant_name } = await req.json();
     if (!restaurant_name?.trim()) {
-      return new Response(JSON.stringify({ error: "Restaurant name is required" }), {
+      return new Response(JSON.stringify({ error: "Venue name is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
       .eq("owner_id", user.id);
 
     if (ownedErr || !ownedRestaurants?.length) {
-      return new Response(JSON.stringify({ error: "No restaurants found for this account" }), {
+      return new Response(JSON.stringify({ error: "No venues found for this account" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
     // Generate unique slug
     const baseSlug = toSlug(restaurant_name.trim());
     if (!baseSlug) {
-      return new Response(JSON.stringify({ error: "Restaurant name must contain letters or numbers." }), {
+      return new Response(JSON.stringify({ error: "Venue name must contain letters or numbers." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

@@ -331,7 +331,7 @@ export default function SignupPage() {
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="you@restaurant.com"
+                    placeholder="you@yourvenue.com"
                     autoComplete="email"
                     required
                     className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"

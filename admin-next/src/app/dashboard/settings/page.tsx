@@ -377,7 +377,7 @@ export default function SettingsPage() {
     <div className="p-8 max-w-2xl mx-auto">
       <div className="mb-8">
         <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-[#6B6570] text-sm mt-1">Restaurant profile and account</p>
+        <p className="text-[#6B6570] text-sm mt-1">Venue profile and account</p>
       </div>
 
       {/* ── Restaurant settings ── */}
@@ -749,7 +749,7 @@ export default function SettingsPage() {
       <section className="bg-[#161616] border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
         <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Danger Zone</h2>
         <p className="text-[#6B6570] text-xs mb-5">
-          Permanently delete your account and all restaurant data. This cannot be undone.
+          Permanently delete your account and all venue data. This cannot be undone.
         </p>
         <button
           type="button"

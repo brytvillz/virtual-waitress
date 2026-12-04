@@ -2601,7 +2601,7 @@ body {
   padding: 16px 20px 12px;
   border-bottom: 1px solid var(--w-border);
   position: sticky;
-  top: 103px;
+  top: var(--w-chrome-top, 103px);
   background: var(--w-bg);
   z-index: 10;
 }
@@ -4684,6 +4684,16 @@ body {
     border-radius: 10px;
     padding: 3px;
     margin: 12px 16px 0;
+  }
+
+  /* Sticky wrapper — holds the seg control below the topbar while scrolling.
+     Opaque background covers cards that scroll behind it. z-index sits
+     between topbar (20) and col-head (10). */
+  .w-live-seg-wrap {
+    position: sticky;
+    top: 56px; /* topbar height */
+    z-index: 15;
+    background: var(--w-bg);
   }
 
   /* Live container: stack-layout; becomes a positioning context for

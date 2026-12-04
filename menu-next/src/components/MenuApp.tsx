@@ -220,7 +220,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         .from('restaurants').select('id').eq('slug', slug).single();
 
       if (slugError || !restaurantRow) {
-        setDataError('Restaurant not found. Please scan the QR code again.');
+        setDataError('We could not find this menu. Please scan the QR code again.');
         return;
       }
 

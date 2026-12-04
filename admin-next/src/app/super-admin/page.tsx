@@ -241,7 +241,7 @@ export default function SuperAdminPage() {
         {/* Stat cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
-            { label: 'Restaurants',    value: s.restaurants.total },
+            { label: 'Venues',         value: s.restaurants.total },
             { label: 'New this week',  value: s.restaurants.newThisWeek },
             { label: 'New this month', value: s.restaurants.newThisMonth },
             { label: 'Total orders',   value: s.orders.total },
@@ -269,7 +269,7 @@ export default function SuperAdminPage() {
         {/* Restaurants table */}
         <div className="bg-[#161616] border border-white/[0.06] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-white/[0.05]">
-            <p className="text-[#F0EDE8] text-sm font-semibold">All Restaurants</p>
+            <p className="text-[#F0EDE8] text-sm font-semibold">All Venues</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -282,7 +282,7 @@ export default function SuperAdminPage() {
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
                 {s.breakdown.length === 0 ? (
-                  <tr><td colSpan={6} className="px-5 py-8 text-[#4a4a4a] text-center">No restaurants yet</td></tr>
+                  <tr><td colSpan={6} className="px-5 py-8 text-[#4a4a4a] text-center">No venues yet</td></tr>
                 ) : s.breakdown.map(r => (
                   <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-5 py-3 text-[#F0EDE8] font-medium whitespace-nowrap">{r.name}</td>
