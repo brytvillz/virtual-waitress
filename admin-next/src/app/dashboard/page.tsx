@@ -253,6 +253,7 @@ export default function AnalyticsPage() {
       supabase.from('orders')
         .select('id, total, handled_by, is_paid, status, source, business_day')
         .eq('restaurant_id', restaurantId)
+        .eq('is_test', false)
         .gte('business_day', startDate)
         .lte('business_day', endDate),
 
@@ -261,12 +262,14 @@ export default function AnalyticsPage() {
       supabase.from('orders')
         .select('total, is_paid, status', { count: 'exact' })
         .eq('restaurant_id', restaurantId)
+        .eq('is_test', false)
         .neq('status', 'cancelled'),
 
-      // Best sellers in range — excludes voided items and cancelled orders.
+      // Best sellers in range — excludes voided items, cancelled orders, and test orders.
       supabase.from('order_items')
-        .select('item_name, quantity, price, item_status, orders!inner(restaurant_id, status, business_day)')
+        .select('item_name, quantity, price, item_status, orders!inner(restaurant_id, status, business_day, is_test)')
         .eq('orders.restaurant_id', restaurantId)
+        .eq('orders.is_test', false)
         .neq('item_status', 'voided')
         .neq('orders.status', 'cancelled')
         .gte('orders.business_day', startDate)
@@ -479,22 +482,22 @@ export default function AnalyticsPage() {
 
           {/* KPI cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-            {/* Paid revenue in range — is_paid=true, status != cancelled */}
+            {/* Taken in range — is_paid=true, status != cancelled, is_test=false */}
             <KpiCard
-              label={range === 'today' ? 'Paid today' : 'Paid'}
+              label={range === 'today' ? 'Taken today' : 'Taken'}
               value={fmt(paidRevenue)}
               sub={`${paidCount} order${paidCount !== 1 ? 's' : ''}`}
               accent
             />
-            {/* Unpaid revenue in range — is_paid=false, status != cancelled */}
+            {/* Owed in range — is_paid=false, status != cancelled, is_test=false */}
             <KpiCard
-              label="Unpaid"
+              label="Owed"
               value={fmt(unpaidRevenue)}
               sub={`${unpaidCount} order${unpaidCount !== 1 ? 's' : ''}`}
             />
-            {/* Total revenue in range (paid + unpaid), with order count */}
+            {/* Taken plus owed in range, with order count */}
             <KpiCard
-              label={range === 'today' ? 'Revenue today' : 'Revenue'}
+              label={range === 'today' ? 'Taken plus owed today' : 'Taken plus owed'}
               value={fmt(totalRevInRange)}
               sub={`${rangeOrderCount} order${rangeOrderCount !== 1 ? 's' : ''}`}
             />
@@ -541,7 +544,7 @@ export default function AnalyticsPage() {
             <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
               <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">
                 Staff Performance{' '}
-                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range)} · handled / paid)</span>
+                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range)} · value handled / paid)</span>
               </h2>
               {staff.length === 0 ? (
                 <p className="text-[#4a4a4a] text-sm">No staff added yet.</p>

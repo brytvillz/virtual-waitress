@@ -2749,6 +2749,19 @@ body {
 .w-badge.preparing .w-badge-dot { background: var(--w-blue); }
 .w-badge.served   { background: rgba(16,185,129,0.12); color: var(--w-green); }
 .w-badge.served .w-badge-dot { background: var(--w-green); }
+.w-badge.ready    { background: rgba(16,185,129,0.20); color: var(--w-green); font-weight: 700; }
+.w-badge.ready .w-badge-dot  { background: var(--w-green); }
+
+/* Ready card — green accent border, subtle tint */
+.w-card.ready { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.04); }
+
+/* Ready label — large tab number shown to the waiter */
+.w-ready-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--w-green);
+  letter-spacing: -0.01em;
+}
 
 /* Card action buttons */
 .w-actions {

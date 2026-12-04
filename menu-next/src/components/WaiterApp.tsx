@@ -512,7 +512,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function fetchOrders(rid: string) {
     let q = db.from('orders')
       .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
-      .eq('restaurant_id', rid).in('status', ['pending', 'preparing'])
+      .eq('restaurant_id', rid).in('status', ['pending', 'preparing', 'ready'])
       .order('created_at', { ascending: true });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
@@ -633,7 +633,18 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         fetchOrders(rid);
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders',
-          filter: `restaurant_id=eq.${rid}` }, () => fetchOrders(rid))
+          filter: `restaurant_id=eq.${rid}` }, (payload) => {
+        if (
+          (payload.new as any).status === 'ready' &&
+          (payload.old as any)?.status !== 'ready'
+        ) {
+          playBeep();
+          const tabNum = (payload.new as any).tab_number;
+          const body = tabNum ? `Tab ${tabNum} is ready` : 'Order ready to serve';
+          addToast({ type: 'order', label: 'Ready to serve', body });
+        }
+        fetchOrders(rid);
+      })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'waiter_calls',
           filter: `restaurant_id=eq.${rid}` }, (payload) => {
         playBeep();
@@ -1704,9 +1715,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
             <div className="w-col-body">
               {orders.length === 0 ? (
                 <p className="w-empty">No active orders</p>
-              ) : orders.map(order => {
+              ) : [...orders]
+                .sort((a, b) => {
+                  if (a.status === 'ready' && b.status !== 'ready') return -1;
+                  if (b.status === 'ready' && a.status !== 'ready') return 1;
+                  return 0;
+                })
+                .map(order => {
+                const isReady     = order.status === 'ready';
                 const isPreparing = order.status === 'preparing';
-                const u = urgency(order.created_at, nowMs);
+                const u = isReady ? 'ready' : urgency(order.created_at, nowMs);
                 const isPicking = payingOrderId === order.id;
                 const cancelReq = cancelReqs[order.id];
                 const isRequestingThis = requestingFor === order.id;
@@ -1716,10 +1734,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 return (
                   <div key={order.id} className={`w-card ${u}`}>
                     <div className="w-card-row" style={{ marginBottom: 6 }}>
-                      <span className="w-card-table">{orderLabel(order)}</span>
+                      {isReady ? (
+                        <span className="w-ready-label">
+                          {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                        </span>
+                      ) : (
+                        <span className="w-card-table">{orderLabel(order)}</span>
+                      )}
                       <span className={`w-badge ${order.status}`}>
                         <span className="w-badge-dot" />
-                        {isPreparing ? 'Preparing' : 'Pending'}
+                        {isReady ? 'Ready!' : (isPreparing ? 'Preparing' : 'Pending')}
                       </span>
                     </div>
                     <div className="w-progress">
@@ -1767,7 +1791,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                           </button>
                         )}
                         <button
-                          className={`w-action-btn ${order.is_paid ? 'primary' : 'secondary'}`}
+                          className={`w-action-btn ${(isReady || order.is_paid) ? 'primary' : 'secondary'}`}
                           onClick={() => updateOrderStatus(order.id, 'served')}
                         >
                           Mark served

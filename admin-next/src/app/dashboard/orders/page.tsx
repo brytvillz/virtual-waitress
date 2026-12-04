@@ -22,6 +22,9 @@ type Order = {
   paid_at: string | null;
   paid_by: string | null;
   payment_method: 'cash' | 'transfer' | 'pos' | null;
+  // Test-order flag (migration 050)
+  is_test: boolean;
+  test_marked_by: string | null;
   order_items: OrderItem[];
 };
 
@@ -111,7 +114,7 @@ function playBeep() {
   } catch { /* audio unavailable */ }
 }
 
-const ORDER_SELECT = 'id, status, total, table_number, tab_id, tab_number, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(item_name, quantity, price)';
+const ORDER_SELECT = 'id, status, total, table_number, tab_id, tab_number, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, is_test, test_marked_by, order_items(item_name, quantity, price)';
 
 export default function OrdersPage() {
   const restaurant = useRestaurant();
@@ -147,6 +150,9 @@ export default function OrdersPage() {
   const { decrement: decrementCancelCount }   = useCancelCount();
   // paid-before-cancel: map order_id → { method, reason } (from order_history)
   const [paidBeforeCancel, setPaidBeforeCancel] = useState<Record<string, { method: string; reason: string }>>({});
+
+  // Test-order marking state
+  const [markingTestId, setMarkingTestId]       = useState<string | null>(null);
 
   // Cancel-order state (manager/owner direct cancel on a card)
   const [cancelingOrderId, setCancelingOrderId] = useState<string | null>(null);
@@ -475,6 +481,22 @@ export default function OrdersPage() {
     setCancelOther('');
   }
 
+  async function callSetOrderTest(orderId: string, isTest: boolean) {
+    setMarkingTestId(orderId);
+    const supabase = createClient();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc('set_order_test', { p_order_id: orderId, p_is_test: isTest });
+    setMarkingTestId(null);
+    if (!error) {
+      setOrders(prev =>
+        prev.map(o => o.id === orderId
+          ? { ...o, is_test: isTest, test_marked_by: isTest ? (o.test_marked_by ?? null) : null }
+          : o
+        )
+      );
+    }
+  }
+
   async function settleTab(tabId: string, method: string) {
     setSettleSubmitting(true);
     setSettleError(null);
@@ -563,6 +585,8 @@ export default function OrdersPage() {
     onCancelOtherChange: setCancelOther,
     onCancelOtherSubmit: () => cancelOrder(order.id, cancelOther.trim()),
     onCancelBackStep:    () => { setCancelStep('pick'); setCancelRpcError(null); },
+    onSetTest:           (isTest: boolean) => callSetOrderTest(order.id, isTest),
+    markingTestThis:     markingTestId === order.id,
   });
 
   return (
@@ -628,8 +652,8 @@ export default function OrdersPage() {
               ) : (
                 <div className="flex flex-col gap-3">
                   {openTabs.map(tab => {
-                    const total  = (tab.orders || []).filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
-                    const rounds = (tab.orders || []).filter(o => o.status !== 'cancelled').length;
+                    const total  = (tab.orders || []).filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0); // is_test-ok: tab display only, not a revenue figure
+                    const rounds = (tab.orders || []).filter(o => o.status !== 'cancelled').length; // is_test-ok
                     const mins   = Math.floor((Date.now() - new Date(tab.opened_at).getTime()) / 60000);
                     const elapsed = mins < 60 ? `${mins}m` : `${Math.floor(mins/60)}h ${mins%60}m`;
                     const opener  = staffMap[tab.opened_by] ?? 'Unknown';
@@ -1031,6 +1055,8 @@ type CardProps = {
   onCancelOtherChange: (v: string) => void;
   onCancelOtherSubmit: () => void;
   onCancelBackStep: () => void;
+  onSetTest: (isTest: boolean) => void;
+  markingTestThis: boolean;
 };
 
 function OrderCard({
@@ -1064,6 +1090,8 @@ function OrderCard({
   onCancelOtherChange,
   onCancelOtherSubmit,
   onCancelBackStep,
+  onSetTest,
+  markingTestThis,
 }: CardProps) {
   const meta       = STATUS_META[order.status] ?? STATUS_META.pending;
   const next       = NEXT_STATUS[order.status];
@@ -1118,7 +1146,14 @@ function OrderCard({
       <div className={`rounded-xl border ${meta.card} bg-transparent overflow-hidden`}>
         <div className="flex items-center gap-4 px-4 py-3">
           <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dot}`} />
-          <span className="text-[#9a9098] text-sm font-medium w-16 shrink-0">{orderLabel(order)}</span>
+          <span className="text-[#9a9098] text-sm font-medium w-16 shrink-0 flex items-center gap-1.5">
+            {orderLabel(order)}
+            {order.is_test && (
+              <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                Test
+              </span>
+            )}
+          </span>
           <span className="text-[#6B6570] text-xs flex-1 truncate">
             {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
           </span>
@@ -1150,6 +1185,17 @@ function OrderCard({
             {markUnpaidError && (
               <p className="text-[#ff6b6b] text-xs">{markUnpaidError}</p>
             )}
+            {canManagePayments && (
+              <div className="flex justify-end">
+                <button
+                  disabled={markingTestThis}
+                  onClick={() => onSetTest(!order.is_test)}
+                  className="text-xs text-[#6B6570] hover:text-[#9a9098] transition-colors disabled:opacity-50"
+                >
+                  {markingTestThis ? '…' : order.is_test ? 'Unmark test' : 'Mark as test'}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -1168,7 +1214,14 @@ function OrderCard({
             </div>
           )}
           <div>
-            <p className="text-[#F0EDE8] text-sm font-semibold">{orderLabel(order)}</p>
+            <p className="text-[#F0EDE8] text-sm font-semibold flex items-center gap-2">
+              {orderLabel(order)}
+              {order.is_test && (
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                  Test
+                </span>
+              )}
+            </p>
             <p className="text-[#6B6570] text-xs mt-0.5">{timeAgo(order.created_at)} · {waiter}</p>
           </div>
         </div>
@@ -1219,6 +1272,19 @@ function OrderCard({
           {markUnpaidError && (
             <p className="text-[#ff6b6b] text-xs">{markUnpaidError}</p>
           )}
+        </div>
+      )}
+
+      {/* Mark as test — manager/owner only */}
+      {canManagePayments && !isCancelled && (
+        <div className="mt-2 flex justify-end">
+          <button
+            disabled={markingTestThis}
+            onClick={() => onSetTest(!order.is_test)}
+            className="text-xs text-[#6B6570] hover:text-[#9a9098] transition-colors disabled:opacity-50"
+          >
+            {markingTestThis ? '…' : order.is_test ? 'Unmark test' : 'Mark as test'}
+          </button>
         </div>
       )}
 

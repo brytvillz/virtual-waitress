@@ -28,6 +28,7 @@ type WaiterOrder = {
   tab_number: number | null;
   created_at: string;
   is_paid: boolean;
+  is_test: boolean;
   business_day: string;
   order_items: { item_name: string; quantity: number; price: number }[];
 };
@@ -158,10 +159,11 @@ export default function StaffDetailPage() {
         .eq('restaurant_id', restaurantId)
         .maybeSingle(),
 
-      // Orders handled in range — excludes cancelled; bucketed by business_day
+      // Orders handled in range — excludes cancelled; test orders included for display
+      // but excluded from figures via client-side filter.
       supabase
         .from('orders')
-        .select('id, total, status, table_number, tab_id, tab_number, created_at, is_paid, business_day, order_items(item_name, quantity, price)')
+        .select('id, total, status, table_number, tab_id, tab_number, created_at, is_paid, is_test, business_day, order_items(item_name, quantity, price)')
         .eq('handled_by', sid)
         .eq('restaurant_id', restaurantId)
         .neq('status', 'cancelled')
@@ -201,12 +203,14 @@ export default function StaffDetailPage() {
     // ── Six figures ────────────────────────────────────────────────────────────
 
     const activeOrders = (rangeOrders ?? []) as WaiterOrder[];
-    const paid   = activeOrders.filter(o => o.is_paid);
-    const unpaid = activeOrders.filter(o => !o.is_paid);
+    // Exclude test orders from all figures; they remain visible in the order list.
+    const realOrders = activeOrders.filter(o => !o.is_test);
+    const paid   = realOrders.filter(o => o.is_paid);
+    const unpaid = realOrders.filter(o => !o.is_paid);
     const total  = (arr: WaiterOrder[]) => arr.reduce((s, o) => s + (o.total || 0), 0);
 
-    setOrdersHandled(activeOrders.length);
-    setValueHandled(total(activeOrders));
+    setOrdersHandled(realOrders.length);
+    setValueHandled(total(realOrders));
     setValueCollected(total(paid));
     setValueUnpaid(total(unpaid));
 
@@ -409,7 +413,14 @@ export default function StaffDetailPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#F0EDE8]">{orderLabel(order)}</td>
+                        <td className="py-3 text-[#F0EDE8]">
+                          <span>{orderLabel(order)}</span>
+                          {order.is_test && (
+                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                              Test
+                            </span>
+                          )}
+                        </td>
                         <td className="py-3 text-[#6B6570] text-xs max-w-[180px] truncate">
                           {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
                         </td>
