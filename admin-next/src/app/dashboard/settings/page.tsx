@@ -110,6 +110,9 @@ export default function SettingsPage() {
   const [codeError, setCodeError]         = useState('');
   const [revoking, setRevoking]           = useState<Record<string, boolean>>({});
   const [confirmRevoke, setConfirmRevoke] = useState<string | null>(null);
+  const [revokeError, setRevokeError]     = useState('');
+  const [copiedCode, setCopiedCode]       = useState(false);
+  const [copiedLink, setCopiedLink]       = useState(false);
 
   // Delete account
   const [deleteOpen, setDeleteOpen]       = useState(false);
@@ -347,6 +350,8 @@ export default function SettingsPage() {
     if (error) {
       if (error.code === '23505') {
         setCodeError('There is already an active pairing code. Use it or wait 10 minutes for it to expire.');
+      } else if (error.code === '42501' || (error.message ?? '').includes('security policy')) {
+        setCodeError('You do not have permission to do this.');
       } else {
         setCodeError('Could not generate code — please try again.');
       }
@@ -359,6 +364,7 @@ export default function SettingsPage() {
 
   async function handleRevoke(deviceId: string) {
     setRevoking(prev => ({ ...prev, [deviceId]: true }));
+    setRevokeError('');
     const supabase = createClient();
     const now = new Date().toISOString();
     const { error } = await supabase
@@ -367,6 +373,8 @@ export default function SettingsPage() {
       .eq('id', deviceId);
     if (!error) {
       setDevices(prev => prev.map(d => d.id === deviceId ? { ...d, revoked_at: now } : d));
+    } else {
+      setRevokeError(error.code === '42501' ? 'You do not have permission to do this.' : 'Failed to revoke — please try again.');
     }
     setRevoking(prev => { const n = { ...prev }; delete n[deviceId]; return n; });
   }
@@ -562,13 +570,53 @@ export default function SettingsPage() {
           {pairingCode && pairingExpiry && new Date(pairingExpiry) > new Date() && (
             <div className="bg-[#111] border border-brand/20 rounded-xl p-4 mb-5">
               <p className="text-[#9a9098] text-xs mb-2 uppercase tracking-wider font-medium">Pairing code — valid for 10 minutes</p>
-              <p className="text-[#F0EDE8] text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
+              <div className="flex items-center justify-center gap-2">
+                <p className="text-[#F0EDE8] text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
+                <button
+                  type="button"
+                  onClick={() => { navigator.clipboard.writeText(pairingCode); setCopiedCode(true); setTimeout(() => setCopiedCode(false), 2000); }}
+                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.05] transition-colors flex-shrink-0"
+                  title="Copy code"
+                  aria-label="Copy pairing code"
+                >
+                  {copiedCode ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  )}
+                </button>
+              </div>
               <p className="text-[#9a9098] text-sm text-center mt-3 mb-2">
                 Open this address on the bar tablet, then enter the code:
               </p>
-              <p className="text-[#F0EDE8] text-xl font-mono font-semibold text-center select-all break-all">
-                app.virtualwaitress.com/bar
-              </p>
+              <div className="flex items-center justify-center gap-2">
+                <p className="text-[#F0EDE8] text-xl font-mono font-semibold text-center select-all break-all">
+                  app.virtualwaitress.com/bar
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { navigator.clipboard.writeText('https://app.virtualwaitress.com/bar'); setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000); }}
+                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.05] transition-colors flex-shrink-0"
+                  title="Copy link"
+                  aria-label="Copy pairing link"
+                >
+                  {copiedLink ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
           )}
 
@@ -640,6 +688,11 @@ export default function SettingsPage() {
                 );
               })}
             </div>
+          )}
+          {revokeError && (
+            <p className="text-amber-400 text-xs bg-amber-400/10 border border-amber-400/20 rounded-xl px-3 py-2 mt-3">
+              {revokeError}
+            </p>
           )}
         </section>
       )}

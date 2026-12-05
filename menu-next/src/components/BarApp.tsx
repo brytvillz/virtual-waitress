@@ -166,6 +166,7 @@ export default function BarApp() {
   const [deviceId, setDeviceId]         = useState<string | null>(null);
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [restaurantName, setRestaurantName] = useState('');
+  const [deviceName,     setDeviceName]     = useState('');
   const [stationType,    setStationType]    = useState('');
   const [menuItems, setMenuItems]       = useState<MenuItem[]>([]);
   const [menuCats, setMenuCats]         = useState<MenuCategory[]>([]);
@@ -198,7 +199,7 @@ export default function BarApp() {
       if (!session) { setPhase('pair'); return; }
       const { data: device } = await db
         .from('devices')
-        .select('id, restaurant_id, revoked_at, station_type, restaurants(name)')
+        .select('id, name, restaurant_id, revoked_at, station_type, restaurants(name)')
         .eq('auth_user_id', session.user.id)
         .maybeSingle();
       if (!device || device.revoked_at) {
@@ -210,6 +211,7 @@ export default function BarApp() {
       setRestaurantId(device.restaurant_id);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setRestaurantName((device.restaurants as any)?.name ?? '');
+      setDeviceName(device.name ?? '');
       setStationType(device.station_type ?? '');
       setPhase('live');
     })();
@@ -355,7 +357,7 @@ export default function BarApp() {
       if (newSess) {
         const { data: dev } = await db
           .from('devices')
-          .select('id, restaurant_id, station_type, restaurants(name)')
+          .select('id, name, restaurant_id, station_type, restaurants(name)')
           .eq('auth_user_id', newSess.user.id)
           .maybeSingle();
         if (dev) {
@@ -363,6 +365,7 @@ export default function BarApp() {
           setRestaurantId(dev.restaurant_id);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           setRestaurantName((dev.restaurants as any)?.name ?? '');
+          setDeviceName(dev.name ?? '');
           setStationType(dev.station_type ?? '');
         }
       }
@@ -603,7 +606,7 @@ export default function BarApp() {
         <div style={S.headerLeft}>
           <div style={{ ...S.connDot, background: connected ? '#22c55e' : '#555' }} />
           <span style={S.headerLabel}>
-            {restaurantName ? `${restaurantName} · ${stationType || 'bar'}` : 'Bar Screen'}
+            {restaurantName ? `${restaurantName} · ${deviceName || stationType || 'Bar Screen'}` : 'Bar Screen'}
           </span>
         </div>
         <div style={S.headerRight}>
