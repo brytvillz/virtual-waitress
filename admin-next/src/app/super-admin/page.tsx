@@ -150,7 +150,7 @@ export default function SuperAdminPage() {
       <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center p-4 text-center">
         <div>
           <p className="text-[#F0EDE8] text-lg font-semibold mb-2">Access Denied</p>
-          <p className="text-[#6B6570] text-sm">This account is not a platform administrator.</p>
+          <p className="text-[#877F8D] text-sm">This account is not a platform administrator.</p>
         </div>
       </div>
     );
@@ -195,7 +195,7 @@ export default function SuperAdminPage() {
           >
             {loginLoading ? 'Logging in…' : 'Log In'}
           </button>
-          <a href="/reset-password" className="text-center text-[#6B6570] hover:text-brand text-xs transition-colors">
+          <a href="/reset-password" className="text-center text-[#877F8D] hover:text-brand text-xs transition-colors">
             Forgot password?
           </a>
         </form>
@@ -227,7 +227,7 @@ export default function SuperAdminPage() {
         </div>
         <div className="flex items-center gap-4">
           {lastUpdated && <p className="text-[#4a4a4a] text-xs hidden sm:block">Updated {lastUpdated}</p>}
-          <button onClick={handleLogout} className="text-[#6B6570] hover:text-[#ff6b6b] text-sm font-medium transition-colors">
+          <button onClick={handleLogout} className="text-[#877F8D] hover:text-[#ff6b6b] text-sm font-medium transition-colors">
             Log out
           </button>
         </div>
@@ -286,11 +286,11 @@ export default function SuperAdminPage() {
                 ) : s.breakdown.map(r => (
                   <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-5 py-3 text-[#F0EDE8] font-medium whitespace-nowrap">{r.name}</td>
-                    <td className="px-5 py-3 text-[#6B6570] font-mono text-xs">{r.slug}</td>
-                    <td className="px-5 py-3 text-[#6B6570] whitespace-nowrap">{fmtDate(r.created_at)}</td>
-                    <td className="px-5 py-3 text-[#6B6570]">{r.orders}</td>
+                    <td className="px-5 py-3 text-[#877F8D] font-mono text-xs">{r.slug}</td>
+                    <td className="px-5 py-3 text-[#877F8D] whitespace-nowrap">{fmtDate(r.created_at)}</td>
+                    <td className="px-5 py-3 text-[#877F8D]">{r.orders}</td>
                     <td className="px-5 py-3 text-[#F0EDE8] whitespace-nowrap">{fmt(r.revenue)}</td>
-                    <td className="px-5 py-3 text-[#6B6570] whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
+                    <td className="px-5 py-3 text-[#877F8D] whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
                   </tr>
                 ))}
               </tbody>

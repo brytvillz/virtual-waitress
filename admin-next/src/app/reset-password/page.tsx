@@ -118,8 +118,8 @@ export default function ResetPasswordPage() {
   if (screen === 'checking') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f0f]">
-        <div className="flex items-center gap-3 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-3 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Verifying your reset link…
         </div>
       </div>
@@ -149,7 +149,7 @@ export default function ResetPasswordPage() {
           </div>
           <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
             <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Reset password</h1>
-            <p className="text-[#6B6570] text-sm mb-7">Enter your email and we&apos;ll send you a reset link.</p>
+            <p className="text-[#877F8D] text-sm mb-7">Enter your email and we&apos;ll send you a reset link.</p>
             <form onSubmit={handleRequest} className="flex flex-col gap-4">
               <input
                 type="email" required placeholder="you@example.com"
@@ -165,7 +165,7 @@ export default function ResetPasswordPage() {
             </form>
           </div>
           <p className="text-center mt-5">
-            <a href="/login" className="text-[#4a4a4a] hover:text-[#6B6570] text-xs transition-colors">Back to Login</a>
+            <a href="/login" className="text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors">Back to Login</a>
           </p>
         </div>
       </div>
@@ -182,7 +182,7 @@ export default function ResetPasswordPage() {
             </svg>
           </div>
           <h1 className="text-[#F0EDE8] text-xl font-bold mb-2">Check your email</h1>
-          <p className="text-[#6B6570] text-sm leading-relaxed">
+          <p className="text-[#877F8D] text-sm leading-relaxed">
             We sent a reset link to <span className="text-[#F0EDE8]">{reqEmail}</span>.<br />
             Click the link in the email to set a new password.
           </p>
@@ -203,7 +203,7 @@ export default function ResetPasswordPage() {
             </svg>
           </div>
           <h1 className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-2">Link expired</h1>
-          <p className="text-[#6B6570] text-sm mb-8 leading-relaxed">
+          <p className="text-[#877F8D] text-sm mb-8 leading-relaxed">
             This password reset link has expired or has already been used.<br />
             Request a new one below.
           </p>
@@ -237,7 +237,7 @@ export default function ResetPasswordPage() {
             </svg>
           </div>
           <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-2">Password updated</h2>
-          <p className="text-[#6B6570] text-sm">Redirecting you to the dashboard…</p>
+          <p className="text-[#877F8D] text-sm">Redirecting you to the dashboard…</p>
         </div>
       </div>
     );
@@ -258,7 +258,7 @@ export default function ResetPasswordPage() {
 
         <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
           <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">New password</h1>
-          <p className="text-[#6B6570] text-sm mb-7">Choose a strong password for your account.</p>
+          <p className="text-[#877F8D] text-sm mb-7">Choose a strong password for your account.</p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
 
@@ -338,7 +338,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <p className="text-center mt-5">
-          <a href="/login" className="text-[#4a4a4a] hover:text-[#6B6570] text-xs transition-colors">
+          <a href="/login" className="text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors">
             Back to Login
           </a>
         </p>

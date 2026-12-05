@@ -251,7 +251,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 overflow-y-auto">
         <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-md p-5 my-4">
           <h2 className="text-[#F0EDE8] text-base font-semibold mb-1">Crop photo</h2>
-          <p className="text-[#6B6570] text-xs mb-3">Drag to position · 3:2</p>
+          <p className="text-[#877F8D] text-xs mb-3">Drag to position · 3:2</p>
 
           <div
             ref={containerRef}

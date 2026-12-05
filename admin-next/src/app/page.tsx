@@ -25,7 +25,7 @@ export default async function Home() {
             <span className="text-[#F0EDE8] font-bold text-sm tracking-tight">Virtual Waitress</span>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-[#6B6570] hover:text-[#F0EDE8] text-sm font-medium transition-colors px-3 py-2">
+            <Link href="/login" className="text-[#877F8D] hover:text-[#F0EDE8] text-sm font-medium transition-colors px-3 py-2">
               Log in
             </Link>
             <Link href="/signup" className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
@@ -77,7 +77,7 @@ export default async function Home() {
       {/* ── Problem ──────────────────────────────────────────────────── */}
       <section className="bg-[#0f0f0f] py-20 border-y border-white/[0.04]">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">Sound familiar?</p>
+          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Sound familiar?</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12 max-w-2xl mx-auto">
             Running a restaurant is hard enough — your ordering system shouldn&apos;t make it harder.
           </h2>
@@ -120,7 +120,7 @@ export default async function Home() {
                   {item.icon}
                 </div>
                 <h3 className="text-[#F0EDE8] font-semibold mb-2">{item.title}</h3>
-                <p className="text-[#6B6570] text-sm leading-relaxed">{item.desc}</p>
+                <p className="text-[#877F8D] text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -130,7 +130,7 @@ export default async function Home() {
       {/* ── How it works ─────────────────────────────────────────────── */}
       <section className="py-24">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">How it works</p>
+          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">How it works</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-16">
             Set up in minutes. Run smarter, forever.
           </h2>
@@ -159,7 +159,7 @@ export default async function Home() {
                 </span>
                 <div className="relative pt-8">
                   <h3 className="text-[#F0EDE8] font-bold text-lg mb-3">{item.title}</h3>
-                  <p className="text-[#6B6570] text-sm leading-relaxed">{item.desc}</p>
+                  <p className="text-[#877F8D] text-sm leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -170,7 +170,7 @@ export default async function Home() {
       {/* ── Features ─────────────────────────────────────────────────── */}
       <section className="bg-[#0f0f0f] py-24 border-y border-white/[0.04]">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">Features</p>
+          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Features</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-16">
             Everything you need to run a smarter restaurant.
           </h2>
@@ -215,7 +215,7 @@ export default async function Home() {
                   </svg>
                 </div>
                 <h3 className="text-[#F0EDE8] font-semibold text-sm mb-2">{f.title}</h3>
-                <p className="text-[#6B6570] text-xs leading-relaxed">{f.desc}</p>
+                <p className="text-[#877F8D] text-xs leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -225,7 +225,7 @@ export default async function Home() {
       {/* ── Pricing ──────────────────────────────────────────────────── */}
       <section className="py-24">
         <div className="max-w-lg mx-auto px-5 text-center">
-          <p className="text-[#6B6570] text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
+          <p className="text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
           <h2 className="text-2xl sm:text-3xl font-bold mb-12">Simple pricing. No surprises.</h2>
 
           <div className="bg-[#161616] border border-brand/30 rounded-2xl overflow-hidden">
@@ -235,12 +235,12 @@ export default async function Home() {
             </div>
 
             <div className="p-8">
-              <p className="text-[#6B6570] text-sm mb-4">Pro plan</p>
+              <p className="text-[#877F8D] text-sm mb-4">Pro plan</p>
               <div className="flex items-baseline justify-center gap-1 mb-2">
                 <span className="text-[#F0EDE8] text-5xl font-black">₦9,900</span>
-                <span className="text-[#6B6570] text-base">/month</span>
+                <span className="text-[#877F8D] text-base">/month</span>
               </div>
-              <p className="text-[#6B6570] text-sm mb-8">Billed monthly · Cancel anytime</p>
+              <p className="text-[#877F8D] text-sm mb-8">Billed monthly · Cancel anytime</p>
 
               <ul className="text-left space-y-3 mb-8">
                 {[
@@ -299,13 +299,13 @@ export default async function Home() {
             <div className="w-7 h-7 rounded-[7px] bg-brand flex items-center justify-center shrink-0">
               <span className="text-white text-[8px] font-black tracking-wide">VW</span>
             </div>
-            <span className="text-[#6B6570] text-sm">Virtual Waitress</span>
+            <span className="text-[#877F8D] text-sm">Virtual Waitress</span>
           </div>
 
           <div className="flex items-center gap-6 text-sm text-[#4a4a4a]">
-            <Link href="/login" className="hover:text-[#6B6570] transition-colors">Log in</Link>
-            <Link href="/signup" className="hover:text-[#6B6570] transition-colors">Sign up</Link>
-            <a href="mailto:support@virtualwaitress.com" className="hover:text-[#6B6570] transition-colors">Support</a>
+            <Link href="/login" className="hover:text-[#877F8D] transition-colors">Log in</Link>
+            <Link href="/signup" className="hover:text-[#877F8D] transition-colors">Sign up</Link>
+            <a href="mailto:support@virtualwaitress.com" className="hover:text-[#877F8D] transition-colors">Support</a>
           </div>
 
           <p className="text-[#4a4a4a] text-sm">© {new Date().getFullYear()} Virtual Waitress</p>

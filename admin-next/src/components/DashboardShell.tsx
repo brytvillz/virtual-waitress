@@ -181,7 +181,7 @@ export default function DashboardShell({
         {/* Close button — mobile only */}
         <button
           onClick={() => setMobileOpen(false)}
-          className="md:hidden text-[#6B6570] hover:text-[#F0EDE8] transition-colors p-1 -mr-1 shrink-0"
+          className="md:hidden text-[#877F8D] hover:text-[#F0EDE8] transition-colors p-1 -mr-1 shrink-0"
           aria-label="Close menu"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -203,7 +203,7 @@ export default function DashboardShell({
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                 active
                   ? 'bg-brand/15 text-[#F0EDE8]'
-                  : 'text-[#6B6570] hover:text-[#c4bec9] hover:bg-white/[0.04]'
+                  : 'text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04]'
               }`}
             >
               <Icon active={active} />
@@ -221,11 +221,11 @@ export default function DashboardShell({
       {/* User + sign out */}
       <div className="px-3 pb-4 pt-2 border-t border-white/[0.06]">
         <div className="px-3 py-2 mb-1">
-          <p className="text-[#6B6570] text-xs truncate">{user.email}</p>
+          <p className="text-[#877F8D] text-xs truncate">{user.email}</p>
         </div>
         <button
           onClick={signOut}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#6B6570] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#877F8D] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"
         >
           <IconSignOut />
           Sign out
@@ -263,7 +263,7 @@ export default function DashboardShell({
             </div>
             <button
               onClick={() => setMobileOpen(true)}
-              className="text-[#6B6570] hover:text-[#F0EDE8] transition-colors p-1"
+              className="text-[#877F8D] hover:text-[#F0EDE8] transition-colors p-1"
               aria-label="Open menu"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -398,7 +398,7 @@ function LocationSwitcher({
         <svg
           width="11" height="11" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-          className={`text-[#6B6570] shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`text-[#877F8D] shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -450,7 +450,7 @@ function LocationSwitcher({
                 <button
                   type="button"
                   onClick={() => { setAdding(false); setAddName(''); setAddError(''); }}
-                  className="px-3 text-[#6B6570] hover:text-[#9a9098] text-xs transition-colors"
+                  className="px-3 text-[#877F8D] hover:text-[#9a9098] text-xs transition-colors"
                 >
                   Cancel
                 </button>
@@ -461,10 +461,10 @@ function LocationSwitcher({
               onClick={() => setAdding(true)}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B6570" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#877F8D" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              <span className="text-[#6B6570] text-sm">Add location</span>
+              <span className="text-[#877F8D] text-sm">Add location</span>
             </button>
           )}
         </div>

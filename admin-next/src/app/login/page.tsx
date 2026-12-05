@@ -157,7 +157,7 @@ export default function LoginPage() {
         {step === 'password' && (
           <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
             <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Sign in</h1>
-            <p className="text-[#6B6570] text-sm mb-7">Manage your business from one place.</p>
+            <p className="text-[#877F8D] text-sm mb-7">Manage your business from one place.</p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
@@ -176,7 +176,7 @@ export default function LoginPage() {
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Password</span>
-                  <a href="/reset-password" className="text-[#6B6570] hover:text-brand text-xs transition-colors">Forgot password?</a>
+                  <a href="/reset-password" className="text-[#877F8D] hover:text-brand text-xs transition-colors">Forgot password?</a>
                 </div>
                 <div className="relative">
                   <input
@@ -220,7 +220,7 @@ export default function LoginPage() {
         {step === 'otp' && (
           <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
             <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Confirm your email</h1>
-            <p className="text-[#6B6570] text-sm mb-1">{resendHint}</p>
+            <p className="text-[#877F8D] text-sm mb-1">{resendHint}</p>
             <p className="text-[#F0EDE8] text-sm font-semibold mb-7 break-all">{email}</p>
 
             <div className="flex gap-1.5 sm:gap-2 justify-center mb-2">
@@ -270,7 +270,7 @@ export default function LoginPage() {
 
             <button
               onClick={() => { setStep('password'); setOtp(Array(8).fill('')); setOtpError(''); }}
-              className="w-full mt-4 text-[#4a4a4a] hover:text-[#6B6570] text-xs transition-colors py-2"
+              className="w-full mt-4 text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors py-2"
             >
               Back to sign in
             </button>
@@ -285,11 +285,11 @@ export default function LoginPage() {
               <path d="M15 26l8 8 14-14" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
-            <p className="text-[#6B6570] text-sm">
+            <p className="text-[#877F8D] text-sm">
               Signing you in
               <span className="inline-flex gap-0.5 ml-0.5">
                 {[0, 1, 2].map(i => (
-                  <span key={i} className="animate-bounce text-[#6B6570]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
+                  <span key={i} className="animate-bounce text-[#877F8D]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
                 ))}
               </span>
             </p>

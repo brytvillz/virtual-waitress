@@ -598,7 +598,7 @@ export default function OrdersPage() {
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">
             {viewMode === 'orders' ? 'Live Orders' : 'Open Tabs'}
           </h1>
-          <p className="text-[#6B6570] text-sm mt-1">
+          <p className="text-[#877F8D] text-sm mt-1">
             {viewMode === 'orders'
               ? (active.length > 0
                   ? `${active.length} active order${active.length !== 1 ? 's' : ''} right now`
@@ -612,13 +612,13 @@ export default function OrdersPage() {
           <div className="flex rounded-xl overflow-hidden border border-white/[0.08]">
             <button
               onClick={() => setViewMode('orders')}
-              className={`px-4 py-2 text-xs font-semibold transition-colors ${viewMode === 'orders' ? 'bg-brand text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
+              className={`px-4 py-2 text-xs font-semibold transition-colors ${viewMode === 'orders' ? 'bg-brand text-white' : 'bg-transparent text-[#877F8D] hover:text-[#9a9098]'}`}
             >
               Orders
             </button>
             <button
               onClick={() => setViewMode('tabs')}
-              className={`px-4 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === 'tabs' ? 'bg-brand text-white' : 'bg-transparent text-[#6B6570] hover:text-[#9a9098]'}`}
+              className={`px-4 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === 'tabs' ? 'bg-brand text-white' : 'bg-transparent text-[#877F8D] hover:text-[#9a9098]'}`}
             >
               Tabs
               {openTabs.length > 0 && (
@@ -638,8 +638,8 @@ export default function OrdersPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading orders…
         </div>
       ) : (
@@ -671,15 +671,15 @@ export default function OrdersPage() {
                           <div className="flex items-center gap-3">
                             <span className="text-[#F0EDE8] font-semibold">Tab {tab.tab_number}</span>
                             {tab.note && (
-                              <span className="text-[#6B6570] text-xs truncate max-w-[180px]">· {tab.note}</span>
+                              <span className="text-[#877F8D] text-xs truncate max-w-[180px]">· {tab.note}</span>
                             )}
                           </div>
                           <div className="flex items-center gap-4 shrink-0">
-                            <span className="text-[#6B6570] text-xs">{elapsed} · {opener}</span>
-                            <span className="text-[#6B6570] text-xs">{rounds} round{rounds !== 1 ? 's' : ''}</span>
+                            <span className="text-[#877F8D] text-xs">{elapsed} · {opener}</span>
+                            <span className="text-[#877F8D] text-xs">{rounds} round{rounds !== 1 ? 's' : ''}</span>
                             <span className="text-[#F0EDE8] font-semibold text-sm">{fmt(total)}</span>
                             <svg
-                              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B6570" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#877F8D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                               style={{ transform: isViewing ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}
                             >
                               <polyline points="6 9 12 15 18 9" />
@@ -698,8 +698,8 @@ export default function OrdersPage() {
                                 {(tab.orders || []).map((order, idx) => (
                                   <div key={order.id} className={`rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 ${order.status === 'cancelled' ? 'opacity-50' : ''}`}>
                                     <div className="flex items-center justify-between mb-2">
-                                      <span className="text-[#6B6570] text-xs font-semibold uppercase tracking-wide">Round {idx + 1}</span>
-                                      <span className="text-[#6B6570] text-xs">
+                                      <span className="text-[#877F8D] text-xs font-semibold uppercase tracking-wide">Round {idx + 1}</span>
+                                      <span className="text-[#877F8D] text-xs">
                                         {new Date(order.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                         {order.status === 'cancelled' ? ' · cancelled' : ''}
                                       </span>
@@ -708,7 +708,7 @@ export default function OrdersPage() {
                                       {(order.order_items || []).map((item, i) => (
                                         <div key={i} className="flex justify-between">
                                           <span className="text-[#F0EDE8] text-sm">{item.quantity}× {item.item_name}</span>
-                                          <span className="text-[#6B6570] text-xs">{fmt(item.quantity * item.price)}</span>
+                                          <span className="text-[#877F8D] text-xs">{fmt(item.quantity * item.price)}</span>
                                         </div>
                                       ))}
                                     </div>
@@ -722,7 +722,7 @@ export default function OrdersPage() {
 
                             {/* Running total */}
                             <div className="flex items-center justify-between py-2 border-t border-white/[0.06] mb-4">
-                              <span className="text-[#6B6570] text-sm">Running total</span>
+                              <span className="text-[#877F8D] text-sm">Running total</span>
                               <span className="text-[#F0EDE8] font-bold">{fmt(total)}</span>
                             </div>
 
@@ -765,7 +765,7 @@ export default function OrdersPage() {
                                 </div>
                                 <button
                                   onClick={() => { setSettleTabId(null); setSettleError(null); }}
-                                  className="text-xs text-[#4a4a4a] hover:text-[#6B6570] transition-colors"
+                                  className="text-xs text-[#4a4a4a] hover:text-[#877F8D] transition-colors"
                                 >
                                   Cancel
                                 </button>
@@ -795,7 +795,7 @@ export default function OrdersPage() {
                                   </button>
                                   <button
                                     onClick={() => { setVoidTabId(null); setVoidError(null); }}
-                                    className="text-xs text-[#4a4a4a] hover:text-[#6B6570] transition-colors px-2"
+                                    className="text-xs text-[#4a4a4a] hover:text-[#877F8D] transition-colors px-2"
                                   >
                                     Cancel
                                   </button>
@@ -884,7 +884,7 @@ export default function OrdersPage() {
           {/* ── Completed Today ───────────────────────────────────────────── */}
           {completed.length > 0 && (
             <>
-              <h2 className="text-[#6B6570] text-xs font-semibold uppercase tracking-wider mb-3">
+              <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider mb-3">
                 Completed today
               </h2>
               <div className="flex flex-col gap-2">
@@ -902,7 +902,7 @@ export default function OrdersPage() {
           {/* ── Cancelled Today ───────────────────────────────────────────── */}
           {cancelled.length > 0 && (
             <>
-              <h2 className="text-[#6B6570] text-xs font-semibold uppercase tracking-wider mb-3 mt-5">
+              <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider mb-3 mt-5">
                 Cancelled today
               </h2>
               <div className="flex flex-col gap-2">
@@ -961,14 +961,14 @@ function CancellationRequestCard({
           <p className="text-[#F0EDE8] text-sm font-semibold">
             {order ? orderLabel(order) : '—'} — cancellation requested
           </p>
-          <p className="text-[#6B6570] text-xs mt-0.5">{timeAgo(req.created_at)} · by {waiterName}</p>
+          <p className="text-[#877F8D] text-xs mt-0.5">{timeAgo(req.created_at)} · by {waiterName}</p>
         </div>
         {totalStr && (
           <span className="text-[#9a9098] text-sm font-semibold shrink-0">{totalStr}</span>
         )}
       </div>
       {itemsStr && (
-        <p className="text-[#6B6570] text-xs mb-2 truncate">{itemsStr}</p>
+        <p className="text-[#877F8D] text-xs mb-2 truncate">{itemsStr}</p>
       )}
       <div className="flex items-center gap-2 rounded-lg bg-orange-500/[0.06] border border-orange-500/15 px-3 py-2 mb-3">
         <span className="text-orange-400 text-xs font-semibold shrink-0">Reason:</span>
@@ -986,7 +986,7 @@ function CancellationRequestCard({
         <button
           onClick={onDecline}
           disabled={isDeciding}
-          className="px-4 py-2.5 rounded-xl text-sm font-medium border border-white/10 text-[#6B6570] hover:text-[#c4bec9] hover:border-white/20 transition-colors disabled:opacity-50"
+          className="px-4 py-2.5 rounded-xl text-sm font-medium border border-white/10 text-[#877F8D] hover:text-[#c4bec9] hover:border-white/20 transition-colors disabled:opacity-50"
         >
           Decline
         </button>
@@ -1114,14 +1114,14 @@ function OrderCard({
         {order.is_paid && canManagePayments && !isConfirmingUnpaid && (
           <button
             onClick={onStartMarkUnpaid}
-            className="text-xs text-[#6B6570] hover:text-[#ff6b6b] border border-white/[0.14] hover:border-[#ff6b6b]/40 px-3 py-2 rounded-lg transition-colors"
+            className="text-xs text-[#877F8D] hover:text-[#ff6b6b] border border-white/[0.14] hover:border-[#ff6b6b]/40 px-3 py-2 rounded-lg transition-colors"
           >
             Mark unpaid
           </button>
         )}
         {order.is_paid && canManagePayments && isConfirmingUnpaid && (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[#6B6570] text-xs">Reverse payment?</span>
+            <span className="text-[#877F8D] text-xs">Reverse payment?</span>
             <button
               onClick={onConfirmMarkUnpaid}
               className="text-xs font-semibold text-[#ff6b6b] hover:bg-[#ff6b6b]/10 px-3 py-1.5 rounded-lg border border-[#ff6b6b]/30 transition-colors"
@@ -1130,7 +1130,7 @@ function OrderCard({
             </button>
             <button
               onClick={onCancelMarkUnpaid}
-              className="text-xs text-[#6B6570] hover:text-[#9a9098] px-2 py-1.5 rounded-lg transition-colors"
+              className="text-xs text-[#877F8D] hover:text-[#9a9098] px-2 py-1.5 rounded-lg transition-colors"
             >
               Cancel
             </button>
@@ -1149,21 +1149,21 @@ function OrderCard({
           <span className="text-[#9a9098] text-sm font-medium w-16 shrink-0 flex items-center gap-1.5">
             {orderLabel(order)}
             {order.is_test && (
-              <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+              <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#877F8D] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
                 Test
               </span>
             )}
           </span>
-          <span className="text-[#6B6570] text-xs flex-1 truncate">
+          <span className="text-[#877F8D] text-xs flex-1 truncate">
             {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
           </span>
-          <span className="text-[#6B6570] text-xs shrink-0">{timeAgo(order.created_at)}</span>
+          <span className="text-[#877F8D] text-xs shrink-0">{timeAgo(order.created_at)}</span>
           <span className="text-[#9a9098] text-sm font-semibold shrink-0">{fmt(order.total)}</span>
         </div>
         {isCancelled && (cancelReason || paidBeforeCancel) && (
           <div className="px-4 pb-2.5 border-t border-white/[0.04] pt-2 space-y-1">
             {cancelReason && (
-              <p className="text-[#6B6570] text-xs">Reason: {cancelReason}</p>
+              <p className="text-[#877F8D] text-xs">Reason: {cancelReason}</p>
             )}
             {paidBeforeCancel && (
               <p className="text-emerald-400 text-xs">
@@ -1190,7 +1190,7 @@ function OrderCard({
                 <button
                   disabled={markingTestThis}
                   onClick={() => onSetTest(!order.is_test)}
-                  className="text-xs text-[#6B6570] hover:text-[#9a9098] transition-colors disabled:opacity-50"
+                  className="text-xs text-[#877F8D] hover:text-[#9a9098] transition-colors disabled:opacity-50"
                 >
                   {markingTestThis ? '…' : order.is_test ? 'Unmark test' : 'Mark as test'}
                 </button>
@@ -1217,12 +1217,12 @@ function OrderCard({
             <p className="text-[#F0EDE8] text-sm font-semibold flex items-center gap-2">
               {orderLabel(order)}
               {order.is_test && (
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-[#877F8D] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
                   Test
                 </span>
               )}
             </p>
-            <p className="text-[#6B6570] text-xs mt-0.5">{timeAgo(order.created_at)} · {waiter}</p>
+            <p className="text-[#877F8D] text-xs mt-0.5">{timeAgo(order.created_at)} · {waiter}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -1236,10 +1236,10 @@ function OrderCard({
         {(order.order_items ?? []).map((item, i) => (
           <div key={i} className="flex items-center justify-between">
             <span className="text-[#F0EDE8] text-sm">
-              <span className="text-[#6B6570] font-mono mr-2">{item.quantity}×</span>
+              <span className="text-[#877F8D] font-mono mr-2">{item.quantity}×</span>
               {item.item_name}
             </span>
-            <span className="text-[#6B6570] text-xs">{fmt(item.quantity * item.price)}</span>
+            <span className="text-[#877F8D] text-xs">{fmt(item.quantity * item.price)}</span>
           </div>
         ))}
       </div>
@@ -1281,7 +1281,7 @@ function OrderCard({
           <button
             disabled={markingTestThis}
             onClick={() => onSetTest(!order.is_test)}
-            className="text-xs text-[#6B6570] hover:text-[#9a9098] transition-colors disabled:opacity-50"
+            className="text-xs text-[#877F8D] hover:text-[#9a9098] transition-colors disabled:opacity-50"
           >
             {markingTestThis ? '…' : order.is_test ? 'Unmark test' : 'Mark as test'}
           </button>
@@ -1360,7 +1360,7 @@ function CancelOrderPicker({
           {error && <p className="text-[#ff6b6b] text-xs mt-1">{error}</p>}
           <button
             onClick={onClose}
-            className="text-xs text-[#4a4a4a] hover:text-[#6B6570] mt-1 transition-colors"
+            className="text-xs text-[#4a4a4a] hover:text-[#877F8D] mt-1 transition-colors"
           >
             Never mind
           </button>
@@ -1386,7 +1386,7 @@ function CancelOrderPicker({
             </button>
             <button
               onClick={onBack}
-              className="text-xs text-[#4a4a4a] hover:text-[#6B6570] transition-colors px-2"
+              className="text-xs text-[#4a4a4a] hover:text-[#877F8D] transition-colors px-2"
             >
               Back
             </button>
@@ -1434,7 +1434,7 @@ function PaymentMethodPicker({
       {error && <p className="text-[#ff6b6b] text-xs mt-2">{error}</p>}
       <button
         onClick={onCancel}
-        className="mt-2 text-xs text-[#4a4a4a] hover:text-[#6B6570] transition-colors"
+        className="mt-2 text-xs text-[#4a4a4a] hover:text-[#877F8D] transition-colors"
       >
         Cancel
       </button>

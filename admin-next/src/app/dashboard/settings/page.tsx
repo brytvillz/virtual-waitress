@@ -65,7 +65,7 @@ type Device = {
 
 function StatusMsg({ status, errorText }: { status: SaveStatus; errorText: string }) {
   if (status === 'idle') return null;
-  if (status === 'saving') return <span className="text-[#6B6570] text-sm">Saving…</span>;
+  if (status === 'saving') return <span className="text-[#877F8D] text-sm">Saving…</span>;
   if (status === 'error') return <span className="text-[#ff6b6b] text-sm">{errorText}</span>;
   return <span className="text-emerald-400 text-sm">Saved!</span>;
 }
@@ -377,7 +377,7 @@ export default function SettingsPage() {
     <div className="p-8 max-w-2xl mx-auto">
       <div className="mb-8">
         <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-[#6B6570] text-sm mt-1">Venue profile and account</p>
+        <p className="text-[#877F8D] text-sm mt-1">Venue profile and account</p>
       </div>
 
       {/* ── Restaurant settings ── */}
@@ -630,7 +630,7 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmRevoke(null)}
-                          className="text-[#6B6570] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                          className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
                         >
                           Cancel
                         </button>
@@ -648,7 +648,7 @@ export default function SettingsPage() {
       <section className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6">
         <h2 className="text-[#F0EDE8] text-sm font-semibold mb-1">My Account</h2>
         {userEmail && (
-          <p className="text-[#6B6570] text-xs mb-5">Signed in as: {userEmail}</p>
+          <p className="text-[#877F8D] text-xs mb-5">Signed in as: {userEmail}</p>
         )}
 
         <form onSubmit={handleSaveAccount} className="flex flex-col gap-4">
@@ -667,7 +667,7 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Current Password</span>
-              <a href="/reset-password" className="text-[#6B6570] hover:text-brand text-xs transition-colors">Forgot password?</a>
+              <a href="/reset-password" className="text-[#877F8D] hover:text-brand text-xs transition-colors">Forgot password?</a>
             </div>
             <span className="text-[#4a4a4a] text-xs -mt-0.5">Required to set a new password</span>
             <div className="relative">
@@ -748,7 +748,7 @@ export default function SettingsPage() {
       {/* ── Danger Zone ── */}
       <section className="bg-[#161616] border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
         <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Danger Zone</h2>
-        <p className="text-[#6B6570] text-xs mb-5">
+        <p className="text-[#877F8D] text-xs mb-5">
           Permanently delete your account and all venue data. This cannot be undone.
         </p>
         <button
@@ -765,10 +765,10 @@ export default function SettingsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
           <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6">
             <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">Delete account?</h2>
-            <p className="text-[#6B6570] text-sm mb-1 leading-relaxed">
+            <p className="text-[#877F8D] text-sm mb-1 leading-relaxed">
               This will permanently delete:
             </p>
-            <ul className="text-[#6B6570] text-sm mb-5 list-disc list-inside space-y-0.5 leading-relaxed">
+            <ul className="text-[#877F8D] text-sm mb-5 list-disc list-inside space-y-0.5 leading-relaxed">
               <li>Your business profile and settings</li>
               <li>All menu items and categories</li>
               <li>All tables, staff, and orders</li>

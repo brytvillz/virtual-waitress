@@ -365,7 +365,7 @@ export default function MenuPage() {
       <div className="flex items-start justify-between gap-3 mb-8">
         <div>
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Menu Editor</h1>
-          <p className="text-[#6B6570] text-sm mt-1">{categories.length} categories · {items.length} items</p>
+          <p className="text-[#877F8D] text-sm mt-1">{categories.length} categories · {items.length} items</p>
         </div>
         {categories.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-2 shrink-0">
@@ -388,8 +388,8 @@ export default function MenuPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading menu…
         </div>
       ) : categories.length === 0 ? (
@@ -399,7 +399,7 @@ export default function MenuPage() {
             <IconFood />
           </div>
           <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">Your menu is empty</h2>
-          <p className="text-[#6B6570] text-sm mb-8 max-w-sm mx-auto">
+          <p className="text-[#877F8D] text-sm mb-8 max-w-sm mx-auto">
             Start from scratch, use a ready-made template, or scan your existing paper menu.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -505,7 +505,7 @@ export default function MenuPage() {
                         </div>
 
                         {/* Price */}
-                        <p className="text-[#6B6570] text-xs mt-1">{fmtNaira(item.price)}</p>
+                        <p className="text-[#877F8D] text-xs mt-1">{fmtNaira(item.price)}</p>
 
                         {/* Actions */}
                         <div className="flex gap-2 mt-2.5">
@@ -530,7 +530,7 @@ export default function MenuPage() {
                 <div className="px-4 sm:px-5 py-3 border-t border-white/[0.05]">
                   <button
                     onClick={() => setItemModal({ open: true, item: null, categoryId: cat.id, categoryName: cat.name })}
-                    className="text-[#6B6570] hover:text-[#9a9098] text-sm transition-colors"
+                    className="text-[#877F8D] hover:text-[#9a9098] text-sm transition-colors"
                   >
                     + Add item to {cat.name}
                   </button>
@@ -583,10 +583,10 @@ export default function MenuPage() {
                 </div>
                 <div>
                   <p className="text-[#F0EDE8] text-sm font-semibold">Scan paper menu</p>
-                  <p className="text-[#6B6570] text-xs">AI reads your menu and imports it automatically</p>
+                  <p className="text-[#877F8D] text-xs">AI reads your menu and imports it automatically</p>
                 </div>
               </div>
-              <button onClick={closeScan} className="w-8 h-8 flex items-center justify-center rounded-lg text-[#6B6570] hover:text-[#F0EDE8] hover:bg-white/[0.06] transition-colors">
+              <button onClick={closeScan} className="w-8 h-8 flex items-center justify-center rounded-lg text-[#877F8D] hover:text-[#F0EDE8] hover:bg-white/[0.06] transition-colors">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
@@ -608,7 +608,7 @@ export default function MenuPage() {
                   ) : (
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full mb-4 border-2 border-dashed border-white/[0.1] hover:border-brand/40 rounded-xl p-8 flex flex-col items-center gap-3 text-[#6B6570] hover:text-[#9a9098] transition-colors"
+                      className="w-full mb-4 border-2 border-dashed border-white/[0.1] hover:border-brand/40 rounded-xl p-8 flex flex-col items-center gap-3 text-[#877F8D] hover:text-[#9a9098] transition-colors"
                     >
                       <span className="text-[#4a4a4a]"><IconCamera /></span>
                       <span className="text-sm font-medium">Tap to take a photo or upload an image</span>
@@ -660,7 +660,7 @@ export default function MenuPage() {
                           {cat.items.map((item, ii) => (
                             <div key={ii} className="flex items-center justify-between gap-2">
                               <span className="text-[#9a9098] text-xs">{item.name}</span>
-                              <span className="text-[#6B6570] text-xs shrink-0">{item.price ? fmtNaira(item.price) : '—'}</span>
+                              <span className="text-[#877F8D] text-xs shrink-0">{item.price ? fmtNaira(item.price) : '—'}</span>
                             </div>
                           ))}
                         </div>

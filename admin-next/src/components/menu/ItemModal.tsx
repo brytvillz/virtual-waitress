@@ -251,7 +251,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
                   className={`flex-1 py-2 rounded-xl text-sm font-medium border transition-colors ${
                     station === val
                       ? 'bg-brand/15 border-brand/40 text-[#F0EDE8]'
-                      : 'border-white/[0.08] text-[#6B6570] hover:bg-white/[0.04]'
+                      : 'border-white/[0.08] text-[#877F8D] hover:bg-white/[0.04]'
                   }`}
                 >
                   {label}

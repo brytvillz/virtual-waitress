@@ -339,7 +339,7 @@ export default function AnalyticsPage() {
   }
 
   if (!restaurant) {
-    return <div className="flex items-center justify-center h-96 text-[#6B6570] text-sm">No restaurant found.</div>;
+    return <div className="flex items-center justify-center h-96 text-[#877F8D] text-sm">No restaurant found.</div>;
   }
 
   const totalRevInRange  = paidRevenue + unpaidRevenue;
@@ -351,7 +351,7 @@ export default function AnalyticsPage() {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">{restaurant.name}</h1>
-        <p className="text-[#6B6570] text-sm mt-1">
+        <p className="text-[#877F8D] text-sm mt-1">
           {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
         </p>
       </div>
@@ -362,7 +362,7 @@ export default function AnalyticsPage() {
         return (
           <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-6">
             <h3 className="text-[#F0EDE8] text-sm font-semibold mb-1">Your customer menu</h3>
-            <p className="text-[#6B6570] text-xs mb-4">Customers scan this to see what you sell.</p>
+            <p className="text-[#877F8D] text-xs mb-4">Customers scan this to see what you sell.</p>
             <div className="flex items-center gap-3 flex-wrap mb-3">
               <a
                 href={menuUrl}
@@ -379,7 +379,7 @@ export default function AnalyticsPage() {
             </Link>
             {customerOrderingEnabled !== null && (
               <div className="mt-4 pt-4 border-t border-white/[0.06] flex items-start justify-between gap-4">
-                <p className="text-[#6B6570] text-xs leading-relaxed">
+                <p className="text-[#877F8D] text-xs leading-relaxed">
                   Also let customers order from their phone without calling a waiter. Most bars leave this off.
                 </p>
                 <button
@@ -404,8 +404,8 @@ export default function AnalyticsPage() {
       <GettingStarted restaurantId={restaurant.id} />
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading analytics…
         </div>
       ) : (
@@ -420,7 +420,7 @@ export default function AnalyticsPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     range === r
                       ? 'bg-brand/15 text-brand'
-                      : 'text-[#6B6570] hover:text-[#9a9098]'
+                      : 'text-[#877F8D] hover:text-[#9a9098]'
                   }`}
                 >
                   {todayBd ? rangeButtonLabel(r, todayBd) : (
@@ -433,7 +433,7 @@ export default function AnalyticsPage() {
             {todayBd && (() => {
               const { startDate, endDate } = getRangeDates(range, todayBd);
               return (
-                <span className="text-[#6B6570] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+                <span className="text-[#877F8D] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
               );
             })()}
             {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
@@ -528,7 +528,7 @@ export default function AnalyticsPage() {
                             <div className="flex items-center gap-2">
                               <div className="text-right">
                                 <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(s.revenue)}</p>
-                                <p className="text-[#6B6570] text-xs">
+                                <p className="text-[#877F8D] text-xs">
                                   {s.orders} order{s.orders !== 1 ? 's' : ''}{' '}·{' '}
                                   <span className="text-emerald-400/70">{fmt(s.paidRevenue)} paid</span>
                                 </p>
@@ -553,13 +553,13 @@ export default function AnalyticsPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-[#4a4a4a] text-xs w-3"></span>
                           <div className="w-7 h-7 rounded-full bg-white/[0.04] flex items-center justify-center shrink-0">
-                            <span className="text-[#6B6570] text-xs font-bold">C</span>
+                            <span className="text-[#877F8D] text-xs font-bold">C</span>
                           </div>
-                          <p className="text-[#6B6570] text-sm font-medium">Counter entry</p>
+                          <p className="text-[#877F8D] text-sm font-medium">Counter entry</p>
                         </div>
                         <div className="text-right">
                           <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(counterStats.revenue)}</p>
-                          <p className="text-[#6B6570] text-xs">
+                          <p className="text-[#877F8D] text-xs">
                             {counterStats.orders} order{counterStats.orders !== 1 ? 's' : ''}{' '}·{' '}
                             <span className="text-emerald-400/70">{fmt(counterStats.paidRevenue)} paid</span>
                           </p>
@@ -592,7 +592,7 @@ export default function AnalyticsPage() {
                             <span className="text-[#F0EDE8] text-sm truncate max-w-[160px]">{item.name}</span>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-[#6B6570] text-xs">{item.qty}×</span>
+                            <span className="text-[#877F8D] text-xs">{item.qty}×</span>
                             <span className="text-[#9a9098] text-sm font-medium">{fmt(item.revenue)}</span>
                           </div>
                         </div>
@@ -615,7 +615,7 @@ export default function AnalyticsPage() {
             <div className="bg-[#161616] border border-red-500/10 rounded-2xl p-5">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-[#F0EDE8] text-sm font-semibold">Items removed today</h2>
-                <span className="text-[#6B6570] text-xs">
+                <span className="text-[#877F8D] text-xs">
                   {todaysVoids.length} item{todaysVoids.length !== 1 ? 's' : ''} · {fmt(todaysVoids.reduce((s, v) => s + v.quantity * v.price, 0))} removed
                 </span>
               </div>
@@ -644,10 +644,10 @@ export default function AnalyticsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#6B6570] text-xs">
+                        <td className="py-3 text-[#877F8D] text-xs">
                           {v.voided_by ? (staffNameMap[v.voided_by] ?? 'Unknown') : '—'}
                         </td>
-                        <td className="py-3 text-[#6B6570] text-xs max-w-[160px] truncate">
+                        <td className="py-3 text-[#877F8D] text-xs max-w-[160px] truncate">
                           {v.void_reason || '—'}
                         </td>
                         <td className="py-3 pr-1 text-right text-[#9a9098] font-semibold tabular-nums">
@@ -682,7 +682,7 @@ export default function AnalyticsPage() {
                     {recentOrders.map(order => (
                       <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
                         <td className="py-3 text-[#F0EDE8] pl-1">{orderLabel(order)}</td>
-                        <td className="py-3 text-[#6B6570] max-w-[200px] truncate">
+                        <td className="py-3 text-[#877F8D] max-w-[200px] truncate">
                           {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
                         </td>
                         <td className="py-3"><PaymentCell order={order} /></td>
@@ -713,7 +713,7 @@ function KpiCard({ label, value, sub, accent }: {
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-[#6B6570] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-[#877F8D] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
       <p className="text-[#F0EDE8] text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <div className="flex items-center gap-1.5 pl-1">
         <span className="text-[#4a4a4a] text-xs">{sub}</span>

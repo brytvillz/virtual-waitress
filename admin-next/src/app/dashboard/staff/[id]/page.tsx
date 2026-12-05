@@ -200,10 +200,10 @@ export default function StaffDetailPage() {
   if (!loading && notFound) {
     return (
       <div className="p-8 max-w-4xl mx-auto">
-        <Link href="/dashboard/staff" className="inline-flex items-center gap-1.5 text-[#6B6570] text-sm hover:text-[#9a9098] transition-colors mb-6">
+        <Link href="/dashboard/staff" className="inline-flex items-center gap-1.5 text-[#877F8D] text-sm hover:text-[#9a9098] transition-colors mb-6">
           <span>←</span> Back to Staff
         </Link>
-        <p className="text-[#6B6570] text-sm">Staff member not found.</p>
+        <p className="text-[#877F8D] text-sm">Staff member not found.</p>
       </div>
     );
   }
@@ -228,14 +228,14 @@ export default function StaffDetailPage() {
       {/* Back link */}
       <Link
         href="/dashboard/staff"
-        className="inline-flex items-center gap-1.5 text-[#6B6570] text-sm hover:text-[#9a9098] transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-[#877F8D] text-sm hover:text-[#9a9098] transition-colors mb-6"
       >
         <span>←</span> Back to Staff
       </Link>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
       ) : (
@@ -275,7 +275,7 @@ export default function StaffDetailPage() {
               {/* Access code — only shown for active staff with a code */}
               {!member?.removed_at && !member?.suspended_at && member?.access_code && (
                 <div className="text-right">
-                  <p className="text-[#6B6570] text-[11px] uppercase tracking-wider mb-1">Access code</p>
+                  <p className="text-[#877F8D] text-[11px] uppercase tracking-wider mb-1">Access code</p>
                   <span className="bg-[#1f1f1f] border border-white/[0.08] text-[#F0EDE8] font-mono text-sm px-3 py-1.5 rounded-lg inline-block">
                     {member.access_code}
                   </span>
@@ -294,7 +294,7 @@ export default function StaffDetailPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     range === r
                       ? 'bg-brand/15 text-brand'
-                      : 'text-[#6B6570] hover:text-[#9a9098]'
+                      : 'text-[#877F8D] hover:text-[#9a9098]'
                   }`}
                 >
                   {todayBd ? rangeButtonLabel(r, todayBd) : (
@@ -307,7 +307,7 @@ export default function StaffDetailPage() {
             {todayBd && (() => {
               const { startDate, endDate } = getRangeDates(range, todayBd);
               return (
-                <span className="text-[#6B6570] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+                <span className="text-[#877F8D] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
               );
             })()}
             {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
@@ -380,12 +380,12 @@ export default function StaffDetailPage() {
                         <td className="py-3 text-[#F0EDE8]">
                           <span>{orderLabel(order)}</span>
                           {order.is_test && (
-                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#6B6570] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#877F8D] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
                               Test
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#6B6570] text-xs max-w-[180px] truncate">
+                        <td className="py-3 text-[#877F8D] text-xs max-w-[180px] truncate">
                           {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
                         </td>
                         <td className="py-3 text-right text-[#9a9098] font-semibold tabular-nums">
@@ -417,7 +417,7 @@ function StatCard({ label, value, sub, accent }: {
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-[#6B6570] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-[#877F8D] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
       <p className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <p className="text-[#4a4a4a] text-xs pl-1">{sub}</p>
     </div>

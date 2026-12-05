@@ -92,7 +92,7 @@ export default function GettingStarted({
               </svg>
               <h2 className="text-emerald-400 text-sm font-semibold">You&apos;re live</h2>
             </div>
-            <p className="text-[#6B6570] text-xs">Your first order is in. Orders appear here as they come in.</p>
+            <p className="text-[#877F8D] text-xs">Your first order is in. Orders appear here as they come in.</p>
           </div>
           <button
             onClick={dismiss}
@@ -115,7 +115,7 @@ export default function GettingStarted({
       <div className="flex items-start justify-between mb-1">
         <div>
           <h2 className="text-[#F0EDE8] text-sm font-semibold">Get started</h2>
-          <p className="text-[#6B6570] text-xs mt-0.5">{doneCount} of {steps.length} steps complete</p>
+          <p className="text-[#877F8D] text-xs mt-0.5">{doneCount} of {steps.length} steps complete</p>
         </div>
         <button
           onClick={dismiss}
@@ -158,12 +158,12 @@ export default function GettingStarted({
                   <path d="M20 6L9 17l-5-5"/>
                 </svg>
               ) : (
-                <span className="text-[#6B6570] text-xs font-semibold group-hover:text-brand transition-colors">{idx + 1}</span>
+                <span className="text-[#877F8D] text-xs font-semibold group-hover:text-brand transition-colors">{idx + 1}</span>
               )}
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className={`text-sm font-medium leading-snug ${step.done ? 'line-through text-[#6B6570]' : 'text-[#F0EDE8]'}`}>
+              <p className={`text-sm font-medium leading-snug ${step.done ? 'line-through text-[#877F8D]' : 'text-[#F0EDE8]'}`}>
                 {step.label}
               </p>
               <p className="text-[#4a4a4a] text-xs mt-0.5 leading-snug">{step.description}</p>

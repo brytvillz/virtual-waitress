@@ -174,7 +174,7 @@ export default function QrPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">QR Code</h1>
-          <p className="text-[#6B6570] text-sm mt-1">Customers scan to view your menu</p>
+          <p className="text-[#877F8D] text-sm mt-1">Customers scan to view your menu</p>
         </div>
         {SHOW_TABLES && tables.length > 0 && (
           <button
@@ -189,7 +189,7 @@ export default function QrPage() {
       {/* ── Menu link bar ───────────────────────────────────────────── */}
       {menuUrl && (
         <div className="bg-[#161616] border border-white/[0.06] rounded-xl px-4 py-3 flex items-center gap-3 mb-8 flex-wrap">
-          <span className="text-[#6B6570] text-xs font-medium shrink-0">Your menu link:</span>
+          <span className="text-[#877F8D] text-xs font-medium shrink-0">Your menu link:</span>
           <a
             href={menuUrl}
             target="_blank"
@@ -203,8 +203,8 @@ export default function QrPage() {
       )}
 
       {loading || !slug ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
       ) : !SHOW_TABLES ? (
@@ -224,7 +224,7 @@ export default function QrPage() {
             <button
               onClick={downloadQr}
               disabled={downloading}
-              className="flex items-center gap-1.5 justify-center w-full text-[#6B6570] hover:text-[#F0EDE8] text-xs font-medium border border-white/[0.06] hover:bg-white/[0.04] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+              className="flex items-center gap-1.5 justify-center w-full text-[#877F8D] hover:text-[#F0EDE8] text-xs font-medium border border-white/[0.06] hover:bg-white/[0.04] px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50"
             >
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -245,7 +245,7 @@ export default function QrPage() {
             </svg>
           </div>
           <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">No tables yet</h2>
-          <p className="text-[#6B6570] text-sm mb-6">
+          <p className="text-[#877F8D] text-sm mb-6">
             Add your tables first — each table gets its own QR code.
           </p>
           <Link
@@ -284,7 +284,7 @@ export default function QrPage() {
 
       {/* ── Physical cards prompt ────────────────────────────────────── */}
       <div className="mt-10 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <p className="text-[#6B6570] text-sm flex-1">
+        <p className="text-[#877F8D] text-sm flex-1">
           Want these printed properly on cards or stickers?
         </p>
         <a

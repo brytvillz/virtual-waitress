@@ -327,7 +327,7 @@ export default function StaffPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Staff</h1>
-          <p className="text-[#6B6570] text-sm mt-1">
+          <p className="text-[#877F8D] text-sm mt-1">
             {waiters.length} waiter{waiters.length !== 1 ? 's' : ''} · {managers.length} manager{managers.length !== 1 ? 's' : ''}{removedWaiters.length > 0 ? ` · ${removedWaiters.length} past` : ''}
           </p>
         </div>
@@ -345,7 +345,7 @@ export default function StaffPage() {
         return (
           <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-6">
             <p className="text-[#F0EDE8] text-sm font-semibold mb-1">How waiters log in</p>
-            <p className="text-[#6B6570] text-xs mb-4 leading-relaxed">
+            <p className="text-[#877F8D] text-xs mb-4 leading-relaxed">
               Share the link below with your waiter. They open it on their phone and enter the code you give them — that&apos;s it.
             </p>
             <div className="flex items-center gap-3 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-2.5 flex-wrap">
@@ -380,11 +380,11 @@ export default function StaffPage() {
             </div>
             <div className="flex flex-col gap-2 mb-4">
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#6B6570] text-xs shrink-0">Login link:</span>
+                <span className="text-[#877F8D] text-xs shrink-0">Login link:</span>
                 <span className="text-[#9a9098] text-xs flex-1 truncate">{waiterUrl}</span>
               </div>
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#6B6570] text-xs shrink-0">Code:</span>
+                <span className="text-[#877F8D] text-xs shrink-0">Code:</span>
                 <span className="text-[#F0EDE8] font-mono font-bold text-sm flex-1">{newWaiter.access_code}</span>
                 <CopyButton text={newWaiter.access_code} />
               </div>
@@ -410,11 +410,11 @@ export default function StaffPage() {
             </div>
             <div className="flex flex-col gap-2 mb-4">
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#6B6570] text-xs shrink-0">Login link:</span>
+                <span className="text-[#877F8D] text-xs shrink-0">Login link:</span>
                 <span className="text-[#9a9098] text-xs flex-1 truncate">{waiterUrl}</span>
               </div>
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#6B6570] text-xs shrink-0">New code:</span>
+                <span className="text-[#877F8D] text-xs shrink-0">New code:</span>
                 <span className="text-[#F0EDE8] font-mono font-bold text-sm flex-1">{reactivatedWaiter.access_code}</span>
                 <CopyButton text={reactivatedWaiter.access_code} />
               </div>
@@ -425,8 +425,8 @@ export default function StaffPage() {
       })()}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading staff…
         </div>
       ) : staff.length === 0 ? (
@@ -435,7 +435,7 @@ export default function StaffPage() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">No staff yet</h2>
-          <p className="text-[#6B6570] text-sm mb-6">Add waiters and share their login code.</p>
+          <p className="text-[#877F8D] text-sm mb-6">Add waiters and share their login code.</p>
           <button
             onClick={() => setModalOpen(true)}
             className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
@@ -503,7 +503,7 @@ export default function StaffPage() {
                           <button
                             type="button"
                             onClick={() => { setEditingNameId(null); setEditNameError(''); }}
-                            className="text-[#6B6570] text-xs px-1.5 py-1 rounded-lg hover:text-[#9a9098] transition-colors"
+                            className="text-[#877F8D] text-xs px-1.5 py-1 rounded-lg hover:text-[#9a9098] transition-colors"
                           >
                             ✕
                           </button>
@@ -551,14 +551,14 @@ export default function StaffPage() {
                     {!isSuspended && (
                       <div className="text-right">
                         <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(stats.revenue)}</p>
-                        <p className="text-[#6B6570] text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
+                        <p className="text-[#877F8D] text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {!isSuspended && SHOW_TABLES && (
-                  <p className="text-[#6B6570] text-xs mb-3">
+                  <p className="text-[#877F8D] text-xs mb-3">
                     {tables.length
                       ? 'Tables today: ' + tables.join(', ')
                       : 'No tables assigned today'}
@@ -592,7 +592,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#6B6570] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
                       >
                         Remove…
                       </button>
@@ -611,7 +611,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => setConfirmSuspend(null)}
-                        className="text-[#6B6570] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                        className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
                       >
                         Cancel
                       </button>
@@ -628,7 +628,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#6B6570] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
                       >
                         Remove…
                       </button>
@@ -647,7 +647,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => setConfirmReactivate(null)}
-                        className="text-[#6B6570] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                        className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
                       >
                         Cancel
                       </button>
@@ -659,7 +659,7 @@ export default function StaffPage() {
                 {confirmingRemove && (
                   <div className="mt-3 border-t border-white/[0.06] pt-3">
                     {eligibility === 'checking' ? (
-                      <p className="text-[#6B6570] text-xs">Checking records…</p>
+                      <p className="text-[#877F8D] text-xs">Checking records…</p>
                     ) : typeof eligibility === 'object' && eligibility.canDelete ? (
                       <>
                         <p className="text-[#c4bec9] text-xs mb-2.5">
@@ -675,7 +675,7 @@ export default function StaffPage() {
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-[#6B6570] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                            className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
                           >
                             Cancel
                           </button>
@@ -696,7 +696,7 @@ export default function StaffPage() {
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-[#6B6570] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                            className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
                           >
                             Cancel
                           </button>
@@ -729,7 +729,7 @@ export default function StaffPage() {
           {/* Past staff */}
           {removedWaiters.length > 0 && (
             <div className="mt-4">
-              <p className="text-[#6B6570] text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
+              <p className="text-[#877F8D] text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
               {removedWaiters.map(member => (
                 <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-[#111] border border-white/[0.03] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-white/[0.07] transition-colors">
                   <div className="w-8 h-8 rounded-full bg-white/[0.03] flex items-center justify-center shrink-0">
@@ -760,7 +760,7 @@ export default function StaffPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
           <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6">
             <h2 className="text-[#F0EDE8] text-lg font-semibold mb-1">Add Waiter</h2>
-            <p className="text-[#6B6570] text-xs mb-5">A login code will be generated automatically.</p>
+            <p className="text-[#877F8D] text-xs mb-5">A login code will be generated automatically.</p>
 
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">

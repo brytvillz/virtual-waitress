@@ -282,7 +282,7 @@ export default function SignupPage() {
           {step === 1 && (
             <>
               <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight mb-1">Set up your business</h1>
-              <p className="text-[#6B6570] text-sm mb-8">Create your free account and go live today.</p>
+              <p className="text-[#877F8D] text-sm mb-8">Create your free account and go live today.</p>
 
               <form onSubmit={handleSignup} noValidate className="flex flex-col gap-5">
 
@@ -427,7 +427,7 @@ export default function SignupPage() {
                       )}
                     </div>
                   </div>
-                  <span className="text-[#6B6570] text-sm leading-snug">
+                  <span className="text-[#877F8D] text-sm leading-snug">
                     I agree to the{' '}
                     <a href="https://virtualwaitress.com/terms" target="_blank" rel="noopener" className="text-brand hover:underline">Terms of Service</a>
                     {' '}and{' '}
@@ -445,7 +445,7 @@ export default function SignupPage() {
                 </button>
               </form>
 
-              <p className="text-center text-[#6B6570] text-sm mt-6">
+              <p className="text-center text-[#877F8D] text-sm mt-6">
                 Already have an account?{' '}
                 <a href="/login" className="text-brand hover:underline transition-colors">Sign in</a>
               </p>
@@ -456,7 +456,7 @@ export default function SignupPage() {
           {step === 2 && (
             <>
               <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight mb-1">Check your email</h1>
-              <p className="text-[#6B6570] text-sm mb-1">We sent an 8-digit code to:</p>
+              <p className="text-[#877F8D] text-sm mb-1">We sent an 8-digit code to:</p>
               <p className="text-[#F0EDE8] text-sm font-semibold mb-8 break-all">{email}</p>
 
               {/* OTP boxes */}
@@ -509,7 +509,7 @@ export default function SignupPage() {
 
               <button
                 onClick={() => { setStep(1); setOtp(Array(8).fill('')); setOtpError(''); }}
-                className="w-full mt-4 text-[#4a4a4a] hover:text-[#6B6570] text-xs transition-colors py-2"
+                className="w-full mt-4 text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors py-2"
               >
                 Not your email? Go back
               </button>
@@ -521,11 +521,11 @@ export default function SignupPage() {
             <div className="flex flex-col items-center text-center py-8">
               <CheckCircle />
               <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
-              <p className="text-[#6B6570] text-sm">
+              <p className="text-[#877F8D] text-sm">
                 Signing you in
                 <span className="inline-flex gap-0.5 ml-0.5">
                   {[0, 1, 2].map(i => (
-                    <span key={i} className="animate-bounce text-[#6B6570]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
+                    <span key={i} className="animate-bounce text-[#877F8D]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
                   ))}
                 </span>
               </p>

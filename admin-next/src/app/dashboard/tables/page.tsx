@@ -149,7 +149,7 @@ export default function TablesPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Tables</h1>
-          <p className="text-[#6B6570] text-sm mt-1">
+          <p className="text-[#877F8D] text-sm mt-1">
             {tables.length} table{tables.length !== 1 ? 's' : ''} · assign waiters for today&apos;s shift
           </p>
         </div>
@@ -162,8 +162,8 @@ export default function TablesPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#6B6570] text-sm">
-          <span className="w-4 h-4 border-2 border-[#6B6570] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading tables…
         </div>
       ) : tables.length === 0 ? (
@@ -172,7 +172,7 @@ export default function TablesPage() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
           </div>
           <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">No tables yet</h2>
-          <p className="text-[#6B6570] text-sm mb-6">Add your tables and assign waiters for each shift.</p>
+          <p className="text-[#877F8D] text-sm mb-6">Add your tables and assign waiters for each shift.</p>
           <button
             onClick={() => setModalOpen(true)}
             className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
@@ -206,7 +206,7 @@ export default function TablesPage() {
                 </div>
 
                 {/* Label */}
-                <p className="text-[#6B6570] text-xs">{table.label}</p>
+                <p className="text-[#877F8D] text-xs">{table.label}</p>
 
                 {/* Waiter assignment dropdown */}
                 <select
