@@ -388,10 +388,11 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [menuItems,  setMenuItems]  = useState<MenuItem[]>([]);
   const [shiftHistory, setShiftHistory] = useState<Order[]>([]);
   const [settledOrders, setSettledOrders] = useState<Order[]>([]);
-  const [activeTab,  setActiveTab]  = useState<'live' | 'tabs' | 'shift'>('live');
+  const [activeTab,  setActiveTab]  = useState<'orders' | 'calls' | 'availability' | 'tabs' | 'shift'>('orders');
   const [toasts,     setToasts]     = useState<Toast[]>([]);
   const [tick,       setTick]       = useState(0);
-  const [mobileLiveTab, setMobileLiveTab] = useState<'orders' | 'calls' | 'menu'>('orders');
+  const [allowCallWaiter, setAllowCallWaiter] = useState(false);
+  const activeNavRef = useRef<HTMLButtonElement>(null);
   const [pushStatus, setPushStatus] = useState<'granted' | 'denied' | 'default' | 'unsupported'>('default');
   const [pushBannerDismissed, setPushBannerDismissed] = useState(false);
 
@@ -703,9 +704,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function startDashboard(rid: string) {
     ridRef.current = rid;
     // Seed timezone before loadAssignments derives assigned_date from the window.
-    const { data: tzData } = await db.from('restaurants').select('timezone, name').eq('id', rid).single();
+    const { data: tzData } = await db.from('restaurants').select('timezone, name, allow_call_waiter').eq('id', rid).single();
     if (tzData?.timezone) restaurantTimezoneRef.current = tzData.timezone;
     if (tzData?.name) setRestaurantName(tzData.name);
+    if (tzData?.allow_call_waiter != null) setAllowCallWaiter(tzData.allow_call_waiter);
     await loadAssignments(rid);
     await Promise.all([
       loadProfile(rid),
@@ -1089,12 +1091,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     if (error) setMenuItems(prev => prev.map(i => i.id === itemId ? { ...i, available: !available } : i));
   }
 
-  async function handleTabChange(tab: 'live' | 'tabs' | 'shift') {
+  async function handleTabChange(tab: 'orders' | 'calls' | 'availability' | 'tabs' | 'shift') {
     setActiveTab(tab);
     const rid = ridRef.current; if (!rid) return;
     if (tab === 'shift') fetchShiftHistory(rid);
     if (tab === 'tabs')  fetchTabs(rid);
   }
+
+  useEffect(() => {
+    activeNavRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
 
   async function handleRefresh() {
     const rid = ridRef.current; if (!rid) return;
@@ -1682,15 +1688,39 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </button>
       </div>
 
-      {/* Nav tabs */}
+      {/* Nav — single scrollable row */}
       <nav className="w-tabs">
         <button
-          className={`w-tab${activeTab === 'live' ? ' active' : ''}`}
-          onClick={() => handleTabChange('live')}
+          ref={activeTab === 'orders' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'orders' ? ' active' : ''}`}
+          onClick={() => handleTabChange('orders')}
         >
-          Menu
+          Live orders
+          {orders.length > 0 && (
+            <span className="w-tab-badge">{orders.length}</span>
+          )}
+        </button>
+        {allowCallWaiter && (
+          <button
+            ref={activeTab === 'calls' ? activeNavRef : null}
+            className={`w-tab${activeTab === 'calls' ? ' active' : ''}`}
+            onClick={() => handleTabChange('calls')}
+          >
+            Calls
+            {calls.length > 0 && (
+              <span className="w-tab-badge">{calls.length}</span>
+            )}
+          </button>
+        )}
+        <button
+          ref={activeTab === 'availability' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'availability' ? ' active' : ''}`}
+          onClick={() => handleTabChange('availability')}
+        >
+          Availability
         </button>
         <button
+          ref={activeTab === 'tabs' ? activeNavRef : null}
           className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
           onClick={() => handleTabChange('tabs')}
         >
@@ -1700,80 +1730,53 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           )}
         </button>
         <button
+          ref={activeTab === 'shift' ? activeNavRef : null}
           className={`w-tab${activeTab === 'shift' ? ' active' : ''}`}
           onClick={() => handleTabChange('shift')}
         >
-          My Shift
+          My shift
         </button>
       </nav>
 
-      {/* ── Live view ── */}
-      {activeTab === 'live' && (
-        <div className={`w-live mob-${mobileLiveTab}`}>
-
-          {/* Mobile segmented control — hidden at ≥900px via CSS */}
-          <div className="w-live-seg-wrap">
-            <div className="w-live-seg">
-              <button
-                className={`w-live-seg-btn${mobileLiveTab === 'orders' ? ' active' : ''}`}
-                onClick={() => setMobileLiveTab('orders')}
-              >
-                Orders
-              </button>
-              <button
-                className={`w-live-seg-btn${mobileLiveTab === 'calls' ? ' active' : ''}`}
-                onClick={() => setMobileLiveTab('calls')}
-              >
-                Calls
-                {calls.length > 0 && (
-                  <span className="w-live-seg-badge">{calls.length}</span>
-                )}
-              </button>
-              <button
-                className={`w-live-seg-btn${mobileLiveTab === 'menu' ? ' active' : ''}`}
-                onClick={() => setMobileLiveTab('menu')}
-              >
-                Menu
-              </button>
-            </div>
+      {/* ── Calls view ── */}
+      {activeTab === 'calls' && (
+        <div className="w-col w-col-calls" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+          <div className="w-col-head">
+            <span className="w-col-title">Calls</span>
+            <span className={`w-col-count${calls.length > 0 ? ' has-items' : ''}`}>{calls.length}</span>
           </div>
-
-          {/* Calls column — hidden while SHOW_LIVE_FEED is false */}
-          {SHOW_LIVE_FEED && <div className="w-col w-col-calls">
-            <div className="w-col-head">
-              <span className="w-col-title">Calls</span>
-              <span className={`w-col-count${calls.length > 0 ? ' has-items' : ''}`}>{calls.length}</span>
-            </div>
-            <div className="w-col-body">
-              {calls.length === 0 ? (
-                <p className="w-empty">No active calls</p>
-              ) : calls.map(call => {
-                const u = urgency(call.created_at, nowMs);
-                return (
-                  <div key={call.id} className={`w-card ${u}`}>
-                    <div className="w-card-row">
-                      <span className="w-card-table">{orderLabel({ table_number: call.table_number })}</span>
-                      <span className={`w-timer ${u}`}>{elapsedStr(call.created_at, nowMs)}</span>
-                    </div>
-                    <div className="w-progress">
-                      <div
-                        className={`w-progress-fill ${u}`}
-                        style={{ width: `${progressPct(call.created_at, nowMs, 10)}%` }}
-                      />
-                    </div>
-                    <div className="w-actions">
-                      <button className="w-action-btn primary" onClick={() => acknowledgeCall(call.id)}>
-                        Acknowledge
-                      </button>
-                    </div>
+          <div className="w-col-body">
+            {calls.length === 0 ? (
+              <p className="w-empty">No active calls</p>
+            ) : calls.map(call => {
+              const u = urgency(call.created_at, nowMs);
+              return (
+                <div key={call.id} className={`w-card ${u}`}>
+                  <div className="w-card-row">
+                    <span className="w-card-table">{orderLabel({ table_number: call.table_number })}</span>
+                    <span className={`w-timer ${u}`}>{elapsedStr(call.created_at, nowMs)}</span>
                   </div>
-                );
-              })}
-            </div>
-          </div>}
+                  <div className="w-progress">
+                    <div
+                      className={`w-progress-fill ${u}`}
+                      style={{ width: `${progressPct(call.created_at, nowMs, 10)}%` }}
+                    />
+                  </div>
+                  <div className="w-actions">
+                    <button className="w-action-btn primary" onClick={() => acknowledgeCall(call.id)}>
+                      Acknowledge
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-          {/* Orders column — hidden while SHOW_LIVE_FEED is false */}
-          {SHOW_LIVE_FEED && <div className="w-col w-col-orders">
+      {/* ── Live orders view ── */}
+      {activeTab === 'orders' && SHOW_LIVE_FEED && (
+        <div className="w-col w-col-orders">
             <div className="w-col-head">
               <span className="w-col-title">Orders</span>
               <span className={`w-col-count${orders.length > 0 ? ' has-items' : ''}`}>{orders.length}</span>
@@ -1916,12 +1919,14 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 );
               })}
             </div>
-          </div>}
+          </div>
+      )}
 
-          {/* Menu column */}
-          <div className="w-col w-col-menu">
-            <div className="w-col-head">
-              <span className="w-col-title">Menu</span>
+      {/* ── Availability view ── */}
+      {activeTab === 'availability' && (
+        <div className="w-col w-col-menu">
+          <div className="w-col-head">
+            <span className="w-col-title">Availability</span>
               <span className="w-col-count">{menuItems.length}</span>
             </div>
             <div className="w-col-body">
@@ -1945,8 +1950,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               ))}
             </div>
           </div>
-
-        </div>
       )}
 
       {/* ── Tabs view ── */}

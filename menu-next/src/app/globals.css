@@ -2536,12 +2536,20 @@ body {
   border-bottom: 1px solid var(--w-border);
   padding: 0 20px;
   background: var(--w-bar);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.w-tabs::-webkit-scrollbar { display: none; }
 
 .w-tab {
   display: flex;
   align-items: center;
   gap: 7px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -2550,9 +2558,11 @@ body {
   font-weight: 600;
   font-family: var(--w-font);
   padding: 13px 14px;
+  min-height: 2.75rem;
   cursor: pointer;
   transition: color 0.15s;
   position: relative;
+  white-space: nowrap;
 }
 
 .w-tab.active {
