@@ -91,7 +91,7 @@ export default function StaffDetailPage() {
       : tz ? todayFromTimezone(tz) : null;
 
     if (!resolvedTodayBd) {
-      setRangeError('Could not determine today\'s business date. Please refresh the page.');
+      setRangeError('Cannot work out today\'s business day. Go to Settings and set your venue timezone.');
       setLoading(false);
       return;
     }
@@ -307,7 +307,7 @@ export default function StaffDetailPage() {
             {todayBd && (() => {
               const { startDate, endDate } = getRangeDates(range, todayBd);
               return (
-                <span className="text-[#4a4a4a] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+                <span className="text-[#6B6570] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
               );
             })()}
             {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
