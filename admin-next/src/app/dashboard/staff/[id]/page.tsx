@@ -7,8 +7,13 @@ import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
 import OrdersChart from '@/components/OrdersChart';
 import { orderLabel } from '@/lib/orderLabel';
-
-type Range = 'today' | 'last7' | 'thismonth' | 'lastmonth';
+import {
+  type Range,
+  todayBdFromWindow, todayFromTimezone,
+  getRangeDates, buildDateRange,
+  rangeLabel, rangeButtonLabel, rangeDateDisplay,
+  getTickFormatter,
+} from '@/lib/rangeUtils';
 
 type StaffMember = {
   id: string;
@@ -39,67 +44,6 @@ function fmt(n: number) {
   return '₦' + n.toLocaleString('en-NG', { minimumFractionDigits: 0 });
 }
 
-// Derive today's business_day date string from ends_at timestamptz.
-// Subtracting 12 h from ends_at gives a moment that falls on the
-// correct local calendar date for all timezones where business_day_start
-// is between 00:00 and 12:00 local time.
-function todayBdFromWindow(endsAt: string): string {
-  return new Date(new Date(endsAt).getTime() - 12 * 3600 * 1000)
-    .toISOString()
-    .split('T')[0];
-}
-
-function getRangeDates(range: Range, todayBd: string): { startDate: string; endDate: string } {
-  const today = new Date(todayBd + 'T12:00:00Z');
-  switch (range) {
-    case 'today':
-      return { startDate: todayBd, endDate: todayBd };
-    case 'last7': {
-      const start = new Date(today);
-      start.setUTCDate(start.getUTCDate() - 6);
-      return { startDate: start.toISOString().split('T')[0], endDate: todayBd };
-    }
-    case 'thismonth': {
-      const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
-      return { startDate: start.toISOString().split('T')[0], endDate: todayBd };
-    }
-    case 'lastmonth': {
-      const y = today.getUTCFullYear();
-      const m = today.getUTCMonth();
-      return {
-        startDate: new Date(Date.UTC(y, m - 1, 1)).toISOString().split('T')[0],
-        endDate:   new Date(Date.UTC(y, m,     0)).toISOString().split('T')[0],
-      };
-    }
-  }
-}
-
-function buildDateRange(startDate: string, endDate: string): string[] {
-  const dates: string[] = [];
-  const cur = new Date(startDate + 'T12:00:00Z');
-  const end = new Date(endDate   + 'T12:00:00Z');
-  while (cur <= end) {
-    dates.push(cur.toISOString().split('T')[0]);
-    cur.setUTCDate(cur.getUTCDate() + 1);
-  }
-  return dates;
-}
-
-function rangeLabel(range: Range): string {
-  if (range === 'today')     return 'today';
-  if (range === 'last7')     return 'last 7 days';
-  if (range === 'thismonth') return 'this month';
-  return 'last month';
-}
-
-function getTickFormatter(range: Range): (d: string) => string {
-  if (range === 'today') return () => 'Today';
-  if (range === 'last7') {
-    return (d: string) =>
-      new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short' });
-  }
-  return (d: string) => String(new Date(d + 'T12:00:00Z').getUTCDate());
-}
 
 export default function StaffDetailPage() {
   const params     = useParams();
@@ -111,6 +55,8 @@ export default function StaffDetailPage() {
   const [range, setRange]       = useState<Range>('today');
   const rangeRef                = useRef<Range>('today');
   useEffect(() => { rangeRef.current = range; }, [range]);
+  const [todayBd, setTodayBd]     = useState<string>('');
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
   const [member, setMember]       = useState<StaffMember | null>(null);
   const [orders, setOrders]       = useState<WaiterOrder[]>([]);
@@ -139,9 +85,19 @@ export default function StaffDetailPage() {
     const { data: winRows } = await supabase.rpc('business_day_window', { p_restaurant_id: restaurantId });
     type WinRow = { starts_at: string; ends_at: string };
     const win = Array.isArray(winRows) && winRows[0] ? winRows[0] as WinRow : null;
-    const todayBd = win?.ends_at
+    const tz = restaurant?.timezone;
+    const resolvedTodayBd = win?.ends_at
       ? todayBdFromWindow(win.ends_at)
-      : new Date().toISOString().split('T')[0];
+      : tz ? todayFromTimezone(tz) : null;
+
+    if (!resolvedTodayBd) {
+      setRangeError('Could not determine today\'s business date. Please refresh the page.');
+      setLoading(false);
+      return;
+    }
+    setRangeError(null);
+    setTodayBd(resolvedTodayBd);
+    const todayBd = resolvedTodayBd;
 
     const { startDate, endDate } = getRangeDates(activeRange, todayBd);
 
@@ -329,9 +285,9 @@ export default function StaffDetailPage() {
           </div>
 
           {/* Range selector */}
-          <div className="flex items-center justify-end mb-4">
+          <div className="flex flex-col items-end gap-1 mb-4">
             <div className="inline-flex items-center gap-0.5 bg-[#161616] border border-white/[0.06] rounded-xl p-1">
-              {(['today', 'last7', 'thismonth', 'lastmonth'] as const).map(r => (
+              {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
                   onClick={() => setRange(r)}
@@ -341,17 +297,25 @@ export default function StaffDetailPage() {
                       : 'text-[#6B6570] hover:text-[#9a9098]'
                   }`}
                 >
-                  {r === 'today' ? 'Today' :
-                   r === 'last7' ? 'Last 7 days' :
-                   r === 'thismonth' ? 'This month' : 'Last month'}
+                  {todayBd ? rangeButtonLabel(r, todayBd) : (
+                    r === 'today' ? 'Today' : r === 'last7' ? 'Last 7 days' :
+                    r === 'last30' ? 'Last 30 days' : r === 'thismonth' ? 'This month' : 'Last month'
+                  )}
                 </button>
               ))}
             </div>
+            {todayBd && (() => {
+              const { startDate, endDate } = getRangeDates(range, todayBd);
+              return (
+                <span className="text-[#4a4a4a] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+              );
+            })()}
+            {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
           </div>
 
           {/* Six figures */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
-            <StatCard label="Orders handled" value={ordersHandled.toLocaleString()} sub={rangeLabel(range)} />
+            <StatCard label="Orders handled" value={ordersHandled.toLocaleString()} sub={rangeLabel(range, todayBd)} />
             <StatCard label="Value handled"  value={fmt(valueHandled)}   sub="all non-cancelled" />
             <StatCard label="Value collected" value={fmt(valueCollected)} sub="paid orders only" accent />
             <StatCard label="Still unpaid"    value={fmt(valueUnpaid)}    sub="non-cancelled, not yet paid" />
@@ -372,7 +336,7 @@ export default function StaffDetailPage() {
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h2 className="text-[#F0EDE8] text-sm font-semibold">Orders</h2>
-                <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range)} · per business day</p>
+                <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · per business day</p>
               </div>
               <span className="text-[#F0EDE8] text-lg font-bold">{ordersHandled}</span>
             </div>
@@ -382,7 +346,7 @@ export default function StaffDetailPage() {
           {/* Orders list */}
           <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
             <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4 capitalize">
-              Orders — {rangeLabel(range)}
+              Orders — {rangeLabel(range, todayBd)}
             </h2>
             {orders.length === 0 ? (
               <p className="text-[#4a4a4a] text-sm">No orders in this period.</p>
