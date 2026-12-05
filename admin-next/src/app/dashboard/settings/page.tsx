@@ -831,24 +831,24 @@ function AlertToggle({ label, hint, checked, onChange }: {
   label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="w-full flex items-start justify-between gap-4 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
+    >
       <div className="min-w-0">
         <p className="text-[#c4bec9] text-sm font-medium">{label}</p>
         {hint && <p className="text-[#4a4a4a] text-xs mt-0.5 leading-relaxed">{hint}</p>}
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        onClick={() => onChange(!checked)}
-        className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${
-          checked ? 'bg-brand' : 'bg-white/[0.12]'
-        }`}
-      >
+      <span className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
+        checked ? 'bg-brand' : 'bg-white/[0.12]'
+      }`}>
         <span className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${
           checked ? 'translate-x-5' : 'translate-x-0.5'
         }`} />
-      </button>
-    </div>
+      </span>
+    </button>
   );
 }

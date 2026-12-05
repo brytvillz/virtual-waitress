@@ -741,12 +741,13 @@ body {
 .call-waiter-btn {
   flex: 1;
   padding: 0 14px;
+  min-height: 2.75rem;
   background: transparent;
   color: var(--text);
   border: 1.5px solid var(--border);
   border-radius: 14px;
   font-family: 'DM Sans', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -769,6 +770,7 @@ body {
   flex: 1.5;
   position: relative;
   padding: 9px 14px;
+  min-height: 2.75rem;
   background: rgba(196, 30, 58, 0.18);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -792,7 +794,7 @@ body {
 }
 
 .place-order-main {
-  font-size: 0.93rem;
+  font-size: 0.9375rem;
   font-weight: 800;
   letter-spacing: 0.01em;
 }
@@ -2140,7 +2142,7 @@ body {
   color: #fff;
   border: none;
   border-radius: 10px;
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -2544,7 +2546,7 @@ body {
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--w-muted);
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   font-family: var(--w-font);
   padding: 13px 14px;
@@ -2775,7 +2777,8 @@ body {
   border: none;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 0.8rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   font-family: var(--w-font);
   cursor: pointer;
@@ -2798,7 +2801,7 @@ body {
   background: rgba(16,185,129,0.14);
   color: var(--w-green);
   border: 1px solid rgba(16,185,129,0.28);
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
   min-height: 48px;
 }
 
@@ -3020,9 +3023,12 @@ body {
   border: none;
   color: var(--w-faint);
   font-family: var(--w-font);
-  font-size: 0.74rem;
+  font-size: 0.9375rem;
   cursor: pointer;
   padding: 4px 0;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -3805,7 +3811,8 @@ body {
   border: none;
   border-radius: 8px;
   padding: 10px 18px;
-  font-size: 0.88rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   font-family: var(--w-font);
   cursor: pointer;
@@ -4644,10 +4651,11 @@ body {
   justify-content: center;
   gap: 5px;
   padding: 8px 0;
+  min-height: 2.75rem;
   border: none;
   background: transparent;
   color: var(--w-muted);
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   border-radius: 8px;
   cursor: pointer;

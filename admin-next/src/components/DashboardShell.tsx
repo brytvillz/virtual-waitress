@@ -150,11 +150,9 @@ export default function DashboardShell({
       md:relative md:w-56 md:translate-x-0 md:z-auto md:shrink-0
       ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
     `}>
-      {/* Logo + close */}
+      {/* Venue name + close */}
       <div className="flex items-center justify-between px-5 py-5 border-b border-white/[0.06]">
         <div className="flex items-center gap-2.5 min-w-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-white.svg" alt="Virtual Waitress" className="h-5 w-auto shrink-0" />
           <div className="min-w-0 flex-1">
             {isOwner && restaurant ? (
               <LocationSwitcher
@@ -181,7 +179,7 @@ export default function DashboardShell({
         {/* Close button — mobile only */}
         <button
           onClick={() => setMobileOpen(false)}
-          className="md:hidden text-[#877F8D] hover:text-[#F0EDE8] transition-colors p-1 -mr-1 shrink-0"
+          className="md:hidden text-[#877F8D] hover:text-[#F0EDE8] transition-colors h-11 w-11 flex items-center justify-center -mr-2 shrink-0"
           aria-label="Close menu"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -200,7 +198,7 @@ export default function DashboardShell({
               key={href}
               href={href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors ${
                 active
                   ? 'bg-brand/15 text-[#F0EDE8]'
                   : 'text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04]'
@@ -218,14 +216,21 @@ export default function DashboardShell({
         })}
       </nav>
 
+      {/* Add location — owners only */}
+      {isOwner && (
+        <SidebarAddLocation onClose={() => setMobileOpen(false)} />
+      )}
+
       {/* User + sign out */}
       <div className="px-3 pb-4 pt-2 border-t border-white/[0.06]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-white.svg" alt="Virtual Waitress" className="h-4 w-auto mb-3 px-3" />
         <div className="px-3 py-2 mb-1">
           <p className="text-[#877F8D] text-xs truncate">{user.email}</p>
         </div>
         <button
           onClick={signOut}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#877F8D] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"
         >
           <IconSignOut />
           Sign out
@@ -263,7 +268,7 @@ export default function DashboardShell({
             </div>
             <button
               onClick={() => setMobileOpen(true)}
-              className="text-[#877F8D] hover:text-[#F0EDE8] transition-colors p-1"
+              className="text-[#877F8D] hover:text-[#F0EDE8] transition-colors h-11 w-11 flex items-center justify-center -mr-2"
               aria-label="Open menu"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -304,6 +309,98 @@ export default function DashboardShell({
       </div>
     </RestaurantContext.Provider>
     </CancelCountContext.Provider>
+  );
+}
+
+/* ── Sidebar add-location control ──────────────────────────────────────────── */
+function SidebarAddLocation({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [addName, setAddName] = useState('');
+  const [addLoading, setAddLoading] = useState(false);
+  const [addError, setAddError] = useState('');
+
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const name = addName.trim();
+    if (!name) return;
+    setAddLoading(true);
+    setAddError('');
+    try {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { setAddError('Session expired — refresh and try again.'); setAddLoading(false); return; }
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/add-location`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ restaurant_name: name }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok || result.error) {
+        setAddError(result.error ?? 'Failed to create location.');
+        return;
+      }
+      await setActiveRestaurant(result.restaurant.id);
+      setAdding(false);
+      setAddName('');
+      onClose();
+      router.refresh();
+    } catch {
+      setAddError('Network error — try again.');
+    } finally {
+      setAddLoading(false);
+    }
+  }
+
+  return (
+    <div className="px-3 pb-3 border-b border-white/[0.06]">
+      {adding ? (
+        <form onSubmit={handleAdd} className="flex flex-col gap-2 py-2">
+          <input
+            autoFocus
+            type="text"
+            value={addName}
+            onChange={e => setAddName(e.target.value)}
+            placeholder="Location name"
+            maxLength={80}
+            className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 w-full"
+          />
+          {addError && <p className="text-[#ff6b6b] text-xs leading-snug">{addError}</p>}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={addLoading || !addName.trim()}
+              className="flex-1 bg-brand hover:bg-brand-hover disabled:opacity-40 text-white text-sm font-semibold py-2 rounded-lg transition-colors min-h-11"
+            >
+              {addLoading ? 'Creating…' : 'Create'}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setAdding(false); setAddName(''); setAddError(''); }}
+              className="px-4 text-[#877F8D] hover:text-[#9a9098] text-sm transition-colors min-h-11"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          onClick={() => setAdding(true)}
+          className="w-full flex items-center gap-2.5 px-3 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04] transition-colors min-h-14"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
+            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add location
+        </button>
+      )}
+    </div>
   );
 }
 

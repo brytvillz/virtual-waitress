@@ -27,3 +27,15 @@ body {
     font-size: 1rem;
   }
 }
+
+/* Minimum 44×44 px tap target for all buttons (Apple HIG / WCAG 2.5.5). */
+@layer base {
+  button, [role="button"] {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
+/* Horizontal range selector — hide scrollbar, keep scroll behaviour. */
+.range-scroller::-webkit-scrollbar { display: none; }
+.range-scroller { scrollbar-width: none; }

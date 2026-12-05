@@ -56,8 +56,12 @@ export default function AnalyticsPage() {
   const [range, setRange] = useState<Range>('today');
   const rangeRef = useRef<Range>('today');
   useEffect(() => { rangeRef.current = range; }, [range]);
+  useEffect(() => {
+    activeRangeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }, [range]);
   const [todayBd, setTodayBd]     = useState<string>('');
   const [rangeError, setRangeError] = useState<string | null>(null);
+  const activeRangeRef = useRef<HTMLButtonElement>(null);
 
   // Range-scoped figures (follow the range selector).
   const [paidRevenue,    setPaidRevenue]    = useState(0);
@@ -378,24 +382,24 @@ export default function AnalyticsPage() {
               Print QR codes
             </Link>
             {customerOrderingEnabled !== null && (
-              <div className="mt-4 pt-4 border-t border-white/[0.06] flex items-start justify-between gap-4">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={customerOrderingEnabled}
+                onClick={() => handleOrderingToggle(!customerOrderingEnabled)}
+                className="mt-4 pt-4 border-t border-white/[0.06] w-full flex items-start justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
+              >
                 <p className="text-[#877F8D] text-xs leading-relaxed">
                   Also let customers order from their phone without calling a waiter. Most bars leave this off.
                 </p>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={customerOrderingEnabled}
-                  onClick={() => handleOrderingToggle(!customerOrderingEnabled)}
-                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${
-                    customerOrderingEnabled ? 'bg-brand' : 'bg-white/[0.12]'
-                  }`}
-                >
+                <span className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
+                  customerOrderingEnabled ? 'bg-brand' : 'bg-white/[0.12]'
+                }`}>
                   <span className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${
                     customerOrderingEnabled ? 'translate-x-5' : 'translate-x-0.5'
                   }`} />
-                </button>
-              </div>
+                </span>
+              </button>
             )}
           </div>
         );
@@ -412,12 +416,13 @@ export default function AnalyticsPage() {
         <>
           {/* Range selector */}
           <div className="flex flex-col items-end gap-1 mb-4">
-            <div className="inline-flex items-center gap-0.5 bg-[#161616] border border-white/[0.06] rounded-xl p-1">
+            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-[#161616] lg:border lg:border-white/[0.06] lg:rounded-xl lg:p-1">
               {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
+                  ref={range === r ? activeRangeRef : null}
                   onClick={() => setRange(r)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`shrink-0 snap-start whitespace-nowrap rounded-xl font-medium transition-colors min-h-[44px] px-4 text-[15px] lg:min-h-0 lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-xs ${
                     range === r
                       ? 'bg-brand/15 text-brand'
                       : 'text-[#877F8D] hover:text-[#9a9098]'
@@ -443,20 +448,20 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
             {/* Taken in range — is_paid=true, status != cancelled, is_test=false */}
             <KpiCard
-              label={range === 'today' ? 'Taken today' : 'Taken'}
+              label={range === 'today' ? 'Money received today' : 'Money received'}
               value={fmt(paidRevenue)}
               sub={`${paidCount} order${paidCount !== 1 ? 's' : ''}`}
               accent
             />
             {/* Owed in range — is_paid=false, status != cancelled, is_test=false */}
             <KpiCard
-              label="Owed"
+              label="Money owed"
               value={fmt(unpaidRevenue)}
               sub={`${unpaidCount} order${unpaidCount !== 1 ? 's' : ''}`}
             />
             {/* Taken plus owed in range, with order count */}
             <KpiCard
-              label={range === 'today' ? 'Taken plus owed today' : 'Taken plus owed'}
+              label={range === 'today' ? 'Total sales today' : 'Total sales'}
               value={fmt(totalRevInRange)}
               sub={`${rangeOrderCount} order${rangeOrderCount !== 1 ? 's' : ''}`}
             />

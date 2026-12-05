@@ -57,6 +57,10 @@ export default function StaffDetailPage() {
   useEffect(() => { rangeRef.current = range; }, [range]);
   const [todayBd, setTodayBd]     = useState<string>('');
   const [rangeError, setRangeError] = useState<string | null>(null);
+  const activeRangeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeRangeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  }, [range]);
 
   const [member, setMember]       = useState<StaffMember | null>(null);
   const [orders, setOrders]       = useState<WaiterOrder[]>([]);
@@ -286,12 +290,13 @@ export default function StaffDetailPage() {
 
           {/* Range selector */}
           <div className="flex flex-col items-end gap-1 mb-4">
-            <div className="inline-flex items-center gap-0.5 bg-[#161616] border border-white/[0.06] rounded-xl p-1">
+            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-[#161616] lg:border lg:border-white/[0.06] lg:rounded-xl lg:p-1">
               {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
+                  ref={range === r ? activeRangeRef : null}
                   onClick={() => setRange(r)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`shrink-0 snap-start whitespace-nowrap rounded-xl font-medium transition-colors min-h-[44px] px-4 text-[15px] lg:min-h-0 lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-xs ${
                     range === r
                       ? 'bg-brand/15 text-brand'
                       : 'text-[#877F8D] hover:text-[#9a9098]'
