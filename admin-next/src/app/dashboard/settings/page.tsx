@@ -144,10 +144,8 @@ export default function SettingsPage() {
     ]);
 
     setDevices(devResult.data ?? []);
-    if (pcResult.data) {
-      setPairingCode(pcResult.data.code);
-      setPairingExpiry(pcResult.data.expires_at);
-    }
+    setPairingCode(pcResult.data?.code ?? null);
+    setPairingExpiry(pcResult.data?.expires_at ?? null);
 
     const user = authResult.data.user;
     if (user) setUserEmail(user.email ?? '');
@@ -338,31 +336,26 @@ export default function SettingsPage() {
     setGeneratingCode(true);
     setCodeError('');
     const supabase = createClient();
-    // 32-char alphabet: uppercase A-Z minus I and O; digits 2-9 minus 0 and 1.
-    // Excludes ambiguous glyphs so the barman can read it aloud without confusion.
-    // 32^6 ≈ 1.07 billion combinations.
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    const { error } = await supabase.from('device_pairing_codes').insert({
-      restaurant_id: restaurant.id,
-      code,
+    const { data, error } = await supabase.rpc('create_pairing_code', {
+      p_restaurant_id: restaurant.id,
     });
     if (error) {
-      if (error.code === '23505') {
-        setCodeError('There is already an active pairing code. Use it or wait 10 minutes for it to expire.');
-      } else if (error.code === '42501' || (error.message ?? '').includes('security policy')) {
+      if (error.code === '42501') {
         setCodeError('You do not have permission to do this.');
+      } else if ((error.message ?? '').includes('active_code_exists')) {
+        setCodeError('There is already an active pairing code for this venue.');
       } else {
         setCodeError('Could not generate code — please try again.');
       }
-    } else {
-      setPairingCode(code);
-      setPairingExpiry(new Date(Date.now() + 10 * 60000).toISOString());
+    } else if (data?.[0]) {
+      setPairingCode(data[0].code);
+      setPairingExpiry(data[0].expires_at);
     }
     setGeneratingCode(false);
   }
 
   async function handleRevoke(deviceId: string) {
+    if (!restaurant) return;
     setRevoking(prev => ({ ...prev, [deviceId]: true }));
     setRevokeError('');
     const supabase = createClient();
@@ -370,7 +363,8 @@ export default function SettingsPage() {
     const { error } = await supabase
       .from('devices')
       .update({ revoked_at: now })
-      .eq('id', deviceId);
+      .eq('id', deviceId)
+      .eq('restaurant_id', restaurant.id);
     if (!error) {
       setDevices(prev => prev.map(d => d.id === deviceId ? { ...d, revoked_at: now } : d));
     } else {

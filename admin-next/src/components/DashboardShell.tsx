@@ -161,7 +161,7 @@ export default function DashboardShell({
                 onClose={() => setMobileOpen(false)}
               />
             ) : (
-              <p className="text-[#F0EDE8] text-sm font-semibold truncate leading-tight">
+              <p className="text-[#F0EDE8] text-base font-semibold truncate leading-tight">
                 {restaurant?.name ?? 'Virtual Waitress'}
               </p>
             )}
@@ -392,7 +392,7 @@ function SidebarAddLocation({ onClose }: { onClose: () => void }) {
       ) : (
         <button
           onClick={() => setAdding(true)}
-          className="w-full flex items-center gap-2.5 px-3 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04] transition-colors min-h-14"
+          className="w-full flex items-center gap-2.5 px-3 rounded-xl text-base font-semibold text-[#F0EDE8] hover:text-white hover:bg-white/[0.06] transition-colors min-h-[60px]"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
             <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
@@ -487,9 +487,9 @@ function LocationSwitcher({
     <div className="relative" ref={containerRef}>
       <button
         onClick={() => { setOpen(o => !o); if (open) { setAdding(false); setAddError(''); } }}
-        className="flex items-center gap-1 w-full text-left"
+        className="flex items-center gap-1 w-full text-left min-h-14"
       >
-        <span className="text-[#F0EDE8] text-sm font-semibold truncate leading-tight flex-1 min-w-0">
+        <span className="text-[#F0EDE8] text-base font-semibold truncate leading-tight flex-1 min-w-0">
           {restaurant.name}
         </span>
         <svg
