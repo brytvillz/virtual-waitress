@@ -350,12 +350,13 @@ export default function SettingsPage() {
       p_restaurant_id: restaurant.id,
     });
     if (error) {
+      console.error('[create_pairing_code]', error.code, error.message, error.details);
       if (error.code === '42501') {
         setCodeError('You do not have permission to do this.');
       } else if ((error.message ?? '').includes('active_code_exists')) {
         setCodeError('There is already an active pairing code for this venue.');
       } else {
-        setCodeError(`[${error.code ?? 'no-code'}] ${error.message ?? 'no-message'} — ${error.details ?? 'no-details'}`);
+        setCodeError('Could not generate a code. Please try again.');
       }
     } else if (data?.[0]) {
       setPairingCode(data[0].code);
