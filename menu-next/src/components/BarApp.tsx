@@ -97,7 +97,7 @@ const S = {
   headerLabel:    { color: '#9a9098', fontSize: 13, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' as const },
   headerRight:    { display: 'flex', alignItems: 'center', gap: 8 },
   audioBtn:       { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #333', borderRadius: 8, color: '#9a9098', fontSize: 12, cursor: 'pointer' },
-  counterBtn:     { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #C41E3A', borderRadius: 8, color: '#C41E3A', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
+  counterBtn:     { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #1FA463', borderRadius: 8, color: '#1FA463', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
   board:          { flex: 1, overflowY: 'auto' as const, padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16, alignContent: 'start' },
   empty:          { gridColumn: '1 / -1', textAlign: 'center' as const, color: '#333', fontSize: 20, fontWeight: 600, padding: '80px 0' },
   card:           { background: '#141414', border: '1px solid #252525', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column' as const, gap: 14 },
@@ -115,7 +115,7 @@ const S = {
   pairTitle:      { color: '#F0EDE8', fontSize: 24, fontWeight: 800, textAlign: 'center' as const, letterSpacing: '-0.01em', margin: 0 },
   pairSub:        { color: '#6B6570', fontSize: 14, textAlign: 'center' as const, marginTop: 8 },
   pairInput:      { background: '#1a1a1a', border: '1px solid #333', borderRadius: 12, padding: '18px 20px', color: '#F0EDE8', fontSize: 28, fontWeight: 700, textAlign: 'center' as const, letterSpacing: '0.2em', outline: 'none', width: '100%', boxSizing: 'border-box' as const, textTransform: 'uppercase' as const },
-  pairBtn:        { width: '100%', padding: '16px 0', background: '#C41E3A', border: 'none', borderRadius: 12, color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxSizing: 'border-box' as const },
+  pairBtn:        { width: '100%', padding: '16px 0', background: '#1FA463', border: 'none', borderRadius: 12, color: '#0A0C0F', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxSizing: 'border-box' as const },
   pairErr:        { background: '#dc2626/10', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 10, padding: '12px 16px', color: '#f87171', fontSize: 14, textAlign: 'center' as const },
   // counter entry panel
   counterOverlay:     { position: 'fixed' as const, inset: 0, background: 'rgba(0,0,0,0.72)', zIndex: 100, display: 'flex', flexDirection: 'column' as const, justifyContent: 'flex-end' },
@@ -131,13 +131,13 @@ const S = {
   counterQtyNum:      { color: '#F0EDE8', fontSize: 17, fontWeight: 700, minWidth: 22, textAlign: 'center' as const },
   counterFooter:      { padding: '16px 20px 20px', borderTop: '1px solid #1f1f1f', flexShrink: 0, display: 'flex', flexDirection: 'column' as const, gap: 10 },
   counterTableInput:  { background: '#1a1a1a', border: '1px solid #333', borderRadius: 10, padding: '12px 16px', color: '#F0EDE8', fontSize: 16, outline: 'none', width: '100%', boxSizing: 'border-box' as const },
-  counterSaveBtn:     { width: '100%', padding: '16px 0', background: '#C41E3A', border: 'none', borderRadius: 12, color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
+  counterSaveBtn:     { width: '100%', padding: '16px 0', background: '#1FA463', border: 'none', borderRadius: 12, color: '#0A0C0F', fontSize: 16, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
   counterCancelBtn:   { width: '100%', padding: '12px 0', background: 'transparent', border: '1px solid #2a2a2a', borderRadius: 12, color: '#6B6570', fontSize: 15, cursor: 'pointer' },
   // undo strip
   undoStrip:          { position: 'fixed' as const, bottom: 0, left: 0, right: 0, background: '#1a1a1a', borderTop: '1px solid #2a2a2a', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 90 },
   undoText:           { color: '#F0EDE8', fontSize: 15, fontWeight: 600 },
   undoCountdown:      { color: '#6B6570', fontSize: 13, fontVariantNumeric: 'tabular-nums' as const },
-  undoBtn:            { padding: '8px 18px', background: 'transparent', border: '1px solid #C41E3A', borderRadius: 8, color: '#C41E3A', fontSize: 14, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
+  undoBtn:            { padding: '8px 18px', background: 'transparent', border: '1px solid #1FA463', borderRadius: 8, color: '#1FA463', fontSize: 14, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
   // recently ready
   recentHd:           { gridColumn: '1 / -1' as const, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0 6px', cursor: 'pointer', userSelect: 'none' as const },
   recentHdLabel:      { color: '#444', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' as const },
@@ -633,7 +633,7 @@ export default function BarApp() {
             const u = urgency(order.created_at, now);
             const timeColor = u === 'urgent' ? '#ef4444' : u === 'warn' ? '#f59e0b' : '#6B6570';
             const cardBorder = u === 'urgent' ? '1px solid rgba(239,68,68,0.35)' : u === 'warn' ? '1px solid rgba(245,158,11,0.25)' : '1px solid #252525';
-            const btnBg = readying[order.id] ? '#555' : '#16a34a';
+            const btnBg = readying[order.id] ? '#555' : '#1FA463';
 
             return (
               <div key={order.id} style={{ ...S.card, border: cardBorder }}>
@@ -666,7 +666,7 @@ export default function BarApp() {
 
                 {/* Ready button */}
                 <button
-                  style={{ ...S.readyBtn, background: btnBg, color: '#fff', opacity: readying[order.id] ? 0.6 : 1 }}
+                  style={{ ...S.readyBtn, background: btnBg, color: readying[order.id] ? '#fff' : '#0A0C0F', opacity: readying[order.id] ? 0.6 : 1 }}
                   onClick={() => handleReady(order.id)}
                   disabled={!!readying[order.id]}
                 >
@@ -761,7 +761,7 @@ export default function BarApp() {
                                 </>
                               )}
                               <button
-                                style={{ ...S.counterQtyBtn, background: '#C41E3A', color: '#fff' }}
+                                style={{ ...S.counterQtyBtn, background: '#1FA463', color: '#0A0C0F' }}
                                 onClick={() => setCart(prev => ({
                                   ...prev,
                                   [item.id]: { qty: (prev[item.id]?.qty ?? 0) + 1, price: item.price, name: item.name }

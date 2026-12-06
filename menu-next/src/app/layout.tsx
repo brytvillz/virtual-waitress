@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Playfair+Display:wght@700&display=swap"
           rel="stylesheet"
         />
+        <Script id="theme-init" strategy="beforeInteractive">{`(function(){try{var p=location.pathname;if(p.indexOf('/waiter')!==-1||p.indexOf('/bar')!==-1){var s=localStorage.getItem('vw_theme_pref');var d=s==='dark'?true:s==='light'?false:window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#0f0f0f':'#F4F3F0';}}catch(e){}})()`}</Script>
       </head>
       <body>{children}</body>
     </html>

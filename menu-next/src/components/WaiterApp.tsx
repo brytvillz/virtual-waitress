@@ -456,11 +456,34 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const windowRef  = useRef<DayWindow | null>(null);
   const [dayWindow, setDayWindow] = useState<DayWindow | null>(null);
 
+  type ThemePref = 'system' | 'light' | 'dark';
+  const [themePref, setThemePref] = useState<ThemePref>('system');
+
   // 1-second tick for live timers
   useEffect(() => {
     const iv = setInterval(() => setTick(t => t + 1), 1000);
     return () => clearInterval(iv);
   }, []);
+
+  // Read theme preference from localStorage on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('vw_theme_pref') as ThemePref | null;
+      if (stored === 'light' || stored === 'dark') setThemePref(stored);
+    } catch {}
+  }, []);
+
+  function applyThemePref(pref: ThemePref) {
+    setThemePref(pref);
+    try {
+      const isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (pref === 'system') localStorage.removeItem('vw_theme_pref');
+      else localStorage.setItem('vw_theme_pref', pref);
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const metaEl = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (metaEl) metaEl.content = isDark ? '#0f0f0f' : '#F4F3F0';
+    } catch {}
+  }
 
   // Close tab detail when the tab is settled/closed via realtime
   useEffect(() => {
@@ -1990,6 +2013,21 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       {/* ── Shift view ── */}
       {activeTab === 'shift' && (
         <div className="w-shift">
+
+          <section className="w-appearance">
+            <span className="w-appearance-label">Appearance</span>
+            <div className="w-appearance-seg">
+              {(['system', 'light', 'dark'] as ThemePref[]).map(opt => (
+                <button
+                  key={opt}
+                  className={`w-appearance-btn${themePref === opt ? ' active' : ''}`}
+                  onClick={() => applyThemePref(opt)}
+                >
+                  {opt.charAt(0).toUpperCase() + opt.slice(1)}
+                </button>
+              ))}
+            </div>
+          </section>
 
           <div className="w-shift-stats">
             <div className="w-stat-chip">
