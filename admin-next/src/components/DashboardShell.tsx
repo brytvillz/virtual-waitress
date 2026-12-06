@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -301,9 +301,12 @@ export default function DashboardShell({
             </div>
           )}
 
-          {/* Page content */}
+          {/* Page content — keyed on restaurant id so a venue switch
+              unmounts and remounts the page, resetting all local state. */}
           <main className="flex-1 overflow-auto">
-            {children}
+            <Fragment key={restaurant?.id ?? ''}>
+              {children}
+            </Fragment>
           </main>
         </div>
       </div>

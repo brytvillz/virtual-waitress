@@ -62,6 +62,7 @@ export default function StaffPage() {
   const [removing, setRemoving] = useState<Record<string, boolean>>({});
   const [removeWarning, setRemoveWarning] = useState<string | null>(null);
   const [removeEligibility, setRemoveEligibility] = useState<Record<string, { canDelete: boolean } | 'checking'>>({});
+  const [dialogVenueId, setDialogVenueId] = useState<string | null>(null);
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editNameValue, setEditNameValue] = useState('');
   const [editNameSaving, setEditNameSaving] = useState(false);
@@ -205,6 +206,11 @@ export default function StaffPage() {
   }
 
   async function handleSuspend(member: StaffMember) {
+    if (restaurant?.id !== dialogVenueId) {
+      setSuspendWarning('You have switched venue. This action was cancelled.');
+      setConfirmSuspend(null);
+      return;
+    }
     setSuspending(prev => ({ ...prev, [member.id]: true }));
     setSuspendWarning(null);
     const supabase = createClient();
@@ -237,6 +243,11 @@ export default function StaffPage() {
   }
 
   async function handleReactivate(member: StaffMember) {
+    if (restaurant?.id !== dialogVenueId) {
+      setReactivateWarning('You have switched venue. This action was cancelled.');
+      setConfirmReactivate(null);
+      return;
+    }
     setReactivating(prev => ({ ...prev, [member.id]: true }));
     setReactivateWarning(null);
     const supabase = createClient();
@@ -283,6 +294,11 @@ export default function StaffPage() {
   }
 
   async function handleRemove(member: StaffMember) {
+    if (restaurant?.id !== dialogVenueId) {
+      setRemoveWarning('You have switched venue. This action was cancelled.');
+      setConfirmRemove(null);
+      return;
+    }
     const eligibility = removeEligibility[member.id];
     const action = typeof eligibility === 'object' && eligibility.canDelete ? 'delete' : 'remove';
     setRemoving(prev => ({ ...prev, [member.id]: true }));
@@ -585,13 +601,13 @@ export default function StaffPage() {
                   {!isSuspended && !confirming && !confirmingRemove && (
                     <div className="flex items-center gap-2 ml-auto">
                       <button
-                        onClick={() => { setConfirmSuspend(member.id); setSuspendWarning(null); }}
+                        onClick={() => { setConfirmSuspend(member.id); setSuspendWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[#ff6b6b]/20 text-[#ff6b6b] hover:bg-[#ff6b6b]/10 transition-colors"
                       >
                         Suspend
                       </button>
                       <button
-                        onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); }}
+                        onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
                       >
                         Remove…
@@ -621,13 +637,13 @@ export default function StaffPage() {
                   {isSuspended && !confirmingReactivate && !confirmingRemove && (
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => { setConfirmReactivate(member.id); setReactivateWarning(null); }}
+                        onClick={() => { setConfirmReactivate(member.id); setReactivateWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 transition-colors"
                       >
                         Reactivate…
                       </button>
                       <button
-                        onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); }}
+                        onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
                       >
                         Remove…

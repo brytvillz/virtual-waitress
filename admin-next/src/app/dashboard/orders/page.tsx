@@ -160,6 +160,9 @@ export default function OrdersPage() {
   const [cancelOther, setCancelOther]         = useState('');
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
   const [cancelRpcError, setCancelRpcError]   = useState<string | null>(null);
+  // Captured when a dialog opens; checked before executing to guard against
+  // a venue switch that happened while the dialog was open.
+  const [dialogVenueId, setDialogVenueId]     = useState<string | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setTick(n => n + 1), 60_000);
@@ -388,6 +391,11 @@ export default function OrdersPage() {
   }
 
   async function recordPayment(orderId: string, method: string) {
+    if (restaurant?.id !== dialogVenueId) {
+      setPayingError('You have switched venue. This action was cancelled.');
+      setPayingOrderId(null);
+      return;
+    }
     setPayingError(null);
     const supabase = createClient();
     const { error } = await supabase
@@ -408,6 +416,11 @@ export default function OrdersPage() {
   }
 
   async function markUnpaid(orderId: string) {
+    if (restaurant?.id !== dialogVenueId) {
+      setMarkUnpaidError('You have switched venue. This action was cancelled.');
+      setConfirmUnpaidId(null);
+      return;
+    }
     setMarkUnpaidError(null);
     const supabase = createClient();
     const { error } = await supabase
@@ -466,6 +479,11 @@ export default function OrdersPage() {
   }
 
   async function cancelOrder(orderId: string, reason: string) {
+    if (restaurant?.id !== dialogVenueId) {
+      setCancelRpcError('You have switched venue. This action was cancelled.');
+      setCancelingOrderId(null);
+      return;
+    }
     setCancelSubmitting(true);
     setCancelRpcError(null);
     const supabase = createClient();
@@ -498,6 +516,11 @@ export default function OrdersPage() {
   }
 
   async function settleTab(tabId: string, method: string) {
+    if (restaurant?.id !== dialogVenueId) {
+      setSettleError('You have switched venue. This action was cancelled.');
+      setSettleTabId(null);
+      return;
+    }
     setSettleSubmitting(true);
     setSettleError(null);
     const supabase = createClient();
@@ -518,6 +541,11 @@ export default function OrdersPage() {
   }
 
   async function voidTab(tabId: string, reason: string) {
+    if (restaurant?.id !== dialogVenueId) {
+      setVoidError('You have switched venue. This action was cancelled.');
+      setVoidTabId(null);
+      return;
+    }
     setVoidSubmitting(true);
     setVoidError(null);
     const supabase = createClient();
@@ -536,6 +564,7 @@ export default function OrdersPage() {
     setCancelStep('pick');
     setCancelOther('');
     setCancelRpcError(null);
+    setDialogVenueId(restaurant?.id ?? null);
     // Close payment UI if open
     if (payingOrderId === orderId) setPayingOrderId(null);
   }
@@ -570,10 +599,10 @@ export default function OrdersPage() {
     cancelOther,
     cancelSubmitting,
     cancelRpcError:      cancelingOrderId === order.id ? cancelRpcError : null,
-    onStartPayment:      () => { setPayingOrderId(order.id); setPayingError(null); },
+    onStartPayment:      () => { setPayingOrderId(order.id); setPayingError(null); setDialogVenueId(restaurant?.id ?? null); },
     onCancelPayment:     () => { setPayingOrderId(null); setPayingError(null); },
     onRecordPayment:     (method: string) => recordPayment(order.id, method),
-    onStartMarkUnpaid:   () => { setConfirmUnpaidId(order.id); setMarkUnpaidError(null); },
+    onStartMarkUnpaid:   () => { setConfirmUnpaidId(order.id); setMarkUnpaidError(null); setDialogVenueId(restaurant?.id ?? null); },
     onCancelMarkUnpaid:  () => { setConfirmUnpaidId(null); setMarkUnpaidError(null); },
     onConfirmMarkUnpaid: () => markUnpaid(order.id),
     onStartCancel:       () => openCancelOrder(order.id),
@@ -730,14 +759,14 @@ export default function OrdersPage() {
                             {!isSettling && !isVoiding && (
                               <div className="flex items-center gap-2 flex-wrap">
                                 <button
-                                  onClick={() => { setSettleTabId(tab.id); setSettleError(null); }}
+                                  onClick={() => { setSettleTabId(tab.id); setSettleError(null); setDialogVenueId(restaurant?.id ?? null); }}
                                   className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-400 border border-emerald-600/25 transition-colors"
                                 >
                                   Mark tab paid
                                 </button>
                                 {canManagePayments && (
                                   <button
-                                    onClick={() => { setVoidTabId(tab.id); setVoidReason(''); setVoidError(null); }}
+                                    onClick={() => { setVoidTabId(tab.id); setVoidReason(''); setVoidError(null); setDialogVenueId(restaurant?.id ?? null); }}
                                     className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#ff6b6b]/10 hover:bg-[#ff6b6b]/20 text-[#ff6b6b] border border-[#ff6b6b]/20 transition-colors"
                                   >
                                     Cancel whole tab
