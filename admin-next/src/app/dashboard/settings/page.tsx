@@ -121,6 +121,16 @@ export default function SettingsPage() {
   const [deleteError, setDeleteError]     = useState('');
 
   const load = useCallback(async (restaurantId: string) => {
+    setRestStatus('idle');
+    setRestError('');
+    setAlertStatus('idle');
+    setAlertError('');
+    setCodeError('');
+    setRevokeError('');
+    setConfirmRevoke(null);
+    setRevoking({});
+    setCopiedCode(false);
+    setCopiedLink(false);
     const supabase = createClient();
     const [{ data }, authResult, devResult, pcResult] = await Promise.all([
       supabase
@@ -345,7 +355,7 @@ export default function SettingsPage() {
       } else if ((error.message ?? '').includes('active_code_exists')) {
         setCodeError('There is already an active pairing code for this venue.');
       } else {
-        setCodeError('Could not generate code — please try again.');
+        setCodeError(`[${error.code ?? 'no-code'}] ${error.message ?? 'no-message'} — ${error.details ?? 'no-details'}`);
       }
     } else if (data?.[0]) {
       setPairingCode(data[0].code);
