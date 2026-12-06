@@ -53,11 +53,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Get all restaurants owned by this user
+    // Get all restaurants owned by this user, oldest first (same order the
+    // dashboard uses when no active-restaurant cookie is set).
     const { data: ownedRestaurants, error: ownedErr } = await supabase
       .from("restaurants")
-      .select("id, plan, plan_status")
-      .eq("owner_id", user.id);
+      .select("id, plan, plan_status, plan_expires_at, trial_ends_at")
+      .eq("owner_id", user.id)
+      .order("created_at");
 
     if (ownedErr || !ownedRestaurants?.length) {
       return new Response(JSON.stringify({ error: "No venues found for this account" }), {
@@ -110,6 +112,10 @@ Deno.serve(async (req) => {
         slug,
         accent_color: "#C41E3A",
         owner_id: user.id,
+        plan:            primary.plan,
+        plan_status:     primary.plan_status,
+        plan_expires_at: primary.plan_expires_at,
+        trial_ends_at:   primary.trial_ends_at,
       })
       .select("id, name, slug")
       .single();
