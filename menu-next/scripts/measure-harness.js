@@ -199,7 +199,7 @@ async function runLive(browser) {
   const page = await context.newPage();
 
   try {
-    await page.goto(waiterUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(waiterUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
   } catch {
     console.error(`\n  Could not reach ${waiterUrl} — dev server may not be running. Run: npm run save-auth\n`);
     await context.close();
@@ -220,7 +220,7 @@ async function runLive(browser) {
 
   console.log('  Dashboard loaded.\n── Overflow check ──');
   for (const width of [320, 360]) {
-    await page.goto(waiterUrl, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.goto(waiterUrl, { waitUntil: 'domcontentloaded', timeout: 120000 });
     printOverflow(await checkOverflow(page, width), width);
   }
 

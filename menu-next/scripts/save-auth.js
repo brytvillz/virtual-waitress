@@ -1,6 +1,6 @@
 // Saves Playwright auth state for measure-harness.js.
-// Starts the dev server if needed, opens a browser at the site root,
-// wait for you to navigate to the waiter screen, press Enter to save.
+// Starts the dev server if needed, opens a blank browser window,
+// and waits for you to navigate to the waiter screen and press Enter.
 //
 // Usage: npm run save-auth
 
@@ -11,9 +11,8 @@ const path         = require('path');
 const fs           = require('fs');
 const readline     = require('readline');
 
-const STATE_FILE = path.join(__dirname, '..', '.playwright-auth.json');
-const PORT       = 3000;
-const BASE_URL   = `http://localhost:${PORT}`;
+const STATE_FILE   = path.join(__dirname, '..', '.playwright-auth.json');
+const PORT         = 3000;
 const PROJECT_ROOT = path.join(__dirname, '..');
 
 // ── Port helpers ──────────────────────────────────────────────────────
@@ -82,14 +81,12 @@ process.on('SIGTERM', () => shutdown(0));
   try {
     devServer = await startDevServer();
 
-    console.log(`\nOpening browser at ${BASE_URL}`);
-    console.log('Navigate to your waiter screen, sign in if prompted.');
-    console.log('When the waiter dashboard is fully loaded, come back here and press Enter.\n');
-
     const browser = await chromium.launch({ headless: false });
     const context = await browser.newContext();
     const page    = await context.newPage();
-    await page.goto(BASE_URL);
+
+    console.log('\nBrowser open — navigate to your waiter screen and sign in.');
+    console.log('When the dashboard is showing, come back here and press Enter.\n');
 
     await new Promise(resolve => {
       const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
