@@ -2291,6 +2291,8 @@ body {
   --w-chrome-top:   103px;
   --w-amber:        #f59e0b;
   --w-amber-dim:    rgba(245,158,11,0.10);
+  --w-amber-bg:     #3a2000;
+  --w-amber-text:   #FFD580;
   --w-green:        #10b981;
   --w-green-dim:    rgba(16,185,129,0.10);
   --w-blue:         #3b82f6;
@@ -2327,6 +2329,8 @@ body {
   --w-chrome-top:  103px;
   --w-amber:       #B45309;
   --w-amber-dim:   rgba(180,83,9,0.12);
+  --w-amber-bg:    #FEF3C7;
+  --w-amber-text:  #92400E;
   --w-green:       #047857;
   --w-green-dim:   rgba(4,120,87,0.12);
   --w-blue:        #1D4ED8;
@@ -3458,11 +3462,11 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #3a2000;
-  border-bottom: 1px solid rgba(255, 160, 0, 0.25);
+  background: var(--w-amber-bg);
+  border-bottom: 1px solid color-mix(in srgb, var(--w-amber) 25%, transparent);
   padding: 10px 16px;
   font-size: 0.82rem;
-  color: #ffd580;
+  color: var(--w-amber-text);
   line-height: 1.5;
 }
 
@@ -3478,17 +3482,17 @@ body {
 }
 
 .w-push-warn strong {
-  color: #ffb830;
+  color: var(--w-amber);
 }
 
 .w-push-warn span {
-  color: rgba(255, 213, 128, 0.8);
+  color: color-mix(in srgb, var(--w-amber-text) 80%, transparent);
 }
 
 .w-push-warn-close {
   background: none;
   border: none;
-  color: rgba(255, 213, 128, 0.6);
+  color: color-mix(in srgb, var(--w-amber-text) 60%, transparent);
   font-size: 1rem;
   cursor: pointer;
   padding: 4px;
@@ -3497,7 +3501,7 @@ body {
 }
 
 .w-push-warn-close:hover {
-  color: #ffd580;
+  color: var(--w-amber-text);
 }
 
 /* ── Street Energy ──────────────────────────
@@ -4085,13 +4089,13 @@ body {
 
 .w-no-qty-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 1px solid var(--w-border-hi);
   background: var(--w-surface);
   color: var(--w-text);
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
   display: flex;

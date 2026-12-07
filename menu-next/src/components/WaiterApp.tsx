@@ -461,6 +461,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
 
   const [readyBands, setReadyBands] = useState<Array<{orderId: string; label: string; ts: number}>>([]);
   const seenReadyRef = useRef<Set<string>>(new Set());
+  const initialLoadDoneRef = useRef(false);
 
   // 1-second tick for live timers
   useEffect(() => {
@@ -564,8 +565,26 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     }
 
     setOrders(data || []);
-    // Mark already-ready orders as seen so reconnects don't trigger bands
-    (data || []).filter((o: any) => o.status === 'ready').forEach((o: any) => seenReadyRef.current.add(o.id));
+    const readyNow = (data || []).filter((o: any) => o.status === 'ready');
+    if (!initialLoadDoneRef.current) {
+      // First load: suppress all existing ready orders silently
+      readyNow.forEach((o: any) => seenReadyRef.current.add(o.id));
+      initialLoadDoneRef.current = true;
+    } else {
+      // Subsequent fetches: raise a band for any ready order the waiter hasn't acknowledged
+      readyNow.forEach((o: any) => {
+        if (!seenReadyRef.current.has(o.id)) {
+          seenReadyRef.current.add(o.id);
+          playBeep();
+          const tabNum = o.tab_number;
+          const tableNum = o.table_number;
+          const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
+          setReadyBands(prev => prev.some(b => b.orderId === o.id)
+            ? prev
+            : [{ orderId: o.id, label: bandLabel, ts: Date.now() }, ...prev]);
+        }
+      });
+    }
   }
 
   async function fetchCalls(rid: string) {
@@ -676,8 +695,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
             const tabNum = (payload.new as any).tab_number;
             const tableNum = (payload.new as any).table_number;
             const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
-            const body = tabNum ? `Tab ${tabNum} is ready` : 'Order ready to serve';
-            addToast({ type: 'order', label: 'Ready to serve', body });
             setReadyBands(prev => [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
           }
         }
@@ -1841,11 +1858,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               {orders.length === 0 ? (
                 <p className="w-empty">No active orders</p>
               ) : [...orders]
-                .sort((a, b) => {
-                  if (a.status === 'ready' && b.status !== 'ready') return -1;
-                  if (b.status === 'ready' && a.status !== 'ready') return 1;
-                  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-                })
+                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
                 .map(order => {
                 const isReady     = order.status === 'ready';
                 const isPreparing = order.status === 'preparing';
