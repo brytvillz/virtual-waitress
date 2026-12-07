@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waiter Layout Harness</title>
+  <link rel="stylesheet" href="../src/app/globals.css">
+  <style>
+    body { margin: 0; padding: 0; }
+    .harness-section { margin-bottom: 40px; }
+    .harness-label { font: 11px monospace; padding: 4px 8px; background: #333; color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SECTION A: Live orders layout — overflow check
+     Two columns, long item names, realistic cards
+     ══════════════════════════════════════════════ -->
+<div class="waiter-root">
+  <div class="harness-section">
+    <div class="harness-label">A: .w-live two-column layout (overflow check)</div>
+    <div class="w-live" style="min-height: 500px;">
+      <div class="w-col">
+        <div class="w-col-head">
+          <span class="w-col-title">Pending</span>
+          <span class="w-col-count has-items">3</span>
+        </div>
+        <div class="w-col-body">
+
+          <div class="w-card">
+            <div class="w-card-row">
+              <span class="w-card-table">Tab 7</span>
+              <span class="w-badge pending"><span class="w-badge-dot"></span>Pending</span>
+            </div>
+            <div class="w-progress"><div class="w-progress-fill" style="width:35%"></div></div>
+            <div class="w-items">
+              <div class="w-item-row"><span>2× Jollof Rice with Chicken and Fried Plantain</span><span>₦7,000</span></div>
+              <div class="w-item-row"><span>1× Pounded Yam with Egusi Soup and Assorted Meat</span><span>₦3,500</span></div>
+              <div class="w-item-row"><span>3× Zobo Drink with Ginger and Pineapple Flavour (500ml)</span><span>₦4,500</span></div>
+            </div>
+            <div class="w-actions">
+              <button class="w-action-btn primary">Preparing</button>
+              <button class="w-action-btn secondary">Cancel</button>
+            </div>
+          </div>
+
+          <div class="w-card warning">
+            <div class="w-card-row">
+              <span class="w-card-table">Table 12</span>
+              <span class="w-badge preparing"><span class="w-badge-dot"></span>Preparing</span>
+            </div>
+            <div class="w-progress"><div class="w-progress-fill warning" style="width:70%"></div></div>
+            <div class="w-items">
+              <div class="w-item-row"><span>1× Egusi Soup with Semovita Swallow and Assorted Meat</span><span>₦4,200</span></div>
+              <div class="w-item-row"><span>2× Chapman Cocktail Mixed Drink Large Bottle</span><span>₦2,800</span></div>
+            </div>
+            <div class="w-actions">
+              <button class="w-action-btn primary">Ready</button>
+              <button class="w-action-btn secondary">Cancel</button>
+            </div>
+          </div>
+
+          <div class="w-card urgent">
+            <div class="w-card-row">
+              <span class="w-card-table">Tab 2</span>
+              <span class="w-badge pending"><span class="w-badge-dot"></span>Pending</span>
+            </div>
+            <div class="w-progress"><div class="w-progress-fill urgent" style="width:92%"></div></div>
+            <div class="w-items">
+              <div class="w-item-row"><span>4× Small Stout Cold Drinks (Extra Cold)</span><span>₦5,600</span></div>
+              <div class="w-item-row"><span>1× Pepper Soup Catfish with Fresh Herbs and Hot Spices</span><span>₦3,800</span></div>
+              <div class="w-item-row"><span>2× White Rice with Tomato Stew, Fried Chicken, and Coleslaw</span><span>₦6,000</span></div>
+            </div>
+            <div class="w-actions">
+              <button class="w-action-btn primary">Preparing</button>
+              <button class="w-action-btn secondary">Cancel</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="w-col">
+        <div class="w-col-head">
+          <span class="w-col-title">Ready</span>
+          <span class="w-col-count has-items">1</span>
+        </div>
+        <div class="w-col-body">
+
+          <div class="w-card ready">
+            <div class="w-card-row">
+              <span class="w-card-table">Tab 5</span>
+              <span class="w-badge ready"><span class="w-badge-dot"></span>Ready</span>
+            </div>
+            <div class="w-items">
+              <div class="w-item-row"><span>1× Moi Moi Steamed in Banana Leaves with Fish</span><span>₦1,800</span></div>
+              <div class="w-item-row"><span>2× Chilled Malt Drink (600ml)</span><span>₦1,200</span></div>
+            </div>
+            <div class="w-actions">
+              <button class="w-action-btn primary">Served</button>
+              <button class="w-action-btn secondary">Cancel</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION B: Ready band — computed bg color
+       ══════════════════════════════════════════════ -->
+  <div class="harness-section">
+    <div class="harness-label">B: .w-ready-band (dark theme — computed bg)</div>
+    <div class="w-ready-bands">
+      <div class="w-ready-band" id="band-dark">
+        <div class="w-ready-band-content">
+          <span class="w-ready-band-id">Tab 3</span>
+          <span class="w-ready-band-label">Ready</span>
+        </div>
+        <button class="w-ready-band-ack">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SECTION C: New order items — overflow check
+       ══════════════════════════════════════════════ -->
+  <div class="harness-section">
+    <div class="harness-label">C: .w-no-item rows</div>
+    <div style="max-width: 420px; background: var(--w-surface); border: 1px solid var(--w-border); border-radius: 16px; overflow: hidden;">
+      <div class="w-no-items" style="overflow-y: visible;">
+        <div class="w-no-item" id="item-0">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Jollof Rice with Chicken and Fried Plantain (Full)</span>
+            <span class="w-no-item-price">₦2,500</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus" id="btn-0-minus">−</button>
+            <span class="w-no-qty-val">0</span>
+            <button class="w-no-qty-btn plus" id="btn-0-plus">+</button>
+          </div>
+        </div>
+        <div class="w-no-item" id="item-1">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Egusi Soup with Semovita Swallow and Assorted Meat</span>
+            <span class="w-no-item-price">₦3,200</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus" id="btn-1-minus">−</button>
+            <span class="w-no-qty-val">0</span>
+            <button class="w-no-qty-btn plus" id="btn-1-plus">+</button>
+          </div>
+        </div>
+        <div class="w-no-item" id="item-2">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Pepper Soup Catfish with Fresh Herbs</span>
+            <span class="w-no-item-price">₦3,800</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus" id="btn-2-minus">−</button>
+            <span class="w-no-qty-val">0</span>
+            <button class="w-no-qty-btn plus" id="btn-2-plus">+</button>
+          </div>
+        </div>
+        <div class="w-no-item" id="item-3">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Chapman Cocktail Mixed Drink (Large, 1 Litre)</span>
+            <span class="w-no-item-price">₦1,400</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus" id="btn-3-minus">−</button>
+            <span class="w-no-qty-val">0</span>
+            <button class="w-no-qty-btn plus" id="btn-3-plus">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .waiter-root (dark) -->
+
+
+<!-- Light theme section — same elements under data-theme="light" -->
+<div data-theme="light">
+  <div class="waiter-root">
+    <div class="harness-section">
+      <div class="harness-label">B-light: .w-ready-band (light theme — computed bg)</div>
+      <div class="w-ready-bands">
+        <div class="w-ready-band" id="band-light">
+          <div class="w-ready-band-content">
+            <span class="w-ready-band-id">Tab 3</span>
+            <span class="w-ready-band-label">Ready</span>
+          </div>
+          <button class="w-ready-band-ack" id="ack-light">✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

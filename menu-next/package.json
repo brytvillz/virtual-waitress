@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "measure:weight": "node scripts/measure-weight.mjs"
+    "measure:weight": "node scripts/measure-weight.mjs",
+    "save-auth": "node scripts/save-auth.js"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.65.0",
