@@ -460,13 +460,20 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [themePref, setThemePref] = useState<ThemePref>('system');
 
   const [readyBands, setReadyBands] = useState<Array<{orderId: string; label: string; ts: number}>>([]);
-  const seenReadyRef = useRef<Set<string>>(new Set());
-  const initialLoadDoneRef = useRef(false);
+  const acknowledgedRef = useRef<Set<string>>(new Set());
 
   // 1-second tick for live timers
   useEffect(() => {
     const iv = setInterval(() => setTick(t => t + 1), 1000);
     return () => clearInterval(iv);
+  }, []);
+
+  // Load acknowledged order IDs from localStorage before first fetchOrders runs
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('vw_ack_orders');
+      if (raw) (JSON.parse(raw) as string[]).forEach(id => acknowledgedRef.current.add(id));
+    } catch {}
   }, []);
 
   // Read theme preference from localStorage on mount
@@ -565,24 +572,22 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     }
 
     setOrders(data || []);
-    const readyNow = (data || []).filter((o: any) => o.status === 'ready');
-    if (!initialLoadDoneRef.current) {
-      // First load: suppress all existing ready orders silently
-      readyNow.forEach((o: any) => seenReadyRef.current.add(o.id));
-      initialLoadDoneRef.current = true;
-    } else {
-      // Subsequent fetches: raise a band for any ready order the waiter hasn't acknowledged
-      readyNow.forEach((o: any) => {
-        if (!seenReadyRef.current.has(o.id)) {
-          seenReadyRef.current.add(o.id);
-          playBeep();
-          const tabNum = o.tab_number;
-          const tableNum = o.table_number;
-          const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
-          setReadyBands(prev => prev.some(b => b.orderId === o.id)
-            ? prev
-            : [{ orderId: o.id, label: bandLabel, ts: Date.now() }, ...prev]);
-        }
+    const newReady = (data || []).filter((o: any) =>
+      o.status === 'ready' && !acknowledgedRef.current.has(o.id)
+    );
+    if (newReady.length > 0) {
+      playBeep();
+      setReadyBands(prev => {
+        const existing = new Set(prev.map(b => b.orderId));
+        const toAdd = newReady
+          .filter((o: any) => !existing.has(o.id))
+          .map((o: any) => {
+            const tabNum = o.tab_number;
+            const tableNum = o.table_number;
+            const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
+            return { orderId: o.id, label: bandLabel, ts: Date.now() };
+          });
+        return toAdd.length > 0 ? [...toAdd, ...prev] : prev;
       });
     }
   }
@@ -689,13 +694,14 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           (payload.old as any)?.status !== 'ready'
         ) {
           const id = (payload.new as any).id;
-          if (!seenReadyRef.current.has(id)) {
-            seenReadyRef.current.add(id);
+          if (!acknowledgedRef.current.has(id)) {
             playBeep();
             const tabNum = (payload.new as any).tab_number;
             const tableNum = (payload.new as any).table_number;
             const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
-            setReadyBands(prev => [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
+            setReadyBands(prev => prev.some(b => b.orderId === id)
+              ? prev
+              : [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
           }
         }
         fetchOrders(rid);
@@ -730,6 +736,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   }
 
   function dismissBand(orderId: string) {
+    acknowledgedRef.current.add(orderId);
+    try {
+      localStorage.setItem('vw_ack_orders', JSON.stringify([...acknowledgedRef.current]));
+    } catch {}
     setReadyBands(prev => prev.filter(b => b.orderId !== orderId));
   }
 

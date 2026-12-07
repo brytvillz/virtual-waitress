@@ -2295,6 +2295,7 @@ body {
   --w-amber-text:   #FFD580;
   --w-green:        #10b981;
   --w-green-dim:    rgba(16,185,129,0.10);
+  --w-green-text:   #10b981;
   --w-blue:         #3b82f6;
   --w-blue-dim:     rgba(59,130,246,0.10);
   --w-radius:       16px;
@@ -2333,6 +2334,7 @@ body {
   --w-amber-text:  #92400E;
   --w-green:       #047857;
   --w-green-dim:   rgba(4,120,87,0.12);
+  --w-green-text:  #046E57;
   --w-blue:        #1D4ED8;
   --w-blue-dim:    rgba(29,78,216,0.12);
   --w-radius:      16px;
@@ -2473,7 +2475,6 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  overflow-x: hidden;
 }
 
 /* ── Top bar ──────────────────────────────── */
@@ -2853,7 +2854,7 @@ body {
 .w-ready-band-id {
   font-size: 1.5rem;
   font-weight: 800;
-  color: var(--w-green);
+  color: var(--w-green-text);
   letter-spacing: -0.02em;
   line-height: 1;
   white-space: nowrap;
@@ -2862,7 +2863,7 @@ body {
 .w-ready-band-label {
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--w-green);
+  color: var(--w-green-text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2885,6 +2886,7 @@ body {
   transition: opacity 0.12s;
 }
 .w-ready-band-ack:active { opacity: 0.72; }
+[data-theme="light"] .w-ready-band-ack { color: #FFFFFF; }
 
 /* Card action buttons */
 .w-actions {
