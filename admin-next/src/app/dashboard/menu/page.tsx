@@ -365,7 +365,7 @@ export default function MenuPage() {
       <div className="flex items-start justify-between gap-3 mb-8">
         <div>
           <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Menu Editor</h1>
-          <p className="text-[#877F8D] text-sm mt-1">{categories.length} categories · {items.length} items</p>
+          <p className="text-[#877F8D] text-sm mt-1">{restaurant.name} · {categories.length} categories · {items.length} items</p>
         </div>
         {categories.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-2 shrink-0">

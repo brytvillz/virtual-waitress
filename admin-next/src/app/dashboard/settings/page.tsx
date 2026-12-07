@@ -390,7 +390,7 @@ export default function SettingsPage() {
     <div className="p-8 max-w-2xl mx-auto">
       <div className="mb-8">
         <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-[#877F8D] text-sm mt-1">Venue profile and account</p>
+        <p className="text-[#877F8D] text-sm mt-1">{restaurant.name} · Venue profile and account</p>
       </div>
 
       {/* ── Restaurant settings ── */}

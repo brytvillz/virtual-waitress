@@ -27,6 +27,10 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  // Tracks the new restaurant id so we can delete it on failure.
+  // ON DELETE CASCADE removes any partially-copied categories and items.
+  let newRestaurantId: string | null = null;
+
   try {
     const authHeader = req.headers.get("Authorization");
     const token = authHeader?.replace("Bearer ", "");
@@ -53,11 +57,11 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Get all restaurants owned by this user, oldest first (same order the
-    // dashboard uses when no active-restaurant cookie is set).
+    // Fetch ALL columns from every owned venue. select("*") means a column
+    // added to the table later is included automatically in the settings copy.
     const { data: ownedRestaurants, error: ownedErr } = await supabase
       .from("restaurants")
-      .select("id, plan, plan_status, plan_expires_at, trial_ends_at")
+      .select("*")
       .eq("owner_id", user.id)
       .order("created_at");
 
@@ -68,9 +72,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Plan is taken from the primary (first) restaurant
-    const primary = ownedRestaurants[0];
-    const plan = (primary.plan_status === "active") ? (primary.plan || "free") : "free";
+    // Plan is taken from the primary (first) restaurant.
+    const primary = ownedRestaurants[0] as Record<string, unknown>;
+    const plan = (primary.plan_status === "active") ? ((primary.plan as string) || "free") : "free";
 
     // Pro has no location limit. Free and growth are capped at 1.
     if (plan !== "pro") {
@@ -83,7 +87,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Generate unique slug
+    // Generate unique slug.
     const baseSlug = toSlug(restaurant_name.trim());
     if (!baseSlug) {
       return new Response(JSON.stringify({ error: "Venue name must contain letters or numbers." }), {
@@ -105,28 +109,132 @@ Deno.serve(async (req) => {
       counter++;
     }
 
+    // Build the settings payload by spreading ALL primary columns, then
+    // overriding the fields that must be new for this branch.
+    // Excluded from primary: id, name, slug, owner_id, created_at.
+    // Everything else — plan fields, all settings, any column added later —
+    // copies automatically without touching this list.
+    const {
+      id:         _pid,
+      name:       _pname,
+      slug:       _pslug,
+      owner_id:   _powid,
+      created_at: _pcat,
+      ...settingsToCopy
+    } = primary;
+
     const { data: newRestaurant, error: insertErr } = await supabase
       .from("restaurants")
-      .insert({
-        name: restaurant_name.trim(),
-        slug,
-        accent_color: "#C41E3A",
-        owner_id: user.id,
-        plan:            primary.plan,
-        plan_status:     primary.plan_status,
-        plan_expires_at: primary.plan_expires_at,
-        trial_ends_at:   primary.trial_ends_at,
-      })
+      .insert({ name: restaurant_name.trim(), slug, owner_id: user.id, ...settingsToCopy })
       .select("id, name, slug")
       .single();
 
-    if (insertErr) throw new Error(insertErr.message);
+    if (insertErr || !newRestaurant) {
+      throw new Error(insertErr?.message ?? "Restaurant insert returned no row");
+    }
+    newRestaurantId = newRestaurant.id;
+
+    // ── Copy menu from primary venue ─────────────────────────────────────────
+    //
+    // Categories are inserted one at a time so we can capture each new UUID
+    // for remapping item.category_id. Items are then bulk-inserted.
+    //
+    // menu_items.category_id is NOT NULL (schema constraint), so every item
+    // has a category. catIdMap is complete after a successful category loop
+    // (we throw on any failed insert), so every item.category_id is in the map.
+
+    const { data: cats, error: catsErr } = await supabase
+      .from("menu_categories")
+      .select("*")
+      .eq("restaurant_id", primary.id as string)
+      .order("sort_order");
+
+    if (catsErr) throw new Error(`Failed to read categories: ${catsErr.message}`);
+
+    if (cats?.length) {
+      const catIdMap: Record<string, string> = {};
+
+      for (const rawCat of cats) {
+        const cat = rawCat as Record<string, unknown>;
+        // Excluded from category copy: id, restaurant_id, created_at.
+        // All other columns (slug, name, emoji, ada_message, sort_order,
+        // image_url, and any added later) copy automatically.
+        const {
+          id:            _cid,
+          restaurant_id: _crid,
+          created_at:    _ccat,
+          ...catFields
+        } = cat;
+
+        const { data: newCat, error: catErr } = await supabase
+          .from("menu_categories")
+          .insert({ restaurant_id: newRestaurant.id, ...catFields })
+          .select("id")
+          .single();
+
+        if (catErr || !newCat) {
+          throw new Error(
+            `Failed to copy category "${cat.name}": ${catErr?.message ?? "no row returned"}`
+          );
+        }
+        catIdMap[cat.id as string] = newCat.id;
+      }
+
+      const { data: srcItems, error: itemsErr } = await supabase
+        .from("menu_items")
+        .select("*")
+        .eq("restaurant_id", primary.id as string)
+        .order("sort_order");
+
+      if (itemsErr) throw new Error(`Failed to read menu items: ${itemsErr.message}`);
+
+      if (srcItems?.length) {
+        const newItems = srcItems.map((rawItem) => {
+          const item = rawItem as Record<string, unknown>;
+          const srcCatId = item.category_id as string;
+          const newCatId = catIdMap[srcCatId];
+
+          if (!newCatId) {
+            // Cannot happen: category_id is NOT NULL and catIdMap is complete.
+            // If we get here something has gone wrong — fail loudly.
+            throw new Error(
+              `Item "${item.name}" references category ${srcCatId} which is not in catIdMap`
+            );
+          }
+
+          // Excluded from item copy: id, restaurant_id, created_at.
+          // category_id is excluded and replaced with the remapped newCatId.
+          // Everything else (name, price, description, ada_message, image_url,
+          // available, sort_order, station, and any column added later) copies
+          // automatically.
+          const {
+            id:            _iid,
+            restaurant_id: _irid,
+            created_at:    _icat,
+            category_id:   _icid,
+            ...itemFields
+          } = item;
+
+          return { restaurant_id: newRestaurant.id, category_id: newCatId, ...itemFields };
+        });
+
+        const { error: bulkErr } = await supabase.from("menu_items").insert(newItems);
+        if (bulkErr) throw new Error(`Failed to copy menu items: ${bulkErr.message}`);
+      }
+    }
 
     return new Response(JSON.stringify({ restaurant: newRestaurant }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
+
   } catch (err) {
+    // Roll back: delete the venue we just created so the owner can retry cleanly.
+    // The restaurant row's ON DELETE CASCADE removes any partially-copied
+    // categories and items.
+    if (newRestaurantId) {
+      await supabase.from("restaurants").delete().eq("id", newRestaurantId);
+    }
     console.error("add-location error:", err);
     return new Response(
       JSON.stringify({ error: (err as Error).message || "Internal error" }),
