@@ -962,7 +962,10 @@ export default function SettingsPage() {
                       || (previewMap['devices'] ?? 0) > 0
                       || (previewMap['open_tabs'] ?? 0) > 0;
         const ackSatisfied = !needsAck || deleteVenueAcked;
-        const nonZero = (preview ?? []).filter(r => r.cnt > 0 && r.tbl !== 'open_tabs');
+        const realOrders = previewMap['real_orders'] ?? 0;
+        // Exclude real_orders and open_tabs from the general count list —
+        // real_orders gets its own prominent row; open_tabs feeds the ack text.
+        const nonZero = (preview ?? []).filter(r => r.cnt > 0 && r.tbl !== 'open_tabs' && r.tbl !== 'real_orders');
         const ackParts: string[] = [];
         if ((previewMap['staff'] ?? 0) > 0) ackParts.push(`${previewMap['staff']} staff member${previewMap['staff'] !== 1 ? 's' : ''}`);
         if ((previewMap['devices'] ?? 0) > 0) ackParts.push(`${previewMap['devices']} paired device${previewMap['devices'] !== 1 ? 's' : ''}`);
@@ -992,6 +995,22 @@ export default function SettingsPage() {
                     Try again
                   </button>
                 </div>
+              )}
+              {/* Real orders row — always shown when preview is loaded.
+                  Zero means deletion will proceed; non-zero means delete_venue
+                  will refuse with venue_has_real_orders. */}
+              {preview && (
+                realOrders > 0 ? (
+                  <div className="mb-3 px-4 py-3 rounded-xl border border-white/[0.08] bg-[#111] text-sm text-[#877F8D]">
+                    <span className="font-semibold text-[#c4bec9]">{realOrders} real order{realOrders !== 1 ? 's' : ''}.</span>{' '}
+                    This venue is protected and cannot be deleted.
+                  </div>
+                ) : (
+                  <div className="mb-3 px-4 py-3 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 text-sm text-[#F0EDE8]">
+                    <span className="font-semibold">No real orders.</span>{' '}
+                    Confirming will permanently delete this venue and everything in it.
+                  </div>
+                )
               )}
               {preview && nonZero.length > 0 && (
                 <div className="mb-4 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-3">
