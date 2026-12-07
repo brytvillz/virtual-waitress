@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { useRestaurant } from '@/components/DashboardShell';
+import { useRestaurant, useOwnedRestaurants } from '@/components/DashboardShell';
+import { setActiveRestaurant } from '@/app/dashboard/actions';
 import { SHOW_TABLES } from '@/lib/features';
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -72,6 +73,7 @@ function StatusMsg({ status, errorText }: { status: SaveStatus; errorText: strin
 
 export default function SettingsPage() {
   const restaurant = useRestaurant();
+  const ownedRestaurants = useOwnedRestaurants();
   const router = useRouter();
 
   // Restaurant settings state
@@ -119,6 +121,15 @@ export default function SettingsPage() {
   const [deleteInput, setDeleteInput]     = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError]     = useState('');
+
+  // Delete this venue (only shown when owner has >1 venue)
+  const [deleteVenueOpen, setDeleteVenueOpen]           = useState(false);
+  const [deleteVenueInput, setDeleteVenueInput]         = useState('');
+  const [deleteVenueLoading, setDeleteVenueLoading]     = useState(false);
+  const [deleteVenueError, setDeleteVenueError]         = useState('');
+  const [deleteVenuePreview, setDeleteVenuePreview]     = useState<{tbl: string; cnt: number}[] | null>(null);
+  const [deleteVenuePreviewErr, setDeleteVenuePreviewErr] = useState('');
+  const [deleteVenueAcked, setDeleteVenueAcked]         = useState(false);
 
   const load = useCallback(async (restaurantId: string) => {
     setRestStatus('idle');
@@ -339,6 +350,56 @@ export default function SettingsPage() {
       setDeleteError('Network error — check your connection and try again.');
       setDeleteLoading(false);
     }
+  }
+
+  async function openDeleteVenueModal() {
+    if (!restaurant) return;
+    setDeleteVenueOpen(true);
+    setDeleteVenueInput('');
+    setDeleteVenueError('');
+    setDeleteVenueAcked(false);
+    setDeleteVenuePreview(null);
+    setDeleteVenuePreviewErr('');
+
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('venue_delete_preview', {
+      p_restaurant_id: restaurant.id,
+    });
+
+    if (error) {
+      setDeleteVenuePreviewErr('Could not load preview — ' + error.message);
+      return;
+    }
+    setDeleteVenuePreview((data as {tbl: string; cnt: number}[]) ?? []);
+  }
+
+  async function handleDeleteVenue() {
+    if (!restaurant || deleteVenueInput !== restaurant.name) return;
+    setDeleteVenueLoading(true);
+    setDeleteVenueError('');
+
+    const supabase = createClient();
+    const { error } = await supabase.rpc('delete_venue', {
+      p_restaurant_id: restaurant.id,
+    });
+
+    if (error) {
+      const msg =
+        error.message === 'not_venue_owner'       ? 'You do not own this venue.' :
+        error.message === 'only_venue'            ? 'You cannot delete your only venue. Use Delete my account to remove everything.' :
+        error.message === 'venue_has_real_orders' ? 'This venue has real orders and cannot be deleted.' :
+        'Failed to delete venue — try again or contact support.';
+      setDeleteVenueError(msg);
+      setDeleteVenueLoading(false);
+      return;
+    }
+
+    // Switch the active venue cookie to any remaining venue before reloading.
+    const remaining = ownedRestaurants.find(r => r.id !== restaurant.id);
+    if (remaining) {
+      await setActiveRestaurant(remaining.id);
+    }
+    router.refresh();
   }
 
   async function handleGenerateCode() {
@@ -807,15 +868,38 @@ export default function SettingsPage() {
       <section className="bg-[#161616] border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
         <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Danger Zone</h2>
         <p className="text-[#877F8D] text-xs mb-5">
-          Permanently delete your account and all venue data. This cannot be undone.
+          Permanent actions. These cannot be undone.
         </p>
-        <button
-          type="button"
-          onClick={() => { setDeleteOpen(true); setDeleteInput(''); setDeleteError(''); }}
-          className="border border-[#ff6b6b]/40 text-[#ff6b6b] text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-[#ff6b6b]/10 transition-colors"
-        >
-          Delete my account
-        </button>
+        <div className="flex flex-col gap-3">
+          {ownedRestaurants.length > 1 && (
+            <div className="flex items-center justify-between gap-4 py-3 border-b border-white/[0.06]">
+              <div>
+                <p className="text-[#c4bec9] text-sm font-medium">Delete this venue</p>
+                <p className="text-[#4a4a4a] text-xs mt-0.5">Remove {restaurant?.name} and all its data. Only available when you have no real orders.</p>
+              </div>
+              <button
+                type="button"
+                onClick={openDeleteVenueModal}
+                className="shrink-0 border border-[#ff6b6b]/40 text-[#ff6b6b] text-sm font-medium px-4 py-2 rounded-xl hover:bg-[#ff6b6b]/10 transition-colors"
+              >
+                Delete venue
+              </button>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-[#c4bec9] text-sm font-medium">Delete my account</p>
+              <p className="text-[#4a4a4a] text-xs mt-0.5">Permanently delete your account and all venue data.</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { setDeleteOpen(true); setDeleteInput(''); setDeleteError(''); }}
+              className="shrink-0 border border-[#ff6b6b]/40 text-[#ff6b6b] text-sm font-medium px-4 py-2 rounded-xl hover:bg-[#ff6b6b]/10 transition-colors"
+            >
+              Delete account
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* ── Delete confirmation modal ── */}
@@ -869,6 +953,124 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      {/* ── Delete venue confirmation modal ── */}
+      {deleteVenueOpen && restaurant && (() => {
+        const preview = deleteVenuePreview;
+        const previewMap = Object.fromEntries((preview ?? []).map(r => [r.tbl, r.cnt]));
+        const needsAck = (previewMap['staff'] ?? 0) > 0
+                      || (previewMap['devices'] ?? 0) > 0
+                      || (previewMap['open_tabs'] ?? 0) > 0;
+        const ackSatisfied = !needsAck || deleteVenueAcked;
+        const nonZero = (preview ?? []).filter(r => r.cnt > 0 && r.tbl !== 'open_tabs');
+        const ackParts: string[] = [];
+        if ((previewMap['staff'] ?? 0) > 0) ackParts.push(`${previewMap['staff']} staff member${previewMap['staff'] !== 1 ? 's' : ''}`);
+        if ((previewMap['devices'] ?? 0) > 0) ackParts.push(`${previewMap['devices']} paired device${previewMap['devices'] !== 1 ? 's' : ''}`);
+        if ((previewMap['open_tabs'] ?? 0) > 0) ackParts.push(`${previewMap['open_tabs']} open tab${previewMap['open_tabs'] !== 1 ? 's' : ''}`);
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+            <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
+              <h2 className="text-[#F0EDE8] text-lg font-semibold mb-1">Delete {restaurant.name}?</h2>
+              <p className="text-[#877F8D] text-sm mb-4 leading-relaxed">
+                Your other venues are not affected.
+              </p>
+
+              {/* Preview counts */}
+              {!preview && !deleteVenuePreviewErr && (
+                <p className="text-[#4a4a4a] text-sm mb-4">Loading…</p>
+              )}
+              {deleteVenuePreviewErr && (
+                <div className="mb-4">
+                  <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3 mb-2">
+                    {deleteVenuePreviewErr}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openDeleteVenueModal}
+                    className="text-[#9a9098] text-sm underline underline-offset-2 hover:text-[#c4bec9] transition-colors"
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+              {preview && nonZero.length > 0 && (
+                <div className="mb-4 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-3">
+                  <p className="text-[#9a9098] text-xs font-medium uppercase tracking-wider mb-2">What will be deleted</p>
+                  <div className="space-y-1">
+                    {nonZero.map(r => (
+                      <div key={r.tbl} className="flex justify-between text-sm">
+                        <span className="text-[#c4bec9]">{r.tbl.replace(/_/g, ' ')}</span>
+                        <span className="text-[#F0EDE8] font-mono font-semibold tabular-nums">{r.cnt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {preview && nonZero.length === 0 && (
+                <div className="mb-4 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-3">
+                  <p className="text-[#4a4a4a] text-sm">This venue has no data beyond the venue record itself.</p>
+                </div>
+              )}
+
+              {/* Secondary acknowledgement for staff / devices / open tabs */}
+              {preview && needsAck && (
+                <label className="flex items-start gap-3 mb-4 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={deleteVenueAcked}
+                    onChange={e => setDeleteVenueAcked(e.target.checked)}
+                    className="mt-0.5 shrink-0 accent-[#ff6b6b]"
+                  />
+                  <span className="text-[#c4bec9] text-sm leading-relaxed">
+                    I understand this will permanently delete {ackParts.join(', ')}.
+                  </span>
+                </label>
+              )}
+
+              {/* Venue name confirmation — only shown after ack if required */}
+              {preview && ackSatisfied && (
+                <>
+                  <p className="text-[#9a9098] text-sm mb-3">
+                    Type <span className="text-[#ff6b6b] font-mono font-bold">{restaurant.name}</span> to confirm:
+                  </p>
+                  <input
+                    type="text"
+                    value={deleteVenueInput}
+                    onChange={e => setDeleteVenueInput(e.target.value)}
+                    placeholder={restaurant.name}
+                    className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4"
+                  />
+                </>
+              )}
+
+              {deleteVenueError && (
+                <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                  {deleteVenueError}
+                </p>
+              )}
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setDeleteVenueOpen(false)}
+                  disabled={deleteVenueLoading}
+                  className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] disabled:opacity-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteVenue}
+                  disabled={!preview || !ackSatisfied || deleteVenueInput !== restaurant.name || deleteVenueLoading}
+                  className="flex-1 py-3 rounded-xl bg-[#ff6b6b] hover:bg-[#e05555] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
+                >
+                  {deleteVenueLoading ? 'Deleting…' : 'Delete venue'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

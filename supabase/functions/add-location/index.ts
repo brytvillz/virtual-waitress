@@ -109,11 +109,13 @@ Deno.serve(async (req) => {
       counter++;
     }
 
-    // Build the settings payload by spreading ALL primary columns, then
-    // overriding the fields that must be new for this branch.
-    // Excluded from primary: id, name, slug, owner_id, created_at.
-    // Everything else — plan fields, all settings, any column added later —
-    // copies automatically without touching this list.
+    // WARNING: every column of `restaurants` NOT listed here is copied into
+    // the new venue automatically. That is intentional for settings — but if
+    // you add a column to `restaurants` that is unique per venue (a generated
+    // token, a secret key, an internal ID, a stripe customer ID, anything that
+    // must NOT be shared across branches), you MUST add it to this exclusion
+    // list or every new venue will silently inherit the primary venue's value.
+    // Current exclusions: id, name, slug, owner_id, created_at.
     const {
       id:         _pid,
       name:       _pname,
