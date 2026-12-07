@@ -459,6 +459,9 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   type ThemePref = 'system' | 'light' | 'dark';
   const [themePref, setThemePref] = useState<ThemePref>('system');
 
+  const [readyBands, setReadyBands] = useState<Array<{orderId: string; label: string; ts: number}>>([]);
+  const seenReadyRef = useRef<Set<string>>(new Set());
+
   // 1-second tick for live timers
   useEffect(() => {
     const iv = setInterval(() => setTick(t => t + 1), 1000);
@@ -561,6 +564,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     }
 
     setOrders(data || []);
+    // Mark already-ready orders as seen so reconnects don't trigger bands
+    (data || []).filter((o: any) => o.status === 'ready').forEach((o: any) => seenReadyRef.current.add(o.id));
   }
 
   async function fetchCalls(rid: string) {
@@ -664,10 +669,17 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           (payload.new as any).status === 'ready' &&
           (payload.old as any)?.status !== 'ready'
         ) {
-          playBeep();
-          const tabNum = (payload.new as any).tab_number;
-          const body = tabNum ? `Tab ${tabNum} is ready` : 'Order ready to serve';
-          addToast({ type: 'order', label: 'Ready to serve', body });
+          const id = (payload.new as any).id;
+          if (!seenReadyRef.current.has(id)) {
+            seenReadyRef.current.add(id);
+            playBeep();
+            const tabNum = (payload.new as any).tab_number;
+            const tableNum = (payload.new as any).table_number;
+            const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
+            const body = tabNum ? `Tab ${tabNum} is ready` : 'Order ready to serve';
+            addToast({ type: 'order', label: 'Ready to serve', body });
+            setReadyBands(prev => [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
+          }
         }
         fetchOrders(rid);
       })
@@ -698,6 +710,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           console.error('[Realtime] channel failed:', status, err);
         }
       });
+  }
+
+  function dismissBand(orderId: string) {
+    setReadyBands(prev => prev.filter(b => b.orderId !== orderId));
   }
 
   async function initPushSubscription() {
@@ -1198,7 +1214,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </div>
           <h1 className="w-login-title">Sign in</h1>
           {suspendedOut ? (
-            <p className="w-login-desc" style={{ color: '#f87171' }}>
+            <p className="w-login-desc" style={{ color: 'var(--w-urgent)' }}>
               Your access has been removed. Speak to your manager.
             </p>
           ) : (
@@ -1437,7 +1453,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           {newOrderSuccess && (
             <div className="w-no-confirm-overlay">
               <div className="w-no-confirm-card">
-                <p className="w-no-confirm-title" style={{ color: 'var(--w-green, #10b981)' }}>Order sent</p>
+                <p className="w-no-confirm-title" style={{ color: 'var(--w-green)' }}>Order sent</p>
                 <p className="w-no-confirm-dest">{newOrderSuccess.label}</p>
                 <div className="w-no-confirm-total">{fmt(newOrderSuccess.total)}</div>
                 <div className="w-no-confirm-actions">
@@ -1761,6 +1777,23 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </button>
       </nav>
 
+      {/* ── Ready notification bands ── */}
+      {readyBands.length > 0 && (
+        <div className="w-ready-bands">
+          {readyBands.map(band => (
+            <div key={band.orderId} className="w-ready-band">
+              <div className="w-ready-band-content">
+                <span className="w-ready-band-id">{band.label}</span>
+                <span className="w-ready-band-label">Ready from the bar</span>
+              </div>
+              <button className="w-ready-band-ack" onClick={() => dismissBand(band.orderId)} aria-label="Acknowledge">
+                ✓
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* ── Calls view ── */}
       {activeTab === 'calls' && (
         <div className="w-col w-col-calls" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
@@ -1811,7 +1844,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 .sort((a, b) => {
                   if (a.status === 'ready' && b.status !== 'ready') return -1;
                   if (b.status === 'ready' && a.status !== 'ready') return 1;
-                  return 0;
+                  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
                 })
                 .map(order => {
                 const isReady     = order.status === 'ready';
@@ -1835,7 +1868,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                       )}
                       <span className={`w-badge ${order.status}`}>
                         <span className="w-badge-dot" />
-                        {isReady ? 'Ready!' : (isPreparing ? 'Preparing' : 'Pending')}
+                        {isReady ? 'Ready from the bar' : (isPreparing ? 'Preparing' : 'Pending from the bar')}
                       </span>
                     </div>
                     <div className="w-progress">
@@ -1854,7 +1887,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                     </div>
                     <div className="w-item-total">
                       {fmt(order.total)}
-                      <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 400, color: 'var(--w-faint, #4a4a4a)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 400, color: 'var(--w-faint)', fontVariantNumeric: 'tabular-nums' }}>
                         {elapsedStr(order.created_at, nowMs)}
                       </span>
                     </div>
@@ -1908,8 +1941,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                         </div>
                       ) : hasDeclined && !isRequestingThis ? (
                         <div className="w-cancel-status">
-                          <span className="w-cancel-status-dot" style={{ background: '#ff6b6b' }} />
-                          <span className="w-cancel-status-text" style={{ color: '#ff6b6b' }}>
+                          <span className="w-cancel-status-dot" style={{ background: 'var(--w-urgent)' }} />
+                          <span className="w-cancel-status-text" style={{ color: 'var(--w-urgent)' }}>
                             Cancellation declined
                           </span>
                           <button className="w-cancel-ok-btn" onClick={() => dismissDeclined(order.id)}>

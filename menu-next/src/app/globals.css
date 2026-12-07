@@ -2410,7 +2410,7 @@ body {
 }
 
 .w-field input {
-  background: #0f0f0f;
+  background: var(--w-bg);
   border: 1px solid var(--w-border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -2434,7 +2434,7 @@ body {
 
 .w-login-error {
   font-size: 0.8rem;
-  color: #ff6b6b;
+  color: var(--w-urgent);
   min-height: 1.1em;
   margin-bottom: 4px;
 }
@@ -2469,6 +2469,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 /* ── Top bar ──────────────────────────────── */
@@ -2564,8 +2565,8 @@ body {
 }
 
 .w-icon-btn.danger:hover {
-  color: #ff6b6b;
-  border-color: rgba(255,107,107,0.2);
+  color: var(--w-urgent);
+  border-color: color-mix(in srgb, var(--w-urgent) 20%, transparent);
 }
 
 /* ── Tab bar ──────────────────────────────── */
@@ -2705,7 +2706,7 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.w-card.warning { border-color: rgba(245,158,11,0.3); }
+.w-card.warning { border-color: color-mix(in srgb, var(--w-amber) 30%, transparent); }
 .w-card.urgent  { border-color: color-mix(in srgb, var(--w-urgent) 40%, transparent); }
 
 .w-card-row {
@@ -2736,7 +2737,7 @@ body {
 .w-progress {
   height: 3px;
   border-radius: 999px;
-  background: rgba(255,255,255,0.06);
+  background: var(--w-border);
   margin: 10px 0;
   overflow: hidden;
 }
@@ -2794,17 +2795,17 @@ body {
   flex-shrink: 0;
 }
 
-.w-badge.pending  { background: rgba(245,158,11,0.12); color: var(--w-amber); }
+.w-badge.pending  { background: var(--w-amber-dim); color: var(--w-amber); }
 .w-badge.pending .w-badge-dot { background: var(--w-amber); }
-.w-badge.preparing { background: rgba(59,130,246,0.12); color: var(--w-blue); }
+.w-badge.preparing { background: var(--w-blue-dim); color: var(--w-blue); }
 .w-badge.preparing .w-badge-dot { background: var(--w-blue); }
-.w-badge.served   { background: rgba(16,185,129,0.12); color: var(--w-green); }
+.w-badge.served   { background: var(--w-green-dim); color: var(--w-green); }
 .w-badge.served .w-badge-dot { background: var(--w-green); }
-.w-badge.ready    { background: rgba(16,185,129,0.20); color: var(--w-green); font-weight: 700; }
+.w-badge.ready    { background: color-mix(in srgb, var(--w-green) 20%, transparent); color: var(--w-green); font-weight: 700; }
 .w-badge.ready .w-badge-dot  { background: var(--w-green); }
 
 /* Ready card — green accent border, subtle tint */
-.w-card.ready { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.04); }
+.w-card.ready { border-color: color-mix(in srgb, var(--w-green) 40%, transparent); background: color-mix(in srgb, var(--w-green) 4%, transparent); }
 
 /* Ready label — large tab number shown to the waiter */
 .w-ready-label {
@@ -2813,6 +2814,73 @@ body {
   color: var(--w-green);
   letter-spacing: -0.01em;
 }
+
+/* ── Ready notification bands ─────────────── */
+
+.w-ready-bands {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.w-ready-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: color-mix(in srgb, var(--w-green) 14%, var(--w-surface));
+  border-bottom: 2px solid var(--w-green);
+  gap: 12px;
+  animation: w-band-in 0.2s ease;
+}
+
+@keyframes w-band-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.w-ready-band-content {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.w-ready-band-id {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--w-green);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.w-ready-band-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--w-green);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.w-ready-band-ack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--w-green);
+  color: #0A0C0F;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: opacity 0.12s;
+}
+.w-ready-band-ack:active { opacity: 0.72; }
 
 /* Card action buttons */
 .w-actions {
@@ -2840,24 +2908,24 @@ body {
 }
 
 .w-action-btn.secondary {
-  background: rgba(255,255,255,0.06);
+  background: var(--w-surface-2);
   color: var(--w-text);
 }
 
 .w-action-btn:hover { opacity: 0.85; }
 
 .w-action-btn.pay {
-  background: rgba(16,185,129,0.14);
+  background: color-mix(in srgb, var(--w-green) 14%, transparent);
   color: var(--w-green);
-  border: 1px solid rgba(16,185,129,0.28);
+  border: 1px solid color-mix(in srgb, var(--w-green) 28%, transparent);
   font-size: 0.9375rem;
   min-height: 48px;
 }
 
 .w-action-btn.pay:hover {
   opacity: 1;
-  background: rgba(16,185,129,0.24);
-  border-color: rgba(16,185,129,0.5);
+  background: color-mix(in srgb, var(--w-green) 24%, transparent);
+  border-color: color-mix(in srgb, var(--w-green) 50%, transparent);
 }
 
 /* ── Payment badge ────────────────────────── */
@@ -2892,7 +2960,7 @@ body {
 
 .w-pay-picker {
   margin-top: 12px;
-  background: rgba(255,255,255,0.03);
+  background: var(--w-surface);
   border: 1px solid var(--w-border-hi);
   border-radius: 12px;
   padding: 14px;
@@ -2914,7 +2982,7 @@ body {
 
 .w-pay-pick-btn {
   flex: 1;
-  background: rgba(255,255,255,0.05);
+  background: var(--w-surface);
   border: 1px solid var(--w-border-hi);
   border-radius: 10px;
   color: var(--w-text);
@@ -2929,8 +2997,8 @@ body {
 
 .w-pay-pick-btn:hover,
 .w-pay-pick-btn:active {
-  background: rgba(16,185,129,0.18);
-  border-color: rgba(16,185,129,0.45);
+  background: color-mix(in srgb, var(--w-green) 18%, transparent);
+  border-color: color-mix(in srgb, var(--w-green) 45%, transparent);
   color: var(--w-green);
 }
 
@@ -2948,7 +3016,7 @@ body {
 
 .w-pay-error {
   font-size: 0.75rem;
-  color: #ff6b6b;
+  color: var(--w-urgent);
   margin: 6px 0 0;
 }
 
@@ -2978,7 +3046,7 @@ body {
 .w-slider {
   position: absolute;
   inset: 0;
-  background: rgba(255,255,255,0.08);
+  background: var(--w-border-hi);
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.2s;
@@ -2996,7 +3064,7 @@ body {
   transition: transform 0.2s, background 0.2s;
 }
 
-.w-switch input:checked + .w-slider { background: rgba(16,185,129,0.3); }
+.w-switch input:checked + .w-slider { background: color-mix(in srgb, var(--w-green) 30%, transparent); }
 .w-switch input:checked + .w-slider::before {
   transform: translateX(18px);
   background: var(--w-green);
@@ -3085,7 +3153,7 @@ body {
 .w-cancel-req-btn:hover { color: var(--w-muted); }
 
 .w-cancel-picker {
-  background: rgba(255,255,255,0.03);
+  background: var(--w-surface);
   border: 1px solid var(--w-border-hi);
   border-radius: 12px;
   padding: 14px;
@@ -3121,16 +3189,16 @@ body {
 
 .w-cancel-reason-btn:hover,
 .w-cancel-reason-btn:active {
-  background: rgba(255,107,107,0.1);
-  border-color: rgba(255,107,107,0.3);
-  color: #ff6b6b;
+  background: color-mix(in srgb, var(--w-urgent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--w-urgent) 30%, transparent);
+  color: var(--w-urgent);
 }
 
 .w-cancel-reason-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .w-cancel-other-input {
   width: 100%;
-  background: rgba(255,255,255,0.04);
+  background: var(--w-surface);
   border: 1px solid var(--w-border-hi);
   border-radius: 8px;
   color: var(--w-text);
@@ -3143,13 +3211,13 @@ body {
   margin-bottom: 8px;
 }
 
-.w-cancel-other-input:focus { border-color: rgba(255,107,107,0.4); }
+.w-cancel-other-input:focus { border-color: color-mix(in srgb, var(--w-urgent) 40%, transparent); }
 
 .w-cancel-submit-btn {
-  background: rgba(255,107,107,0.15);
-  border: 1px solid rgba(255,107,107,0.3);
+  background: var(--w-urgent-dim);
+  border: 1px solid color-mix(in srgb, var(--w-urgent) 30%, transparent);
   border-radius: 10px;
-  color: #ff6b6b;
+  color: var(--w-urgent);
   font-family: var(--w-font);
   font-size: 0.85rem;
   font-weight: 700;
@@ -3160,7 +3228,7 @@ body {
   transition: background 0.12s;
 }
 
-.w-cancel-submit-btn:hover  { background: rgba(255,107,107,0.22); }
+.w-cancel-submit-btn:hover  { background: color-mix(in srgb, var(--w-urgent) 22%, transparent); }
 .w-cancel-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .w-cancel-back-btn {
@@ -3197,9 +3265,9 @@ body {
 .w-cancel-ok-btn {
   margin-left: 4px;
   background: none;
-  border: 1px solid rgba(255,107,107,0.3);
+  border: 1px solid color-mix(in srgb, var(--w-urgent) 30%, transparent);
   border-radius: 6px;
-  color: #ff6b6b;
+  color: var(--w-urgent);
   font-family: var(--w-font);
   font-size: 0.7rem;
   font-weight: 600;
@@ -3208,7 +3276,7 @@ body {
   transition: background 0.12s;
 }
 
-.w-cancel-ok-btn:hover { background: rgba(255,107,107,0.12); }
+.w-cancel-ok-btn:hover { background: color-mix(in srgb, var(--w-urgent) 12%, transparent); }
 
 /* Hourly chart */
 .w-chart-wrap {
@@ -4016,13 +4084,14 @@ body {
 }
 
 .w-no-qty-btn {
-  width: 32px;
-  height: 32px;
+  position: relative;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid var(--w-border-hi);
   background: var(--w-surface);
   color: var(--w-text);
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -4031,6 +4100,14 @@ body {
   font-family: var(--w-font);
   transition: background 0.12s;
   padding: 0;
+  touch-action: manipulation;
+}
+.w-no-qty-btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  min-width: 44px;
+  min-height: 44px;
 }
 .w-no-qty-btn:active { background: var(--w-surface-2); }
 .w-no-qty-btn.plus,
@@ -4043,11 +4120,12 @@ body {
 .w-no-qty-btn.add:active { background: color-mix(in srgb, var(--w-accent) 25%, transparent); }
 
 .w-no-qty-val {
-  min-width: 20px;
+  min-width: 28px;
   text-align: center;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1.3rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--w-text);
 }
 
 .w-no-bar {
@@ -4607,14 +4685,14 @@ body {
   font-weight: 600;
   color: var(--w-muted);
   background: none;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid var(--w-border);
   border-radius: 4px;
   padding: 2px 8px;
   cursor: pointer;
   line-height: 1.4;
   transition: color 0.15s, border-color 0.15s;
 }
-.w-void-btn:hover { color: #ef4444; border-color: rgba(239,68,68,0.4); }
+.w-void-btn:hover { color: var(--w-urgent); border-color: color-mix(in srgb, var(--w-urgent) 40%, transparent); }
 .w-void-confirm {
   width: 100%;
   display: flex;
@@ -4625,7 +4703,7 @@ body {
 .w-void-warning {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #ef4444;
+  color: var(--w-urgent);
   line-height: 1.4;
   margin: 0;
 }
@@ -4636,20 +4714,20 @@ body {
 }
 .w-void-reason-input {
   width: 100%;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.14);
+  background: var(--w-surface);
+  border: 1px solid var(--w-border-hi);
   border-radius: 6px;
-  color: var(--w-text, #f5f5f5);
+  color: var(--w-text);
   font-size: 0.82rem;
   padding: 8px 10px;
   resize: none;
   outline: none;
   box-sizing: border-box;
 }
-.w-void-reason-input:focus { border-color: rgba(255,255,255,0.28); }
+.w-void-reason-input:focus { border-color: var(--w-accent); }
 .w-void-err {
   font-size: 0.75rem;
-  color: #ef4444;
+  color: var(--w-urgent);
   margin: 0;
 }
 .w-void-actions {
@@ -4661,8 +4739,8 @@ body {
   padding: 8px;
   font-size: 0.82rem;
   font-weight: 500;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.14);
+  background: var(--w-surface-2);
+  border: 1px solid var(--w-border-hi);
   border-radius: 8px;
   color: var(--w-muted);
   cursor: pointer;
@@ -4672,10 +4750,10 @@ body {
   padding: 8px;
   font-size: 0.82rem;
   font-weight: 600;
-  background: rgba(239,68,68,0.18);
-  border: 1px solid rgba(239,68,68,0.35);
+  background: color-mix(in srgb, var(--w-urgent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--w-urgent) 35%, transparent);
   border-radius: 8px;
-  color: #ef4444;
+  color: var(--w-urgent);
   cursor: pointer;
 }
 .w-void-submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
