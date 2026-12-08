@@ -29,6 +29,15 @@ interface BarOrder {
   items: BarItem[];
 }
 
+interface ReadyOrder {
+  id: string;
+  table_number: number | null;
+  source: string;
+  created_at: string;
+  handled_by: string | null;
+  items: BarItem[];
+}
+
 interface MenuItem {
   id: string;
   name: string;
@@ -42,6 +51,32 @@ interface MenuCategory {
   id: string;
   name: string;
   emoji: string | null;
+}
+
+interface WaiterStub {
+  id: string;
+  name: string;
+}
+
+interface LedgerRow {
+  collected_by_id: string;
+  waiter_name: string;
+  bottles: number;
+  total_owed: number;
+}
+
+interface UnclassifiedRow {
+  drink_name: string;
+  bottles: number;
+  missing_value: number;
+}
+
+interface DetailRow {
+  tab_number: number | null;
+  drink_name: string;
+  qty: number;
+  unit_price: number;
+  line_total: number;
 }
 
 // ── Audio ─────────────────────────────────────────────────────────────────────
@@ -76,7 +111,7 @@ function elapsed(iso: string, now: number): string {
   return `${h}h ${m % 60}m`;
 }
 
-function orderTableLabel(order: BarOrder): string {
+function orderTableLabel(order: BarOrder | ReadyOrder): string {
   return order.table_number != null ? `Table ${order.table_number}` : 'No table';
 }
 
@@ -85,6 +120,23 @@ function urgency(iso: string, now: number): 'normal' | 'warn' | 'urgent' {
   if (m > 8) return 'urgent';
   if (m > 4) return 'warn';
   return 'normal';
+}
+
+function todayDate(): string {
+  return new Date().toLocaleDateString('sv-SE');
+}
+
+function fmtNaira(n: number): string {
+  return '₦' + n.toLocaleString('en-NG');
+}
+
+function collectErrorMsg(msg: string): string {
+  if (msg.includes('already_collected')) return 'Already recorded — this order was collected earlier.';
+  if (msg.includes('order_not_ready'))   return 'Not ready yet — mark the order ready first.';
+  if (msg.includes('no_waiter_identified')) return 'Pick a waiter first — no waiter is on this order.';
+  if (msg.includes('order_not_found'))   return 'Order not found.';
+  if (msg.includes('wrong_venue'))       return 'Wrong venue for this device.';
+  return msg;
 }
 
 // ── Styles ───────────────────────────────────────────────────────────────────
@@ -98,6 +150,7 @@ const S = {
   headerRight:    { display: 'flex', alignItems: 'center', gap: 8 },
   audioBtn:       { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #333', borderRadius: 8, color: '#9a9098', fontSize: 12, cursor: 'pointer' },
   counterBtn:     { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #1FA463', borderRadius: 8, color: '#1FA463', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
+  ledgerBtn:      { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #9a6fa0', borderRadius: 8, color: '#c49acd', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
   board:          { flex: 1, overflowY: 'auto' as const, padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16, alignContent: 'start' },
   empty:          { gridColumn: '1 / -1', textAlign: 'center' as const, color: '#333', fontSize: 20, fontWeight: 600, padding: '80px 0' },
   card:           { background: '#141414', border: '1px solid #252525', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column' as const, gap: 14 },
@@ -109,6 +162,9 @@ const S = {
   itemRow:        { display: 'flex', alignItems: 'baseline', gap: 8, color: '#c4bec9', fontSize: 16, lineHeight: 1.4 },
   qty:            { color: '#F0EDE8', fontWeight: 700, minWidth: 24, fontSize: 18 },
   readyBtn:       { width: '100%', padding: '16px 0', borderRadius: 12, border: 'none', fontSize: 18, fontWeight: 800, letterSpacing: '0.04em', cursor: 'pointer', transition: 'opacity 0.1s' },
+  collectBtn:     { width: '100%', padding: '14px 0', borderRadius: 12, border: 'none', fontSize: 16, fontWeight: 800, letterSpacing: '0.03em', cursor: 'pointer', background: '#c49acd', color: '#0A0C0F', touchAction: 'manipulation' as const },
+  // section header
+  sectionHd:      { gridColumn: '1 / -1' as const, color: '#6B6570', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '4px 0 2px' },
   // pairing
   pairPage:       { background: '#0a0a0a', minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui, -apple-system, sans-serif', padding: 24 },
   pairBox:        { width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column' as const, gap: 24 },
@@ -147,6 +203,42 @@ const S = {
   recentItemLabel:    { color: '#444', fontSize: 14, fontWeight: 700, minWidth: 80 },
   recentItemItems:    { color: '#333', fontSize: 13, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' },
   recentItemTime:     { color: '#2a2a2a', fontSize: 12, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
+  // waiter picker
+  pickerOverlay:      { position: 'fixed' as const, inset: 0, background: 'rgba(0,0,0,0.80)', zIndex: 200, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  pickerBox:          { background: '#161616', border: '1px solid #2a2a2a', borderRadius: 20, width: '100%', maxWidth: 380, maxHeight: '70dvh', display: 'flex', flexDirection: 'column' as const, overflow: 'hidden' },
+  pickerTitle:        { color: '#F0EDE8', fontSize: 18, fontWeight: 700, padding: '20px 20px 12px', borderBottom: '1px solid #1f1f1f' },
+  pickerSub:          { color: '#6B6570', fontSize: 13, fontWeight: 400 },
+  pickerList:         { flex: 1, overflowY: 'auto' as const },
+  pickerRow:          { display: 'flex', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #1a1a1a', cursor: 'pointer', fontSize: 20, fontWeight: 700, color: '#F0EDE8', touchAction: 'manipulation' as const },
+  pickerCancel:       { padding: '16px 20px', textAlign: 'center' as const, color: '#6B6570', fontSize: 15, cursor: 'pointer', borderTop: '1px solid #1f1f1f' },
+  pickerErr:          { color: '#f87171', fontSize: 13, padding: '10px 20px', background: 'rgba(220,38,38,0.08)' },
+  // ledger overlay
+  ledgerOverlay:      { position: 'fixed' as const, inset: 0, background: '#0a0a0a', zIndex: 300, display: 'flex', flexDirection: 'column' as const, fontFamily: 'system-ui, -apple-system, sans-serif' },
+  ledgerHeader:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 16px', borderBottom: '1px solid #1f1f1f', flexShrink: 0 },
+  ledgerTitle:        { color: '#F0EDE8', fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' },
+  ledgerClose:        { padding: '8px 18px', background: '#1a1a1a', border: '1px solid #333', borderRadius: 10, color: '#9a9098', fontSize: 14, cursor: 'pointer' },
+  ledgerScroll:       { flex: 1, overflowY: 'auto' as const, padding: '0 20px 32px' },
+  ledgerDateRow:      { display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0 20px' },
+  ledgerDateLabel:    { color: '#6B6570', fontSize: 14, fontWeight: 600 },
+  ledgerDateInput:    { background: '#1a1a1a', border: '1px solid #333', borderRadius: 8, padding: '8px 12px', color: '#F0EDE8', fontSize: 15, outline: 'none' },
+  ledgerRow:          { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 0', borderBottom: '1px solid #1a1a1a', cursor: 'pointer', gap: 12 },
+  ledgerRowName:      { color: '#F0EDE8', fontSize: 20, fontWeight: 800 },
+  ledgerRowMeta:      { color: '#6B6570', fontSize: 14, marginTop: 3 },
+  ledgerRowAmount:    { color: '#1FA463', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
+  ledgerDetailBlock:  { background: '#111', borderRadius: 12, margin: '0 0 12px', overflow: 'hidden' },
+  ledgerDetailRow:    { display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #1a1a1a', gap: 12 },
+  ledgerDetailTab:    { color: '#6B6570', fontSize: 13, fontWeight: 700, minWidth: 60 },
+  ledgerDetailName:   { color: '#c4bec9', fontSize: 15, flex: 1 },
+  ledgerDetailQty:    { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 28, textAlign: 'center' as const },
+  ledgerDetailPrice:  { color: '#6B6570', fontSize: 13, minWidth: 80, textAlign: 'right' as const },
+  ledgerDetailTotal:  { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 90, textAlign: 'right' as const },
+  ledgerUnclassified: { background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 12, padding: '14px 16px', marginTop: 20 },
+  ledgerUnclassLabel: { color: '#f59e0b', fontSize: 14, fontWeight: 700, marginBottom: 8 },
+  ledgerUnclassRow:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0', fontSize: 14, color: '#9a7a40' },
+  ledgerEmpty:        { color: '#333', fontSize: 18, fontWeight: 600, textAlign: 'center' as const, padding: '60px 0' },
+  ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid #2a2a2a', marginTop: 8 },
+  ledgerTotalLabel:   { color: '#9a9098', fontSize: 15, fontWeight: 600 },
+  ledgerTotalAmount:  { color: '#F0EDE8', fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const },
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -158,10 +250,17 @@ export default function BarApp() {
   const [pairLoading, setPairLoading]   = useState(false);
   const [connected, setConnected]       = useState(false);
   const [orders, setOrders]             = useState<BarOrder[]>([]);
+  const [readyOrders, setReadyOrders]   = useState<ReadyOrder[]>([]);
   const [now, setNow]                   = useState(Date.now());
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [pendingChime, setPendingChime] = useState(false);
   const [readying, setReadying]         = useState<Record<string, boolean>>({});
+  const [collecting, setCollecting]     = useState<Record<string, boolean>>({});
+  const [collectError, setCollectError] = useState<Record<string, string>>({});
+  // waiter picker
+  const [collectPickTarget, setCollectPickTarget] = useState<string | null>(null);
+  const [waiters, setWaiters]           = useState<WaiterStub[]>([]);
+  const [waitersLoading, setWaitersLoading] = useState(false);
   // counter entry
   const [deviceId, setDeviceId]         = useState<string | null>(null);
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
@@ -178,6 +277,15 @@ export default function BarApp() {
   const [undoEntry, setUndoEntry]       = useState<{ id: string; label: string; items: BarItem[]; deadline: number } | null>(null);
   const [recentReady, setRecentReady]   = useState<{ id: string; label: string; items: BarItem[]; readiedAt: number }[]>([]);
   const [recentReadyOpen, setRecentReadyOpen] = useState(false);
+  // ledger
+  const [ledgerOpen, setLedgerOpen]         = useState(false);
+  const [ledgerDay, setLedgerDay]           = useState(todayDate);
+  const [ledgerRows, setLedgerRows]         = useState<LedgerRow[]>([]);
+  const [ledgerUnclassified, setLedgerUnclassified] = useState<UnclassifiedRow[]>([]);
+  const [ledgerLoading, setLedgerLoading]   = useState(false);
+  const [expandedWaiter, setExpandedWaiter] = useState<string | null>(null);
+  const [expandedDetail, setExpandedDetail] = useState<DetailRow[]>([]);
+  const [expandedLoading, setExpandedLoading] = useState(false);
 
   const rtRef            = useRef<ReturnType<typeof db.channel> | null>(null);
   const prevCountRef     = useRef(0);
@@ -274,18 +382,51 @@ export default function BarApp() {
     setOrders(enriched);
   }, []);
 
+  const loadReadyOrders = useCallback(async () => {
+    const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
+      db.from('orders')
+        .select('id, table_number, source, created_at, handled_by')
+        .eq('status', 'ready')
+        .is('collected_at', null)
+        .order('created_at', { ascending: true }),
+      db.from('order_items_for_device')
+        .select('id, order_id, item_name, quantity, item_status, station'),
+    ]);
+
+    const itemsByOrder: Record<string, BarItem[]> = {};
+    for (const item of rawItems ?? []) {
+      if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
+      itemsByOrder[item.order_id].push(item);
+    }
+
+    const enriched: ReadyOrder[] = (rawOrders ?? [])
+      .map(o => ({
+        ...o,
+        items: (itemsByOrder[o.id] ?? []).filter(i => i.item_status !== 'void'),
+      }))
+      .filter(o => o.items.length > 0);
+
+    setReadyOrders(enriched);
+  }, []);
+
   function startLive() {
     loadOrders();
+    loadReadyOrders();
     loadRecentReady();
 
-    const pollIv = setInterval(loadOrders, 30000);
+    const pollIv = setInterval(() => {
+      loadOrders();
+      loadReadyOrders();
+    }, 30000);
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') loadOrders();
+      if (document.visibilityState === 'visible') {
+        loadOrders();
+        loadReadyOrders();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
 
-    // Heartbeat — keeps last_seen_at current so admin can tell the device is alive
     const heartbeatIv = setInterval(async () => {
       const { data: { session } } = await db.auth.getSession();
       if (!session) return;
@@ -300,10 +441,16 @@ export default function BarApp() {
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
         const status = (payload.new as { status: string }).status;
-        if (status === 'served' || status === 'cancelled' || status === 'ready') {
+        if (status === 'served' || status === 'cancelled') {
           setOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
+          setReadyOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
+        } else if (status === 'ready') {
+          // order moved to ready — remove from pending board, reload ready queue
+          setOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
+          loadReadyOrders();
         } else {
           loadOrders();
+          loadReadyOrders();
         }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'order_items' }, () => {
@@ -312,6 +459,7 @@ export default function BarApp() {
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
           await loadOrders();
+          await loadReadyOrders();
           setConnected(true);
         } else {
           setConnected(false);
@@ -352,7 +500,6 @@ export default function BarApp() {
         type: 'magiclink',
       });
       if (otpErr) { setPairError('Pairing failed — please try again.'); return; }
-      // fetch device id and restaurant for counter entry
       const { data: { session: newSess } } = await db.auth.getSession();
       if (newSess) {
         const { data: dev } = await db
@@ -403,6 +550,7 @@ export default function BarApp() {
           setUndoEntry(null);
           undoTimerRef.current = null;
         }, 20000);
+        // The realtime UPDATE handler will add this to readyOrders via loadReadyOrders
       }
     } finally {
       setReadying(prev => { const n = { ...prev }; delete n[orderId]; return n; });
@@ -415,8 +563,47 @@ export default function BarApp() {
     if (undoTimerRef.current) { clearTimeout(undoTimerRef.current); undoTimerRef.current = null; }
     setUndoEntry(null);
     setRecentReady(prev => prev.filter(r => r.id !== id));
-    // Trigger clears ready_at and handled_by server-side (migration 045).
     await db.from('orders').update({ status: 'pending' }).eq('id', id);
+  }
+
+  async function handleCollect(order: ReadyOrder) {
+    if (order.handled_by) {
+      await doCollect(order.id, null);
+    } else {
+      // No waiter on this order — need the barman to identify who took it
+      setCollectPickTarget(order.id);
+      if (waiters.length === 0) {
+        setWaitersLoading(true);
+        const { data } = await db
+          .from('staff')
+          .select('id, name')
+          .eq('restaurant_id', restaurantId!)
+          .eq('role', 'waiter')
+          .order('name');
+        setWaiters((data ?? []) as WaiterStub[]);
+        setWaitersLoading(false);
+      }
+    }
+  }
+
+  async function doCollect(orderId: string, waiterId: string | null) {
+    setCollecting(prev => ({ ...prev, [orderId]: true }));
+    setCollectError(prev => { const n = { ...prev }; delete n[orderId]; return n; });
+    try {
+      const { error } = await db.rpc('mark_order_collected', {
+        p_order_id: orderId,
+        p_waiter_id: waiterId,
+      });
+      if (error) {
+        const msg = collectErrorMsg(error.message ?? '');
+        setCollectError(prev => ({ ...prev, [orderId]: msg }));
+        return;
+      }
+      setReadyOrders(prev => prev.filter(o => o.id !== orderId));
+      setCollectPickTarget(null);
+    } finally {
+      setCollecting(prev => { const n = { ...prev }; delete n[orderId]; return n; });
+    }
   }
 
   async function loadRecentReady() {
@@ -474,6 +661,45 @@ export default function BarApp() {
     });
     setMenuItems(items);
     setMenuCats(cats);
+  }
+
+  async function loadLedger(day: string) {
+    if (!restaurantId) return;
+    setLedgerLoading(true);
+    setExpandedWaiter(null);
+    setExpandedDetail([]);
+    try {
+      const [{ data: rows }, { data: unclass }] = await Promise.all([
+        db.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: day }),
+        db.rpc('venue_ledger_unclassified', { p_restaurant_id: restaurantId, p_business_day: day }),
+      ]);
+      setLedgerRows((rows ?? []) as LedgerRow[]);
+      setLedgerUnclassified((unclass ?? []) as UnclassifiedRow[]);
+    } finally {
+      setLedgerLoading(false);
+    }
+  }
+
+  async function loadDetail(collectedById: string, day: string) {
+    if (!restaurantId) return;
+    setExpandedLoading(true);
+    try {
+      const { data } = await db.rpc('waiter_collection_detail', {
+        p_restaurant_id: restaurantId,
+        p_waiter_id: collectedById,
+        p_business_day: day,
+      });
+      setExpandedDetail((data ?? []) as DetailRow[]);
+    } finally {
+      setExpandedLoading(false);
+    }
+  }
+
+  function openLedger() {
+    const day = todayDate();
+    setLedgerDay(day);
+    setLedgerOpen(true);
+    loadLedger(day);
   }
 
   async function handleCounterSave() {
@@ -591,6 +817,10 @@ export default function BarApp() {
   }
 
   // ── Live board ──────────────────────────────────────────────────────────────
+
+  const totalLedgerOwed = ledgerRows.reduce((s, r) => s + Number(r.total_owed), 0);
+  const totalUnclassBottles = ledgerUnclassified.reduce((s, r) => s + Number(r.bottles), 0);
+
   return (
     <div style={S.page}>
 
@@ -615,6 +845,9 @@ export default function BarApp() {
               🔇 Tap to enable sound
             </button>
           )}
+          <button style={S.ledgerBtn} onClick={openLedger}>
+            Ledger
+          </button>
           <button
             style={S.counterBtn}
             onClick={() => { setCounterOpen(true); loadMenu(); }}
@@ -626,7 +859,56 @@ export default function BarApp() {
 
       {/* Order board */}
       <div style={{ ...S.board, paddingBottom: undoEntry ? 72 : 16 }}>
-        {orders.length === 0 ? (
+
+        {/* ── Ready for collection ─────────────────────────────────────────── */}
+        {readyOrders.length > 0 && (
+          <>
+            <div style={S.sectionHd}>Ready for collection ({readyOrders.length})</div>
+            {readyOrders.map(order => (
+              <div key={order.id} style={{ ...S.card, border: '1px solid rgba(196,154,205,0.3)' }}>
+                <div style={S.cardTop}>
+                  <div>
+                    <div style={S.tableLabel}>{orderTableLabel(order)}</div>
+                    <div style={S.sourceLabel}>
+                      {order.source === 'counter' ? 'Counter entry' : order.source === 'customer' ? 'Customer order' : 'Waiter order'}
+                    </div>
+                  </div>
+                  <div style={{ ...S.timeLabel, color: '#c49acd' }}>{elapsed(order.created_at, now)}</div>
+                </div>
+
+                <hr style={S.divider} />
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {order.items.map(item => (
+                    <div key={item.id} style={S.itemRow}>
+                      <span style={S.qty}>{item.quantity}×</span>
+                      <span>{item.item_name}</span>
+                    </div>
+                  ))}
+                </div>
+
+                {collectError[order.id] && (
+                  <div style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '10px 14px', color: '#f87171', fontSize: 14 }}>
+                    {collectError[order.id]}
+                  </div>
+                )}
+
+                <button
+                  style={{ ...S.collectBtn, opacity: collecting[order.id] ? 0.6 : 1 }}
+                  onClick={() => handleCollect(order)}
+                  disabled={!!collecting[order.id]}
+                >
+                  {collecting[order.id] ? 'Recording…' : 'Waiter collected'}
+                </button>
+              </div>
+            ))}
+
+            {orders.length > 0 && <div style={S.sectionHd}>Pending ({orders.length})</div>}
+          </>
+        )}
+
+        {/* ── Pending orders ───────────────────────────────────────────────── */}
+        {orders.length === 0 && readyOrders.length === 0 ? (
           <div style={S.empty}>No pending orders</div>
         ) : (
           orders.map(order => {
@@ -637,7 +919,6 @@ export default function BarApp() {
 
             return (
               <div key={order.id} style={{ ...S.card, border: cardBorder }}>
-                {/* Top row: table + time */}
                 <div style={S.cardTop}>
                   <div>
                     <div style={S.tableLabel}>
@@ -654,7 +935,6 @@ export default function BarApp() {
 
                 <hr style={S.divider} />
 
-                {/* Items */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {order.items.map(item => (
                     <div key={item.id} style={S.itemRow}>
@@ -664,7 +944,6 @@ export default function BarApp() {
                   ))}
                 </div>
 
-                {/* Ready button */}
                 <button
                   style={{ ...S.readyBtn, background: btnBg, color: readying[order.id] ? '#fff' : '#0A0C0F', opacity: readying[order.id] ? 0.6 : 1 }}
                   onClick={() => handleReady(order.id)}
@@ -710,12 +989,47 @@ export default function BarApp() {
         </div>
       )}
 
-      {/* Counter entry panel */}
+      {/* ── Waiter picker modal ─────────────────────────────────────────────── */}
+      {collectPickTarget && (
+        <div style={S.pickerOverlay} onClick={() => setCollectPickTarget(null)}>
+          <div style={S.pickerBox} onClick={e => e.stopPropagation()}>
+            <div style={S.pickerTitle}>
+              Who collected it?
+              <div style={S.pickerSub}>No waiter is on this order — tap the person who took it</div>
+            </div>
+            {collectError[collectPickTarget] && (
+              <div style={S.pickerErr}>{collectError[collectPickTarget]}</div>
+            )}
+            <div style={S.pickerList}>
+              {waitersLoading ? (
+                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '32px 0' }}>Loading…</div>
+              ) : waiters.length === 0 ? (
+                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '32px 0' }}>
+                  No waiters found on this venue.<br />
+                  <span style={{ fontSize: 12, color: '#3a3a3a' }}>Add staff in the manager dashboard first.</span>
+                </div>
+              ) : (
+                waiters.map(w => (
+                  <div
+                    key={w.id}
+                    style={{ ...S.pickerRow, opacity: collecting[collectPickTarget] ? 0.5 : 1 }}
+                    onClick={() => { if (!collecting[collectPickTarget]) doCollect(collectPickTarget, w.id); }}
+                  >
+                    {w.name}
+                  </div>
+                ))
+              )}
+            </div>
+            <div style={S.pickerCancel} onClick={() => setCollectPickTarget(null)}>Cancel</div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Counter entry panel ─────────────────────────────────────────────── */}
       {counterOpen && (
         <div style={S.counterOverlay} onClick={closeCounter}>
           <div style={S.counterPanel} onClick={e => e.stopPropagation()}>
 
-            {/* Panel header */}
             <div style={S.counterHeader}>
               <span style={{ color: '#F0EDE8', fontSize: 17, fontWeight: 700 }}>Counter Entry</span>
               <button
@@ -725,7 +1039,6 @@ export default function BarApp() {
               >✕</button>
             </div>
 
-            {/* Scrollable menu */}
             <div style={S.counterScrollArea}>
               {menuCats.length === 0 ? (
                 <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '32px 0' }}>Loading menu…</div>
@@ -779,7 +1092,6 @@ export default function BarApp() {
               <div style={{ height: 8 }} />
             </div>
 
-            {/* Footer */}
             <div style={S.counterFooter}>
               {counterError && (
                 <div style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 8, padding: '10px 14px', color: '#f87171', fontSize: 13 }}>
@@ -816,6 +1128,122 @@ export default function BarApp() {
               </button>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* ── Ledger view ─────────────────────────────────────────────────────── */}
+      {ledgerOpen && (
+        <div style={S.ledgerOverlay}>
+
+          <div style={S.ledgerHeader}>
+            <div>
+              <div style={S.ledgerTitle}>Bar Ledger</div>
+              <div style={{ color: '#6B6570', fontSize: 13, marginTop: 2 }}>{restaurantName}</div>
+            </div>
+            <button style={S.ledgerClose} onClick={() => setLedgerOpen(false)}>Close</button>
+          </div>
+
+          <div style={S.ledgerScroll}>
+
+            {/* Date picker */}
+            <div style={S.ledgerDateRow}>
+              <span style={S.ledgerDateLabel}>Business day</span>
+              <input
+                type="date"
+                style={S.ledgerDateInput}
+                value={ledgerDay}
+                max={todayDate()}
+                onChange={e => {
+                  const d = e.target.value;
+                  if (!d) return;
+                  setLedgerDay(d);
+                  loadLedger(d);
+                }}
+              />
+            </div>
+
+            {ledgerLoading ? (
+              <div style={{ color: '#555', fontSize: 16, textAlign: 'center', padding: '48px 0' }}>Loading…</div>
+            ) : ledgerRows.length === 0 && ledgerUnclassified.length === 0 ? (
+              <div style={S.ledgerEmpty}>Nothing recorded yet for this day</div>
+            ) : (
+              <>
+                {/* Ledger rows */}
+                {ledgerRows.map(row => {
+                  const isExpanded = expandedWaiter === row.collected_by_id;
+                  return (
+                    <div key={row.collected_by_id}>
+                      <div
+                        style={S.ledgerRow}
+                        onClick={() => {
+                          if (isExpanded) {
+                            setExpandedWaiter(null);
+                          } else {
+                            setExpandedWaiter(row.collected_by_id);
+                            loadDetail(row.collected_by_id, ledgerDay);
+                          }
+                        }}
+                      >
+                        <div>
+                          <div style={S.ledgerRowName}>{row.waiter_name}</div>
+                          <div style={S.ledgerRowMeta}>{row.bottles} bottle{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
+                        </div>
+                        <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
+                      </div>
+
+                      {isExpanded && (
+                        <div style={S.ledgerDetailBlock}>
+                          {expandedLoading ? (
+                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                          ) : expandedDetail.length === 0 ? (
+                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
+                          ) : (
+                            expandedDetail.map((d, i) => (
+                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
+                                <div style={S.ledgerDetailTab}>
+                                  {d.tab_number != null ? `T${d.tab_number}` : '—'}
+                                </div>
+                                <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
+                                <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Total */}
+                {ledgerRows.length > 0 && (
+                  <div style={S.ledgerTotal}>
+                    <span style={S.ledgerTotalLabel}>Total outstanding</span>
+                    <span style={S.ledgerTotalAmount}>{fmtNaira(totalLedgerOwed)}</span>
+                  </div>
+                )}
+
+                {/* Unclassified warning */}
+                {ledgerUnclassified.length > 0 && (
+                  <div style={S.ledgerUnclassified}>
+                    <div style={S.ledgerUnclassLabel}>
+                      ⚠ {ledgerUnclassified.length} item{ledgerUnclassified.length !== 1 ? 's' : ''} not classified — {totalUnclassBottles} bottle{totalUnclassBottles !== 1 ? 's' : ''} not included in the total above
+                    </div>
+                    {ledgerUnclassified.map((r, i) => (
+                      <div key={i} style={S.ledgerUnclassRow}>
+                        <span>{r.drink_name}</span>
+                        <span>{r.bottles}×</span>
+                      </div>
+                    ))}
+                    <div style={{ color: '#6B5a2a', fontSize: 12, marginTop: 8 }}>
+                      Classify these items in the menu editor and they will appear here tomorrow.
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       )}

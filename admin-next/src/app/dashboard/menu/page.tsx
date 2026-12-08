@@ -55,12 +55,30 @@ function CategoryBadge({ name }: { name: string }) {
   );
 }
 
+function StationBadge({ station }: { station: 'bar' | 'kitchen' | null }) {
+  if (!station) return (
+    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-orange-500/10 text-orange-400 shrink-0">
+      Unclassified
+    </span>
+  );
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
+      station === 'bar'
+        ? 'bg-[#1FA463]/10 text-[#1FA463]'
+        : 'bg-brand/10 text-brand'
+    }`}>
+      {station === 'bar' ? 'Bar' : 'Kitchen'}
+    </span>
+  );
+}
+
 export default function MenuPage() {
   const restaurant = useRestaurant();
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [applyingTemplate, setApplyingTemplate] = useState(false);
+  const [bulkBarring, setBulkBarring] = useState(false);
   const [categoryModal, setCategoryModal] = useState<CategoryModalState>({ open: false });
   const [itemModal, setItemModal] = useState<ItemModalState>({ open: false });
   const [openCategories, setOpenCategories] = useState<Set<string>>(new Set());
@@ -234,6 +252,25 @@ export default function MenuPage() {
     await load(restaurant.id);
   }
 
+  async function markAllBar() {
+    if (!restaurant) return;
+    const unclassified = items.filter(i => i.station === null);
+    if (unclassified.length === 0) return;
+    if (!confirm(`Mark all ${unclassified.length} unclassified item${unclassified.length === 1 ? '' : 's'} as Bar?`)) return;
+    setBulkBarring(true);
+    const supabase = createClient();
+    try {
+      await supabase
+        .from('menu_items')
+        .update({ station: 'bar' })
+        .eq('restaurant_id', restaurant.id)
+        .is('station', null);
+      await load(restaurant.id);
+    } finally {
+      setBulkBarring(false);
+    }
+  }
+
   async function deleteItem(item: MenuItem) {
     if (!confirm(`Delete "${item.name}"?`)) return;
     const supabase = createClient();
@@ -358,6 +395,7 @@ export default function MenuPage() {
   if (!restaurant) return null;
 
   const totalItems = scanResult?.categories.reduce((sum, c) => sum + c.items.length, 0) ?? 0;
+  const unclassifiedCount = items.filter(i => i.station === null).length;
 
   return (
     <div className="p-4 sm:p-8 max-w-4xl mx-auto">
@@ -427,6 +465,23 @@ export default function MenuPage() {
       ) : (
         /* Category list */
         <div className="flex flex-col gap-4">
+
+          {/* Unclassified items banner */}
+          {unclassifiedCount > 0 && (
+            <div className="flex items-center justify-between gap-3 bg-orange-500/8 border border-orange-500/20 rounded-xl px-4 py-3">
+              <p className="text-orange-300 text-sm font-medium">
+                {unclassifiedCount} item{unclassifiedCount !== 1 ? 's' : ''} not classified — the bar ledger excludes them until you assign Bar or Kitchen.
+              </p>
+              <button
+                onClick={markAllBar}
+                disabled={bulkBarring}
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#1FA463]/15 border border-[#1FA463]/30 text-[#1FA463] text-xs font-semibold hover:bg-[#1FA463]/25 disabled:opacity-50 transition-colors whitespace-nowrap"
+              >
+                {bulkBarring ? 'Marking…' : 'Mark all as Bar'}
+              </button>
+            </div>
+          )}
+
           {categories.map(cat => {
             const catItems = items.filter(i => i.category_id === cat.id);
             return (
@@ -504,8 +559,11 @@ export default function MenuPage() {
                           </button>
                         </div>
 
-                        {/* Price */}
-                        <p className="text-[#877F8D] text-xs mt-1">{fmtNaira(item.price)}</p>
+                        {/* Price + station */}
+                        <div className="flex items-center gap-2 mt-1">
+                          <p className="text-[#877F8D] text-xs">{fmtNaira(item.price)}</p>
+                          <StationBadge station={item.station} />
+                        </div>
 
                         {/* Actions */}
                         <div className="flex gap-2 mt-2.5">
