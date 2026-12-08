@@ -1939,14 +1939,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                             Mark paid
                           </button>
                         )}
-                        {!isReady && (
-                          <button
-                            className="w-action-btn secondary"
-                            onClick={() => updateOrderStatus(order.id, 'served')}
-                          >
-                            Mark served
-                          </button>
-                        )}
+                        <button
+                          className={`w-action-btn ${isReady ? 'primary' : 'secondary'}`}
+                          onClick={() => updateOrderStatus(order.id, 'served')}
+                        >
+                          Mark served
+                        </button>
                       </div>
                     )}
 
