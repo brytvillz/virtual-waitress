@@ -550,6 +550,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     let q = db.from('orders')
       .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
       .eq('restaurant_id', rid).in('status', ['pending', 'preparing', 'ready'])
+      .neq('source', 'counter')
       .order('created_at', { ascending: true });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
@@ -1938,12 +1939,14 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                             Mark paid
                           </button>
                         )}
-                        <button
-                          className={`w-action-btn ${(isReady || order.is_paid) ? 'primary' : 'secondary'}`}
-                          onClick={() => updateOrderStatus(order.id, 'served')}
-                        >
-                          Mark served
-                        </button>
+                        {!isReady && (
+                          <button
+                            className="w-action-btn secondary"
+                            onClick={() => updateOrderStatus(order.id, 'served')}
+                          >
+                            Mark served
+                          </button>
+                        )}
                       </div>
                     )}
 

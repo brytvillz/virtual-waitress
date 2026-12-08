@@ -58,6 +58,11 @@ interface WaiterStub {
   name: string;
 }
 
+interface CounterSales {
+  bottles: number;
+  total: number;
+}
+
 interface LedgerRow {
   collected_by_id: string;
   waiter_name: string;
@@ -280,6 +285,7 @@ export default function BarApp() {
   // ledger
   const [ledgerOpen, setLedgerOpen]         = useState(false);
   const [ledgerDay, setLedgerDay]           = useState(todayDate);
+  const [counterSales, setCounterSales]     = useState<CounterSales | null>(null);
   const [ledgerRows, setLedgerRows]         = useState<LedgerRow[]>([]);
   const [ledgerUnclassified, setLedgerUnclassified] = useState<UnclassifiedRow[]>([]);
   const [ledgerLoading, setLedgerLoading]   = useState(false);
@@ -387,6 +393,7 @@ export default function BarApp() {
       db.from('orders')
         .select('id, table_number, source, created_at, handled_by')
         .eq('status', 'ready')
+        .neq('source', 'counter')
         .is('collected_at', null)
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
@@ -668,13 +675,17 @@ export default function BarApp() {
     setLedgerLoading(true);
     setExpandedWaiter(null);
     setExpandedDetail([]);
+    setCounterSales(null);
     try {
-      const [{ data: rows }, { data: unclass }] = await Promise.all([
+      const [{ data: rows }, { data: unclass }, { data: counter }] = await Promise.all([
         db.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: day }),
         db.rpc('venue_ledger_unclassified', { p_restaurant_id: restaurantId, p_business_day: day }),
+        db.rpc('venue_counter_sales', { p_restaurant_id: restaurantId, p_business_day: day }),
       ]);
       setLedgerRows((rows ?? []) as LedgerRow[]);
       setLedgerUnclassified((unclass ?? []) as UnclassifiedRow[]);
+      const c = (counter as CounterSales[] | null)?.[0];
+      setCounterSales(c ? { bottles: Number(c.bottles), total: Number(c.total) } : null);
     } finally {
       setLedgerLoading(false);
     }
@@ -1165,71 +1176,97 @@ export default function BarApp() {
 
             {ledgerLoading ? (
               <div style={{ color: '#555', fontSize: 16, textAlign: 'center', padding: '48px 0' }}>Loading…</div>
-            ) : ledgerRows.length === 0 && ledgerUnclassified.length === 0 ? (
+            ) : !counterSales && ledgerRows.length === 0 && ledgerUnclassified.length === 0 ? (
               <div style={S.ledgerEmpty}>Nothing recorded yet for this day</div>
             ) : (
               <>
-                {/* Ledger rows */}
-                {ledgerRows.map(row => {
-                  const isExpanded = expandedWaiter === row.collected_by_id;
-                  return (
-                    <div key={row.collected_by_id}>
-                      <div
-                        style={S.ledgerRow}
-                        onClick={() => {
-                          if (isExpanded) {
-                            setExpandedWaiter(null);
-                          } else {
-                            setExpandedWaiter(row.collected_by_id);
-                            loadDetail(row.collected_by_id, ledgerDay);
-                          }
-                        }}
-                      >
-                        <div>
-                          <div style={S.ledgerRowName}>{row.waiter_name}</div>
-                          <div style={S.ledgerRowMeta}>{row.bottles} bottle{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
-                        </div>
-                        <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
+                {/* ── Section 1: Counter sales ─────────────────────────── */}
+                <div style={{ marginBottom: 24 }}>
+                  <div style={{ color: '#6B6570', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
+                    Counter sales — bar&apos;s own
+                  </div>
+                  {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111', borderRadius: 12, padding: '18px 20px' }}>
+                      <div>
+                        <div style={{ color: '#F0EDE8', fontSize: 20, fontWeight: 800 }}>Counter</div>
+                        <div style={{ color: '#6B6570', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} bottle{counterSales.bottles !== 1 ? 's' : ''} sold over the counter</div>
                       </div>
+                      <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
+                    </div>
+                  ) : (
+                    <div style={{ color: '#333', fontSize: 15, padding: '12px 0' }}>No counter sales yet</div>
+                  )}
+                </div>
 
-                      {isExpanded && (
-                        <div style={S.ledgerDetailBlock}>
-                          {expandedLoading ? (
-                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
-                          ) : expandedDetail.length === 0 ? (
-                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
-                          ) : (
-                            expandedDetail.map((d, i) => (
-                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
-                                <div style={S.ledgerDetailTab}>
-                                  {d.tab_number != null ? `T${d.tab_number}` : '—'}
-                                </div>
-                                <div style={S.ledgerDetailName}>{d.drink_name}</div>
-                                <div style={S.ledgerDetailQty}>{d.qty}×</div>
-                                <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
-                                <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
-                              </div>
-                            ))
+                {/* ── Section 2: Waiter collections ─────────────────────── */}
+                <div>
+                  <div style={{ color: '#6B6570', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
+                    Waiter collections — owed to the bar
+                  </div>
+
+                  {ledgerRows.length === 0 ? (
+                    <div style={{ color: '#333', fontSize: 15, padding: '12px 0' }}>No collections recorded yet</div>
+                  ) : (
+                    ledgerRows.map(row => {
+                      const isExpanded = expandedWaiter === row.collected_by_id;
+                      return (
+                        <div key={row.collected_by_id}>
+                          <div
+                            style={S.ledgerRow}
+                            onClick={() => {
+                              if (isExpanded) {
+                                setExpandedWaiter(null);
+                              } else {
+                                setExpandedWaiter(row.collected_by_id);
+                                loadDetail(row.collected_by_id, ledgerDay);
+                              }
+                            }}
+                          >
+                            <div>
+                              <div style={S.ledgerRowName}>{row.waiter_name}</div>
+                              <div style={S.ledgerRowMeta}>{row.bottles} bottle{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
+                            </div>
+                            <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
+                          </div>
+
+                          {isExpanded && (
+                            <div style={S.ledgerDetailBlock}>
+                              {expandedLoading ? (
+                                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                              ) : expandedDetail.length === 0 ? (
+                                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
+                              ) : (
+                                expandedDetail.map((d, i) => (
+                                  <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
+                                    <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
+                                    <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                    <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                    <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
+                                    <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                                  </div>
+                                ))
+                              )}
+                            </div>
                           )}
                         </div>
-                      )}
+                      );
+                    })
+                  )}
+
+                  {/* Waiter section total */}
+                  {ledgerRows.length > 0 && (
+                    <div style={S.ledgerTotal}>
+                      <span style={S.ledgerTotalLabel}>Total owed to bar</span>
+                      <span style={S.ledgerTotalAmount}>{fmtNaira(totalLedgerOwed)}</span>
                     </div>
-                  );
-                })}
+                  )}
+                </div>
 
-                {/* Total */}
-                {ledgerRows.length > 0 && (
-                  <div style={S.ledgerTotal}>
-                    <span style={S.ledgerTotalLabel}>Total outstanding</span>
-                    <span style={S.ledgerTotalAmount}>{fmtNaira(totalLedgerOwed)}</span>
-                  </div>
-                )}
-
-                {/* Unclassified warning */}
+                {/* Unclassified warning — separate from both totals */}
                 {ledgerUnclassified.length > 0 && (
                   <div style={S.ledgerUnclassified}>
                     <div style={S.ledgerUnclassLabel}>
-                      ⚠ {ledgerUnclassified.length} item{ledgerUnclassified.length !== 1 ? 's' : ''} not classified — {totalUnclassBottles} bottle{totalUnclassBottles !== 1 ? 's' : ''} not included in the total above
+                      ⚠ {ledgerUnclassified.length} item{ledgerUnclassified.length !== 1 ? 's' : ''} not classified — {totalUnclassBottles} bottle{totalUnclassBottles !== 1 ? 's' : ''} missing from both totals above
                     </div>
                     {ledgerUnclassified.map((r, i) => (
                       <div key={i} style={S.ledgerUnclassRow}>
