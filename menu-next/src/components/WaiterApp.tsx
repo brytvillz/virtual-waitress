@@ -553,6 +553,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
       .eq('restaurant_id', rid).in('status', ['pending', 'preparing', 'ready'])
       .neq('source', 'counter')
+      // business_day scopes to tonight — prevents orders from previous nights reappearing
+      .eq('business_day', windowRef.current?.assigned_date ?? fallbackTodayDate())
       .order('created_at', { ascending: true });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
@@ -1857,11 +1859,11 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </div>
       )}
 
-      {/* ── BAR tab — ready at top, waiting below ── */}
+      {/* ── BAR tab — only what the bar has marked ready ── */}
       {activeTab === 'bar' && SHOW_LIVE_FEED && (() => {
-        const readyOrders   = orders.filter(o => o.status === 'ready');
-        const waitingOrders = orders.filter(o => o.status !== 'ready')
-          .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+        // BAR shows only orders with status = 'ready'. The same orders also appear
+        // in ORDER under all live orders — intentional: two lists answering two questions.
+        const readyOrders = orders.filter(o => o.status === 'ready');
 
         function renderBarCard(order: Order) {
           const isReady   = order.status === 'ready';
@@ -1974,32 +1976,17 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
 
         return (
           <div className="w-col w-col-orders">
-            {readyOrders.length === 0 && waitingOrders.length === 0 ? (
-              <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>Nothing at the bar right now</p>
+            {readyOrders.length === 0 ? (
+              <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>Nothing ready at the bar</p>
             ) : (
               <>
-                {readyOrders.length > 0 && (
-                  <>
-                    <div className="w-col-head">
-                      <span className="w-col-title">Ready</span>
-                      <span className="w-col-count has-items">{readyOrders.length}</span>
-                    </div>
-                    <div className="w-col-body">
-                      {readyOrders.map(renderBarCard)}
-                    </div>
-                  </>
-                )}
-                {waitingOrders.length > 0 && (
-                  <>
-                    <div className="w-col-head" style={{ marginTop: readyOrders.length > 0 ? 16 : 0 }}>
-                      <span className="w-col-title">Waiting</span>
-                      <span className={`w-col-count${waitingOrders.length > 0 ? ' has-items' : ''}`}>{waitingOrders.length}</span>
-                    </div>
-                    <div className="w-col-body">
-                      {waitingOrders.map(renderBarCard)}
-                    </div>
-                  </>
-                )}
+                <div className="w-col-head">
+                  <span className="w-col-title">Ready</span>
+                  <span className="w-col-count has-items">{readyOrders.length}</span>
+                </div>
+                <div className="w-col-body">
+                  {readyOrders.map(renderBarCard)}
+                </div>
               </>
             )}
           </div>

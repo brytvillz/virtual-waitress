@@ -74,6 +74,8 @@ interface LedgerRow {
 }
 
 interface DetailRow {
+  ord_id: string;
+  collected_at: string | null;
   tab_number: number | null;
   drink_name: string;
   qty: number;
@@ -244,6 +246,8 @@ const S = {
   ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid var(--w-border-hi)', marginTop: 8 },
   ledgerTotalLabel:   { color: 'var(--w-muted)', fontSize: 15, fontWeight: 600 },
   ledgerTotalAmount:  { color: 'var(--w-text)', fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const },
+  // board section — full-width card, always visible, tap to open overlay
+  ledgerBoardSection: { gridColumn: '1 / -1' as const, background: 'rgba(196,154,205,0.07)', border: '1px solid rgba(196,154,205,0.22)', borderRadius: 16, padding: '20px', cursor: 'pointer', touchAction: 'manipulation' as const, WebkitTapHighlightColor: 'transparent' },
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -369,6 +373,7 @@ export default function BarApp() {
       db.from('orders')
         .select('id, table_number, source, status, created_at, ordered_by, handled_by')
         .eq('status', 'pending')
+        .eq('business_day', todayDate())
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -416,9 +421,13 @@ export default function BarApp() {
     const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
       db.from('orders')
         .select('id, table_number, source, created_at, handled_by, ordered_by')
-        .eq('status', 'ready')
+        // collected_at IS NULL is the authority; status IN ('ready','served') keeps orders
+        // visible after the waiter marks served before the barman records collection.
+        // business_day scopes this to tonight; without it uncollected ghosts stay forever.
+        .in('status', ['ready', 'served'])
         .neq('source', 'counter')
         .is('collected_at', null)
+        .eq('business_day', todayDate())
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -446,6 +455,7 @@ export default function BarApp() {
         .select('id, table_number, source, status, created_at, ordered_by')
         .eq('status', 'ready')
         .eq('source', 'counter')
+        .eq('business_day', todayDate())
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -464,11 +474,24 @@ export default function BarApp() {
     setCounterReadyOrders(enriched);
   }, []);
 
+  async function refreshLedgerRows() {
+    if (!restaurantId) return;
+    const day = todayDate();
+    const [{ data: rows }, { data: counter }] = await Promise.all([
+      db.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: day }),
+      db.rpc('venue_counter_sales', { p_restaurant_id: restaurantId, p_business_day: day }),
+    ]);
+    setLedgerRows((rows ?? []) as LedgerRow[]);
+    const c = (counter as CounterSales[] | null)?.[0];
+    setCounterSales(c ? { bottles: Number(c.bottles), total: Number(c.total) } : null);
+  }
+
   function startLive() {
     loadOrders();
     loadReadyOrders();
     loadCounterReady();
     loadRecentReady();
+    refreshLedgerRows();
 
     const pollIv = setInterval(() => {
       loadOrders();
@@ -499,13 +522,20 @@ export default function BarApp() {
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, (payload) => {
         const status = (payload.new as { status: string }).status;
-        if (status === 'served' || status === 'cancelled') {
-          setOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
-          setReadyOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
-          setCounterReadyOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
+        const id = (payload.new as { id: string }).id;
+        if (status === 'cancelled') {
+          setOrders(prev => prev.filter(o => o.id !== id));
+          setReadyOrders(prev => prev.filter(o => o.id !== id));
+          setCounterReadyOrders(prev => prev.filter(o => o.id !== id));
+        } else if (status === 'served') {
+          // Remove from pending board; reload ready-for-collection — served orders with
+          // collected_at IS NULL must stay on the barman's board until he records collection.
+          setOrders(prev => prev.filter(o => o.id !== id));
+          setCounterReadyOrders(prev => prev.filter(o => o.id !== id));
+          loadReadyOrders();
         } else if (status === 'ready') {
           // order moved to ready — remove from pending board, reload ready queue and counter-ready
-          setOrders(prev => prev.filter(o => o.id !== (payload.new as { id: string }).id));
+          setOrders(prev => prev.filter(o => o.id !== id));
           loadReadyOrders();
           loadCounterReady();
         } else {
@@ -685,6 +715,7 @@ export default function BarApp() {
       }
       setReadyOrders(prev => prev.filter(o => o.id !== orderId));
       setCollectPickTarget(null);
+      refreshLedgerRows();
     } finally {
       setCollecting(prev => { const n = { ...prev }; delete n[orderId]; return n; });
     }
@@ -956,9 +987,6 @@ export default function BarApp() {
             </button>
           )}
           <button style={S.themeBtn} onClick={toggleTheme} aria-label="Toggle theme">☀︎</button>
-          <button style={S.ledgerBtn} onClick={openLedger}>
-            Waiters owing you
-          </button>
           <button
             style={S.counterBtn}
             onClick={() => { setCounterOpen(true); loadMenu(); }}
@@ -1017,6 +1045,34 @@ export default function BarApp() {
             {orders.length > 0 && <div style={S.sectionHd}>Pending ({orders.length})</div>}
           </>
         )}
+
+        {/* ── Waiters owing you — always-visible board section ─────────────── */}
+        <div style={S.ledgerBoardSection} onClick={openLedger}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: '#c49acd' }}>
+              Waiters owing you
+            </span>
+            <span style={{ fontSize: 13, color: 'var(--w-faint)' }}>View all ▶</span>
+          </div>
+          {ledgerRows.length === 0 ? (
+            <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '4px 0' }}>
+              Nothing collected yet tonight
+            </div>
+          ) : (
+            <>
+              {ledgerRows.map(row => (
+                <div key={row.collected_by_id} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(196,154,205,0.15)' }}>
+                  <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--w-text)' }}>{row.waiter_name}</span>
+                  <span style={{ fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--w-accent)' }}>{fmtNaira(Number(row.total_owed))}</span>
+                </div>
+              ))}
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', paddingTop: 12 }}>
+                <span style={{ fontSize: 13, color: 'var(--w-muted)', fontWeight: 600 }}>Total owed</span>
+                <span style={{ fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, color: 'var(--w-text)' }}>{fmtNaira(totalLedgerOwed)}</span>
+              </div>
+            </>
+          )}
+        </div>
 
         {/* ── Counter — ready for pickup ────────────────────────────────────── */}
         {counterReadyOrders.length > 0 && (
@@ -1352,15 +1408,39 @@ export default function BarApp() {
                                 <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
                               ) : (
                                 <>
-                                  {expandedDetail.map((d, i) => (
-                                    <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
-                                      <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
-                                      <div style={S.ledgerDetailName}>{d.drink_name}</div>
-                                      <div style={S.ledgerDetailQty}>{d.qty}×</div>
-                                      <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
-                                      <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
-                                    </div>
-                                  ))}
+                                  {(() => {
+                                    // Group adjacent items by ord_id so each order shows its collection time
+                                    type Group = { ordId: string; collectedAt: string | null; tabNumber: number | null; items: DetailRow[] };
+                                    const groups: Group[] = [];
+                                    for (const d of expandedDetail) {
+                                      const last = groups[groups.length - 1];
+                                      if (last && last.ordId === d.ord_id) { last.items.push(d); }
+                                      else { groups.push({ ordId: d.ord_id, collectedAt: d.collected_at, tabNumber: d.tab_number, items: [d] }); }
+                                    }
+                                    return groups.map(g => {
+                                      const timeStr = g.collectedAt
+                                        ? new Date(g.collectedAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })
+                                        : '—';
+                                      const groupTotal = g.items.reduce((s, i) => s + Number(i.line_total), 0);
+                                      return (
+                                        <div key={g.ordId}>
+                                          <div style={{ color: 'var(--w-muted)', fontSize: 12, fontWeight: 700, padding: '10px 16px 4px', letterSpacing: '0.04em' }}>
+                                            {timeStr}{g.tabNumber != null ? ` · T${g.tabNumber}` : ''}
+                                          </div>
+                                          {g.items.map((d, i) => (
+                                            <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < g.items.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
+                                              <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                              <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                              <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                                            </div>
+                                          ))}
+                                          <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '6px 16px 10px', borderBottom: '1px solid var(--w-border)' }}>
+                                            <span style={{ color: 'var(--w-muted)', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>{fmtNaira(groupTotal)}</span>
+                                          </div>
+                                        </div>
+                                      );
+                                    });
+                                  })()}
                                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 16px', borderTop: '1px solid var(--w-border-hi)' }}>
                                     <span style={{ color: 'var(--w-muted)', fontSize: 13, fontWeight: 600 }}>Total</span>
                                     <span style={{ color: 'var(--w-text)', fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{fmtNaira(Number(row.total_owed))}</span>
