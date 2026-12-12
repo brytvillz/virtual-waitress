@@ -26,6 +26,7 @@ interface BarOrder {
   source: string;
   status: string;
   created_at: string;
+  ordered_by: string | null;
   items: BarItem[];
 }
 
@@ -35,6 +36,7 @@ interface ReadyOrder {
   source: string;
   created_at: string;
   handled_by: string | null;
+  ordered_by: string | null;
   items: BarItem[];
 }
 
@@ -110,8 +112,14 @@ function elapsed(iso: string, now: number): string {
   return `${h}h ${m % 60}m`;
 }
 
-function orderTableLabel(order: BarOrder | ReadyOrder): string {
-  return order.table_number != null ? `Table ${order.table_number}` : 'No table';
+function orderPersonLabel(
+  order: { source: string; ordered_by: string | null; handled_by?: string | null },
+  names: Record<string, string>
+): string {
+  if (order.source === 'counter') return 'Counter';
+  if (order.source === 'customer') return 'Customer';
+  const id = order.ordered_by ?? order.handled_by ?? null;
+  return id ? (names[id] ?? 'Waiter') : 'Waiter';
 }
 
 function urgency(iso: string, now: number): 'normal' | 'warn' | 'urgent' {
@@ -140,101 +148,101 @@ function collectErrorMsg(msg: string): string {
 
 // ── Styles ───────────────────────────────────────────────────────────────────
 const S = {
-  page:           { background: '#0a0a0a', minHeight: '100dvh', display: 'flex', flexDirection: 'column' as const, fontFamily: 'system-ui, -apple-system, sans-serif' },
+  page:           { background: 'var(--w-bg)', minHeight: '100dvh', display: 'flex', flexDirection: 'column' as const, fontFamily: 'var(--w-font)' },
   connBanner:     { background: '#dc2626', padding: '10px 16px', textAlign: 'center' as const, fontSize: 15, fontWeight: 700, color: '#fff', letterSpacing: '0.04em', flexShrink: 0 },
-  header:         { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid #1f1f1f', flexShrink: 0 },
+  header:         { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--w-border)', background: 'var(--w-bar)', flexShrink: 0 },
   headerLeft:     { display: 'flex', alignItems: 'center', gap: 10 },
   connDot:        { width: 10, height: 10, borderRadius: '50%', flexShrink: 0 },
-  headerLabel:    { color: '#9a9098', fontSize: 13, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' as const },
+  headerLabel:    { color: 'var(--w-muted)', fontSize: 13, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' as const },
   headerRight:    { display: 'flex', alignItems: 'center', gap: 8 },
-  audioBtn:       { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #333', borderRadius: 8, color: '#9a9098', fontSize: 12, cursor: 'pointer' },
-  counterBtn:     { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #1FA463', borderRadius: 8, color: '#1FA463', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
-  ledgerBtn:      { padding: '6px 14px', background: '#1f1f1f', border: '1px solid #9a6fa0', borderRadius: 8, color: '#c49acd', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
+  audioBtn:       { padding: '6px 14px', background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 8, color: 'var(--w-muted)', fontSize: 12, cursor: 'pointer' },
+  counterBtn:     { padding: '6px 14px', background: 'var(--w-surface-2)', border: '1px solid var(--w-accent)', borderRadius: 8, color: 'var(--w-accent)', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
+  ledgerBtn:      { padding: '6px 14px', background: 'var(--w-surface-2)', border: '1px solid #9a6fa0', borderRadius: 8, color: '#c49acd', fontSize: 12, fontWeight: 600, cursor: 'pointer', touchAction: 'manipulation' as const },
+  themeBtn:       { padding: '6px 10px', background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 8, color: 'var(--w-muted)', fontSize: 14, cursor: 'pointer', lineHeight: 1 },
   board:          { flex: 1, overflowY: 'auto' as const, padding: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16, alignContent: 'start' },
-  empty:          { gridColumn: '1 / -1', textAlign: 'center' as const, color: '#333', fontSize: 20, fontWeight: 600, padding: '80px 0' },
-  card:           { background: '#141414', border: '1px solid #252525', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column' as const, gap: 14 },
+  empty:          { gridColumn: '1 / -1', textAlign: 'center' as const, color: 'var(--w-faint)', fontSize: 20, fontWeight: 600, padding: '80px 0' },
+  card:           { background: 'var(--w-surface)', border: '1px solid var(--w-border)', borderRadius: 16, padding: '20px 20px 16px', display: 'flex', flexDirection: 'column' as const, gap: 14 },
   cardTop:        { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' },
-  tableLabel:     { fontSize: 32, fontWeight: 800, lineHeight: 1, color: '#F0EDE8', letterSpacing: '-0.02em' },
-  sourceLabel:    { fontSize: 12, color: '#6B6570', marginTop: 4, fontWeight: 500 },
+  tableLabel:     { fontSize: 32, fontWeight: 800, lineHeight: 1, color: 'var(--w-text)', letterSpacing: '-0.02em' },
+  sourceLabel:    { fontSize: 12, color: 'var(--w-muted)', marginTop: 4, fontWeight: 500 },
   timeLabel:      { fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
-  divider:        { borderColor: '#252525', borderStyle: 'solid', borderTopWidth: 1 },
-  itemRow:        { display: 'flex', alignItems: 'baseline', gap: 8, color: '#c4bec9', fontSize: 16, lineHeight: 1.4 },
-  qty:            { color: '#F0EDE8', fontWeight: 700, minWidth: 24, fontSize: 18 },
+  divider:        { borderColor: 'var(--w-border)', borderStyle: 'solid', borderTopWidth: 1 },
+  itemRow:        { display: 'flex', alignItems: 'baseline', gap: 8, color: 'var(--w-fg)', fontSize: 16, lineHeight: 1.4 },
+  qty:            { color: 'var(--w-text)', fontWeight: 700, minWidth: 24, fontSize: 18 },
   readyBtn:       { width: '100%', padding: '16px 0', borderRadius: 12, border: 'none', fontSize: 18, fontWeight: 800, letterSpacing: '0.04em', cursor: 'pointer', transition: 'opacity 0.1s' },
   collectBtn:     { width: '100%', padding: '14px 0', borderRadius: 12, border: 'none', fontSize: 16, fontWeight: 800, letterSpacing: '0.03em', cursor: 'pointer', background: '#c49acd', color: '#0A0C0F', touchAction: 'manipulation' as const },
   // section header
-  sectionHd:      { gridColumn: '1 / -1' as const, color: '#6B6570', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '4px 0 2px' },
+  sectionHd:      { gridColumn: '1 / -1' as const, color: 'var(--w-muted)', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '4px 0 2px' },
   // pairing
-  pairPage:       { background: '#0a0a0a', minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui, -apple-system, sans-serif', padding: 24 },
+  pairPage:       { background: 'var(--w-bg)', minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--w-font)', padding: 24 },
   pairBox:        { width: '100%', maxWidth: 360, display: 'flex', flexDirection: 'column' as const, gap: 24 },
-  pairTitle:      { color: '#F0EDE8', fontSize: 24, fontWeight: 800, textAlign: 'center' as const, letterSpacing: '-0.01em', margin: 0 },
-  pairSub:        { color: '#6B6570', fontSize: 14, textAlign: 'center' as const, marginTop: 8 },
-  pairInput:      { background: '#1a1a1a', border: '1px solid #333', borderRadius: 12, padding: '18px 20px', color: '#F0EDE8', fontSize: 28, fontWeight: 700, textAlign: 'center' as const, letterSpacing: '0.2em', outline: 'none', width: '100%', boxSizing: 'border-box' as const, textTransform: 'uppercase' as const },
-  pairBtn:        { width: '100%', padding: '16px 0', background: '#1FA463', border: 'none', borderRadius: 12, color: '#0A0C0F', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxSizing: 'border-box' as const },
-  pairErr:        { background: '#dc2626/10', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 10, padding: '12px 16px', color: '#f87171', fontSize: 14, textAlign: 'center' as const },
+  pairTitle:      { color: 'var(--w-text)', fontSize: 24, fontWeight: 800, textAlign: 'center' as const, letterSpacing: '-0.01em', margin: 0 },
+  pairSub:        { color: 'var(--w-muted)', fontSize: 14, textAlign: 'center' as const, marginTop: 8 },
+  pairInput:      { background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 12, padding: '18px 20px', color: 'var(--w-text)', fontSize: 28, fontWeight: 700, textAlign: 'center' as const, letterSpacing: '0.2em', outline: 'none', width: '100%', boxSizing: 'border-box' as const, textTransform: 'uppercase' as const },
+  pairBtn:        { width: '100%', padding: '16px 0', background: 'var(--w-accent)', border: 'none', borderRadius: 12, color: 'var(--w-on-green)', fontSize: 16, fontWeight: 700, cursor: 'pointer', boxSizing: 'border-box' as const },
+  pairErr:        { background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 10, padding: '12px 16px', color: '#f87171', fontSize: 14, textAlign: 'center' as const },
   // counter entry panel
   counterOverlay:     { position: 'fixed' as const, inset: 0, background: 'rgba(0,0,0,0.72)', zIndex: 100, display: 'flex', flexDirection: 'column' as const, justifyContent: 'flex-end' },
-  counterPanel:       { background: '#141414', borderRadius: '20px 20px 0 0', maxHeight: '85dvh', display: 'flex', flexDirection: 'column' as const, overflow: 'hidden' },
-  counterHeader:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px 12px', borderBottom: '1px solid #1f1f1f', flexShrink: 0 },
+  counterPanel:       { background: 'var(--w-surface)', borderRadius: '20px 20px 0 0', maxHeight: '85dvh', display: 'flex', flexDirection: 'column' as const, overflow: 'hidden' },
+  counterHeader:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px 12px', borderBottom: '1px solid var(--w-border)', flexShrink: 0 },
   counterScrollArea:  { flex: 1, overflowY: 'auto' as const, padding: '0 16px' },
-  counterCatHd:       { color: '#6B6570', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '14px 0 6px' },
-  counterItemRow:     { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #1a1a1a' },
-  counterItemName:    { color: '#F0EDE8', fontSize: 15, fontWeight: 500 },
-  counterItemPrice:   { color: '#6B6570', fontSize: 13, marginTop: 2 },
+  counterCatHd:       { color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, padding: '14px 0 6px' },
+  counterItemRow:     { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid var(--w-border)' },
+  counterItemName:    { color: 'var(--w-text)', fontSize: 15, fontWeight: 500 },
+  counterItemPrice:   { color: 'var(--w-muted)', fontSize: 13, marginTop: 2 },
   counterQtyRow:      { display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 },
   counterQtyBtn:      { width: 44, height: 44, borderRadius: 12, border: 'none', fontSize: 22, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', touchAction: 'manipulation' as const },
-  counterQtyNum:      { color: '#F0EDE8', fontSize: 17, fontWeight: 700, minWidth: 22, textAlign: 'center' as const },
-  counterFooter:      { padding: '16px 20px 20px', borderTop: '1px solid #1f1f1f', flexShrink: 0, display: 'flex', flexDirection: 'column' as const, gap: 10 },
-  counterTableInput:  { background: '#1a1a1a', border: '1px solid #333', borderRadius: 10, padding: '12px 16px', color: '#F0EDE8', fontSize: 16, outline: 'none', width: '100%', boxSizing: 'border-box' as const },
-  counterSaveBtn:     { width: '100%', padding: '16px 0', background: '#1FA463', border: 'none', borderRadius: 12, color: '#0A0C0F', fontSize: 16, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
-  counterCancelBtn:   { width: '100%', padding: '12px 0', background: 'transparent', border: '1px solid #2a2a2a', borderRadius: 12, color: '#6B6570', fontSize: 15, cursor: 'pointer' },
+  counterQtyNum:      { color: 'var(--w-text)', fontSize: 17, fontWeight: 700, minWidth: 22, textAlign: 'center' as const },
+  counterFooter:      { padding: '16px 20px 20px', borderTop: '1px solid var(--w-border)', flexShrink: 0, display: 'flex', flexDirection: 'column' as const, gap: 10 },
+  counterTableInput:  { background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 10, padding: '12px 16px', color: 'var(--w-text)', fontSize: 16, outline: 'none', width: '100%', boxSizing: 'border-box' as const },
+  counterSaveBtn:     { width: '100%', padding: '16px 0', background: 'var(--w-accent)', border: 'none', borderRadius: 12, color: 'var(--w-on-green)', fontSize: 16, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
+  counterCancelBtn:   { width: '100%', padding: '12px 0', background: 'transparent', border: '1px solid var(--w-border-hi)', borderRadius: 12, color: 'var(--w-muted)', fontSize: 15, cursor: 'pointer' },
   // undo strip
-  undoStrip:          { position: 'fixed' as const, bottom: 0, left: 0, right: 0, background: '#1a1a1a', borderTop: '1px solid #2a2a2a', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 90 },
-  undoText:           { color: '#F0EDE8', fontSize: 15, fontWeight: 600 },
-  undoCountdown:      { color: '#6B6570', fontSize: 13, fontVariantNumeric: 'tabular-nums' as const },
-  undoBtn:            { padding: '8px 18px', background: 'transparent', border: '1px solid #1FA463', borderRadius: 8, color: '#1FA463', fontSize: 14, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
-  // recently ready
-  recentHd:           { gridColumn: '1 / -1' as const, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0 6px', cursor: 'pointer', userSelect: 'none' as const },
-  recentHdLabel:      { color: '#444', fontSize: 13, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' as const },
-  recentHdChevron:    { color: '#444', fontSize: 11 },
-  recentList:         { gridColumn: '1 / -1' as const, display: 'flex', flexDirection: 'column' as const, gap: 6, paddingBottom: 12 },
-  recentItem:         { background: '#0e0e0e', border: '1px solid #1a1a1a', borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 12 },
-  recentItemLabel:    { color: '#444', fontSize: 14, fontWeight: 700, minWidth: 80 },
-  recentItemItems:    { color: '#333', fontSize: 13, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' },
-  recentItemTime:     { color: '#2a2a2a', fontSize: 12, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
+  undoStrip:          { position: 'fixed' as const, bottom: 0, left: 0, right: 0, background: 'var(--w-surface-2)', borderTop: '1px solid var(--w-border)', padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 90 },
+  undoText:           { color: 'var(--w-text)', fontSize: 15, fontWeight: 600 },
+  undoCountdown:      { color: 'var(--w-muted)', fontSize: 13, fontVariantNumeric: 'tabular-nums' as const },
+  undoBtn:            { padding: '8px 18px', background: 'transparent', border: '1px solid var(--w-accent)', borderRadius: 8, color: 'var(--w-accent)', fontSize: 14, fontWeight: 700, cursor: 'pointer', touchAction: 'manipulation' as const },
+  // recently ready — always visible, amber to flag what's sitting on the counter
+  recentHd:           { gridColumn: '1 / -1' as const, padding: '10px 16px 8px', background: 'var(--w-amber-dim)', borderRadius: '10px 10px 0 0', border: '1px solid rgba(245,158,11,0.18)', borderBottom: 'none' },
+  recentHdLabel:      { color: 'var(--w-amber)', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const },
+  recentList:         { gridColumn: '1 / -1' as const, display: 'flex', flexDirection: 'column' as const, gap: 2, marginBottom: 12 },
+  recentItem:         { background: 'var(--w-surface)', border: '1px solid rgba(245,158,11,0.12)', borderTop: 'none', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12 },
+  recentItemLabel:    { color: 'var(--w-amber)', fontSize: 15, fontWeight: 700, minWidth: 80 },
+  recentItemItems:    { color: 'var(--w-muted)', fontSize: 14, flex: 1, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' },
+  recentItemTime:     { color: 'var(--w-faint)', fontSize: 13, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
   // waiter picker
   pickerOverlay:      { position: 'fixed' as const, inset: 0, background: 'rgba(0,0,0,0.80)', zIndex: 200, display: 'flex', flexDirection: 'column' as const, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  pickerBox:          { background: '#161616', border: '1px solid #2a2a2a', borderRadius: 20, width: '100%', maxWidth: 380, maxHeight: '70dvh', display: 'flex', flexDirection: 'column' as const, overflow: 'hidden' },
-  pickerTitle:        { color: '#F0EDE8', fontSize: 18, fontWeight: 700, padding: '20px 20px 12px', borderBottom: '1px solid #1f1f1f' },
-  pickerSub:          { color: '#6B6570', fontSize: 13, fontWeight: 400 },
+  pickerBox:          { background: 'var(--w-surface)', border: '1px solid var(--w-border)', borderRadius: 20, width: '100%', maxWidth: 380, maxHeight: '70dvh', display: 'flex', flexDirection: 'column' as const, overflow: 'hidden' },
+  pickerTitle:        { color: 'var(--w-text)', fontSize: 18, fontWeight: 700, padding: '20px 20px 12px', borderBottom: '1px solid var(--w-border)' },
+  pickerSub:          { color: 'var(--w-muted)', fontSize: 13, fontWeight: 400 },
   pickerList:         { flex: 1, overflowY: 'auto' as const },
-  pickerRow:          { display: 'flex', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid #1a1a1a', cursor: 'pointer', fontSize: 20, fontWeight: 700, color: '#F0EDE8', touchAction: 'manipulation' as const },
-  pickerCancel:       { padding: '16px 20px', textAlign: 'center' as const, color: '#6B6570', fontSize: 15, cursor: 'pointer', borderTop: '1px solid #1f1f1f' },
+  pickerRow:          { display: 'flex', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--w-border)', cursor: 'pointer', fontSize: 20, fontWeight: 700, color: 'var(--w-text)', touchAction: 'manipulation' as const },
+  pickerCancel:       { padding: '16px 20px', textAlign: 'center' as const, color: 'var(--w-muted)', fontSize: 15, cursor: 'pointer', borderTop: '1px solid var(--w-border)' },
   pickerErr:          { color: '#f87171', fontSize: 13, padding: '10px 20px', background: 'rgba(220,38,38,0.08)' },
   // ledger overlay
-  ledgerOverlay:      { position: 'fixed' as const, inset: 0, background: '#0a0a0a', zIndex: 300, display: 'flex', flexDirection: 'column' as const, fontFamily: 'system-ui, -apple-system, sans-serif' },
-  ledgerHeader:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 16px', borderBottom: '1px solid #1f1f1f', flexShrink: 0 },
-  ledgerTitle:        { color: '#F0EDE8', fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' },
-  ledgerClose:        { padding: '8px 18px', background: '#1a1a1a', border: '1px solid #333', borderRadius: 10, color: '#9a9098', fontSize: 14, cursor: 'pointer' },
+  ledgerOverlay:      { position: 'fixed' as const, inset: 0, background: 'var(--w-bg)', zIndex: 300, display: 'flex', flexDirection: 'column' as const, fontFamily: 'var(--w-font)' },
+  ledgerHeader:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 20px 16px', borderBottom: '1px solid var(--w-border)', flexShrink: 0 },
+  ledgerTitle:        { color: 'var(--w-text)', fontSize: 22, fontWeight: 800, letterSpacing: '-0.01em' },
+  ledgerClose:        { padding: '8px 18px', background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 10, color: 'var(--w-muted)', fontSize: 14, cursor: 'pointer' },
   ledgerScroll:       { flex: 1, overflowY: 'auto' as const, padding: '0 20px 32px' },
   ledgerDateRow:      { display: 'flex', alignItems: 'center', gap: 12, padding: '16px 0 20px' },
-  ledgerDateLabel:    { color: '#6B6570', fontSize: 14, fontWeight: 600 },
-  ledgerDateInput:    { background: '#1a1a1a', border: '1px solid #333', borderRadius: 8, padding: '8px 12px', color: '#F0EDE8', fontSize: 15, outline: 'none' },
-  ledgerRow:          { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 0', borderBottom: '1px solid #1a1a1a', cursor: 'pointer', gap: 12 },
-  ledgerRowName:      { color: '#F0EDE8', fontSize: 20, fontWeight: 800 },
-  ledgerRowMeta:      { color: '#6B6570', fontSize: 14, marginTop: 3 },
-  ledgerRowAmount:    { color: '#1FA463', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
-  ledgerDetailBlock:  { background: '#111', borderRadius: 12, margin: '0 0 12px', overflow: 'hidden' },
-  ledgerDetailRow:    { display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #1a1a1a', gap: 12 },
-  ledgerDetailTab:    { color: '#6B6570', fontSize: 13, fontWeight: 700, minWidth: 60 },
-  ledgerDetailName:   { color: '#c4bec9', fontSize: 15, flex: 1 },
-  ledgerDetailQty:    { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 28, textAlign: 'center' as const },
-  ledgerDetailPrice:  { color: '#6B6570', fontSize: 13, minWidth: 80, textAlign: 'right' as const },
-  ledgerDetailTotal:  { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 90, textAlign: 'right' as const },
-  ledgerEmpty:        { color: '#333', fontSize: 18, fontWeight: 600, textAlign: 'center' as const, padding: '60px 0' },
-  ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid #2a2a2a', marginTop: 8 },
-  ledgerTotalLabel:   { color: '#9a9098', fontSize: 15, fontWeight: 600 },
-  ledgerTotalAmount:  { color: '#F0EDE8', fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const },
+  ledgerDateLabel:    { color: 'var(--w-muted)', fontSize: 14, fontWeight: 600 },
+  ledgerDateInput:    { background: 'var(--w-surface-2)', border: '1px solid var(--w-border-hi)', borderRadius: 8, padding: '8px 12px', color: 'var(--w-text)', fontSize: 15, outline: 'none' },
+  ledgerRow:          { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 0', borderBottom: '1px solid var(--w-border)', cursor: 'pointer', gap: 12 },
+  ledgerRowName:      { color: 'var(--w-text)', fontSize: 20, fontWeight: 800 },
+  ledgerRowMeta:      { color: 'var(--w-muted)', fontSize: 14, marginTop: 3 },
+  ledgerRowAmount:    { color: 'var(--w-accent)', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, flexShrink: 0 },
+  ledgerDetailBlock:  { background: 'var(--w-bar)', borderRadius: 12, margin: '0 0 12px', overflow: 'hidden' },
+  ledgerDetailRow:    { display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--w-border)', gap: 12 },
+  ledgerDetailTab:    { color: 'var(--w-muted)', fontSize: 13, fontWeight: 700, minWidth: 60 },
+  ledgerDetailName:   { color: 'var(--w-fg)', fontSize: 15, flex: 1 },
+  ledgerDetailQty:    { color: 'var(--w-text)', fontSize: 15, fontWeight: 700, minWidth: 28, textAlign: 'center' as const },
+  ledgerDetailPrice:  { color: 'var(--w-muted)', fontSize: 13, minWidth: 80, textAlign: 'right' as const },
+  ledgerDetailTotal:  { color: 'var(--w-text)', fontSize: 15, fontWeight: 700, minWidth: 90, textAlign: 'right' as const },
+  ledgerEmpty:        { color: 'var(--w-faint)', fontSize: 18, fontWeight: 600, textAlign: 'center' as const, padding: '60px 0' },
+  ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid var(--w-border-hi)', marginTop: 8 },
+  ledgerTotalLabel:   { color: 'var(--w-muted)', fontSize: 15, fontWeight: 600 },
+  ledgerTotalAmount:  { color: 'var(--w-text)', fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const },
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -272,7 +280,6 @@ export default function BarApp() {
   const [counterError, setCounterError] = useState<string | null>(null);
   const [undoEntry, setUndoEntry]       = useState<{ id: string; label: string; items: BarItem[]; deadline: number } | null>(null);
   const [recentReady, setRecentReady]   = useState<{ id: string; label: string; items: BarItem[]; readiedAt: number }[]>([]);
-  const [recentReadyOpen, setRecentReadyOpen] = useState(false);
   const [counterReadyOrders, setCounterReadyOrders] = useState<BarOrder[]>([]);
   const [servingCounter, setServingCounter] = useState<Record<string, boolean>>({});
   const [readyError, setReadyError] = useState<Record<string, string>>({});
@@ -288,6 +295,7 @@ export default function BarApp() {
   const [counterExpanded, setCounterExpanded]           = useState(false);
   const [counterDetail, setCounterDetail]               = useState<DetailRow[]>([]);
   const [counterDetailLoading, setCounterDetailLoading] = useState(false);
+  const [staffNames, setStaffNames]                     = useState<Record<string, string>>({});
 
   const rtRef            = useRef<ReturnType<typeof db.channel> | null>(null);
   const prevCountRef     = useRef(0);
@@ -336,10 +344,29 @@ export default function BarApp() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
+  // Load staff names for card labels
+  useEffect(() => {
+    if (phase !== 'live' || !restaurantId) return;
+    (async () => {
+      const { data } = await db.from('staff').select('id, name').eq('restaurant_id', restaurantId);
+      const map: Record<string, string> = {};
+      for (const s of data ?? []) map[s.id] = s.name;
+      setStaffNames(map);
+    })();
+  }, [phase, restaurantId]);
+
+  // Theme detection
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('vw_theme_pref');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch { /* storage unavailable */ }
+  }, []);
+
   const loadOrders = useCallback(async () => {
     const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
       db.from('orders')
-        .select('id, table_number, source, status, created_at')
+        .select('id, table_number, source, status, created_at, ordered_by')
         .eq('status', 'pending')
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
@@ -387,7 +414,7 @@ export default function BarApp() {
   const loadReadyOrders = useCallback(async () => {
     const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
       db.from('orders')
-        .select('id, table_number, source, created_at, handled_by')
+        .select('id, table_number, source, created_at, handled_by, ordered_by')
         .eq('status', 'ready')
         .neq('source', 'counter')
         .is('collected_at', null)
@@ -415,7 +442,7 @@ export default function BarApp() {
   const loadCounterReady = useCallback(async () => {
     const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
       db.from('orders')
-        .select('id, table_number, source, status, created_at')
+        .select('id, table_number, source, status, created_at, ordered_by')
         .eq('status', 'ready')
         .eq('source', 'counter')
         .order('created_at', { ascending: true }),
@@ -588,7 +615,7 @@ export default function BarApp() {
       }
       setOrders(prev => prev.filter(o => o.id !== orderId));
       if (order) {
-        const label = orderTableLabel(order);
+        const label = orderPersonLabel(order, staffNames);
         const deadline = Date.now() + 20000;
         if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
         setUndoEntry({ id: orderId, label, items: order.items, deadline });
@@ -841,17 +868,26 @@ export default function BarApp() {
 
   // ── Phases ─────────────────────────────────────────────────────────────────
 
+  function toggleTheme() {
+    try {
+      const current = document.documentElement.getAttribute('data-theme') ?? 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('vw_theme_pref', next);
+    } catch { /* storage unavailable */ }
+  }
+
   if (phase === 'checking') {
     return (
-      <div style={{ ...S.page, alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ color: '#555', fontSize: 15 }}>Loading…</div>
+      <div className="waiter-root" style={{ ...S.page, alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ color: 'var(--w-muted)', fontSize: 15 }}>Loading…</div>
       </div>
     );
   }
 
   if (phase === 'pair') {
     return (
-      <div style={S.pairPage}>
+      <div className="waiter-root" style={S.pairPage}>
         <div style={S.pairBox}>
           <div>
             <h1 style={S.pairTitle}>Bar Screen</h1>
@@ -895,7 +931,7 @@ export default function BarApp() {
   const totalLedgerOwed = ledgerRows.reduce((s, r) => s + Number(r.total_owed), 0);
 
   return (
-    <div style={S.page}>
+    <div className="waiter-root" style={S.page}>
 
       {/* Disconnected banner */}
       {!connected && (
@@ -918,6 +954,7 @@ export default function BarApp() {
               🔇 Tap to enable sound
             </button>
           )}
+          <button style={S.themeBtn} onClick={toggleTheme} aria-label="Toggle theme">☀︎</button>
           <button style={S.ledgerBtn} onClick={openLedger}>
             Ledger
           </button>
@@ -941,7 +978,7 @@ export default function BarApp() {
               <div key={order.id} style={{ ...S.card, border: '1px solid rgba(196,154,205,0.3)' }}>
                 <div style={S.cardTop}>
                   <div>
-                    <div style={S.tableLabel}>{orderTableLabel(order)}</div>
+                    <div style={S.tableLabel}>{orderPersonLabel(order, staffNames)}</div>
                     <div style={S.sourceLabel}>
                       {order.source === 'counter' ? 'Counter entry' : order.source === 'customer' ? 'Customer order' : 'Waiter order'}
                     </div>
@@ -983,7 +1020,7 @@ export default function BarApp() {
         {/* ── Counter — ready for pickup ────────────────────────────────────── */}
         {counterReadyOrders.length > 0 && (
           <>
-            <div style={{ ...S.sectionHd, color: '#1FA463' }}>Counter — ready for pickup ({counterReadyOrders.length})</div>
+            <div style={{ ...S.sectionHd, color: 'var(--w-accent)' }}>Counter — ready for pickup ({counterReadyOrders.length})</div>
             {counterReadyOrders.map(order => (
               <div key={order.id} style={{ ...S.card, border: '1px solid rgba(31,164,99,0.25)' }}>
                 <div style={S.cardTop}>
@@ -991,7 +1028,7 @@ export default function BarApp() {
                     <div style={S.tableLabel}>Counter</div>
                     <div style={S.sourceLabel}>Bar's own sale</div>
                   </div>
-                  <div style={{ ...S.timeLabel, color: '#1FA463' }}>{elapsed(order.created_at, now)}</div>
+                  <div style={{ ...S.timeLabel, color: 'var(--w-accent)' }}>{elapsed(order.created_at, now)}</div>
                 </div>
                 <hr style={S.divider} />
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1003,7 +1040,7 @@ export default function BarApp() {
                   ))}
                 </div>
                 <button
-                  style={{ ...S.readyBtn, background: '#1FA463', color: '#0A0C0F', opacity: servingCounter[order.id] ? 0.6 : 1 }}
+                  style={{ ...S.readyBtn, background: 'var(--w-accent)', color: 'var(--w-on-green)', opacity: servingCounter[order.id] ? 0.6 : 1 }}
                   onClick={() => handleCounterDone(order.id)}
                   disabled={!!servingCounter[order.id]}
                 >
@@ -1020,16 +1057,16 @@ export default function BarApp() {
         ) : (
           orders.map(order => {
             const u = urgency(order.created_at, now);
-            const timeColor = u === 'urgent' ? '#ef4444' : u === 'warn' ? '#f59e0b' : '#6B6570';
-            const cardBorder = u === 'urgent' ? '1px solid rgba(239,68,68,0.35)' : u === 'warn' ? '1px solid rgba(245,158,11,0.25)' : '1px solid #252525';
-            const btnBg = readying[order.id] ? '#555' : '#1FA463';
+            const timeColor = u === 'urgent' ? 'var(--w-urgent)' : u === 'warn' ? 'var(--w-amber)' : 'var(--w-muted)';
+            const cardBorder = u === 'urgent' ? '1px solid rgba(238,77,101,0.35)' : u === 'warn' ? '1px solid rgba(245,158,11,0.25)' : '1px solid var(--w-border)';
+            const btnBg = readying[order.id] ? 'var(--w-faint)' : 'var(--w-accent)';
 
             return (
               <div key={order.id} style={{ ...S.card, border: cardBorder }}>
                 <div style={S.cardTop}>
                   <div>
                     <div style={S.tableLabel}>
-                      {order.table_number != null ? `Table ${order.table_number}` : 'No table'}
+                      {orderPersonLabel(order, staffNames)}
                     </div>
                     <div style={S.sourceLabel}>
                       {order.source === 'counter' ? 'Counter entry' : order.source === 'customer' ? 'Customer order' : 'Waiter order'}
@@ -1058,7 +1095,7 @@ export default function BarApp() {
                 )}
 
                 <button
-                  style={{ ...S.readyBtn, background: btnBg, color: readying[order.id] ? '#fff' : '#0A0C0F', opacity: readying[order.id] ? 0.6 : 1 }}
+                  style={{ ...S.readyBtn, background: btnBg, color: readying[order.id] ? 'var(--w-muted)' : 'var(--w-on-green)', opacity: readying[order.id] ? 0.6 : 1 }}
                   onClick={() => handleReady(order.id)}
                   disabled={!!readying[order.id]}
                 >
@@ -1069,25 +1106,22 @@ export default function BarApp() {
           })
         )}
 
-        {/* Recently ready */}
+        {/* Recently ready — always visible amber band */}
         {recentReady.length > 0 && (
-          <div style={{ gridColumn: '1 / -1' }}>
-            <div style={S.recentHd} onClick={() => setRecentReadyOpen(p => !p)}>
-              <span style={S.recentHdLabel}>Recently ready ({recentReady.length})</span>
-              <span style={S.recentHdChevron}>{recentReadyOpen ? '▲' : '▼'}</span>
+          <>
+            <div style={S.recentHd}>
+              <span style={S.recentHdLabel}>On the counter — recently ready ({recentReady.length})</span>
             </div>
-            {recentReadyOpen && (
-              <div style={S.recentList}>
-                {recentReady.map(entry => (
-                  <div key={entry.id + entry.readiedAt} style={S.recentItem}>
-                    <span style={S.recentItemLabel}>{entry.label}</span>
-                    <span style={S.recentItemItems}>{entry.items.map(i => `${i.quantity}× ${i.item_name}`).join(' · ')}</span>
-                    <span style={S.recentItemTime}>{elapsed(new Date(entry.readiedAt).toISOString(), now)} ago</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+            <div style={S.recentList}>
+              {recentReady.map(entry => (
+                <div key={entry.id + entry.readiedAt} style={S.recentItem}>
+                  <span style={S.recentItemLabel}>{entry.label}</span>
+                  <span style={S.recentItemItems}>{entry.items.map(i => `${i.quantity}× ${i.item_name}`).join(' · ')}</span>
+                  <span style={S.recentItemTime}>{elapsed(new Date(entry.readiedAt).toISOString(), now)} ago</span>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
 
@@ -1144,9 +1178,9 @@ export default function BarApp() {
           <div style={S.counterPanel} onClick={e => e.stopPropagation()}>
 
             <div style={S.counterHeader}>
-              <span style={{ color: '#F0EDE8', fontSize: 17, fontWeight: 700 }}>Counter Entry</span>
+              <span style={{ color: 'var(--w-text)', fontSize: 17, fontWeight: 700 }}>Counter Entry</span>
               <button
-                style={{ background: 'none', border: 'none', color: '#6B6570', fontSize: 22, cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}
+                style={{ background: 'none', border: 'none', color: 'var(--w-muted)', fontSize: 22, cursor: 'pointer', padding: '4px 8px', lineHeight: 1 }}
                 onClick={closeCounter}
                 aria-label="Close"
               >✕</button>
@@ -1175,7 +1209,7 @@ export default function BarApp() {
                               {qty > 0 && (
                                 <>
                                   <button
-                                    style={{ ...S.counterQtyBtn, background: '#2a2a2a', color: '#F0EDE8' }}
+                                    style={{ ...S.counterQtyBtn, background: 'var(--w-hover-bg)', color: 'var(--w-text)' }}
                                     onClick={() => setCart(prev => {
                                       const n = { ...prev };
                                       if ((n[item.id]?.qty ?? 0) <= 1) { delete n[item.id]; return n; }
@@ -1187,7 +1221,7 @@ export default function BarApp() {
                                 </>
                               )}
                               <button
-                                style={{ ...S.counterQtyBtn, background: '#1FA463', color: '#0A0C0F' }}
+                                style={{ ...S.counterQtyBtn, background: 'var(--w-accent)', color: 'var(--w-on-green)' }}
                                 onClick={() => setCart(prev => ({
                                   ...prev,
                                   [item.id]: { qty: (prev[item.id]?.qty ?? 0) + 1, price: item.price, name: item.name }
@@ -1212,8 +1246,8 @@ export default function BarApp() {
                 </div>
               )}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span style={{ color: '#9a9098', fontSize: 14, fontWeight: 600 }}>Total</span>
-                <span style={{ color: '#F0EDE8', fontSize: 20, fontWeight: 800 }}>
+                <span style={{ color: 'var(--w-muted)', fontSize: 14, fontWeight: 600 }}>Total</span>
+                <span style={{ color: 'var(--w-text)', fontSize: 20, fontWeight: 800 }}>
                   ₦{cartTotal.toLocaleString('en-NG')}
                 </span>
               </div>
@@ -1252,7 +1286,7 @@ export default function BarApp() {
           <div style={S.ledgerHeader}>
             <div>
               <div style={S.ledgerTitle}>Bar Ledger</div>
-              <div style={{ color: '#6B6570', fontSize: 13, marginTop: 2 }}>{restaurantName}</div>
+              <div style={{ color: 'var(--w-muted)', fontSize: 13, marginTop: 2 }}>{restaurantName}</div>
             </div>
             <button style={S.ledgerClose} onClick={() => setLedgerOpen(false)}>Close</button>
           </div>
@@ -1277,20 +1311,20 @@ export default function BarApp() {
             </div>
 
             {ledgerLoading ? (
-              <div style={{ color: '#555', fontSize: 16, textAlign: 'center', padding: '48px 0' }}>Loading…</div>
+              <div style={{ color: 'var(--w-faint)', fontSize: 16, textAlign: 'center', padding: '48px 0' }}>Loading…</div>
             ) : !counterSales && ledgerRows.length === 0 ? (
               <div style={S.ledgerEmpty}>Nothing recorded yet for this day</div>
             ) : (
               <>
                 {/* ── Section 1: Counter sales ─────────────────────────── */}
                 <div style={{ marginBottom: 24 }}>
-                  <div style={{ color: '#6B6570', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
+                  <div style={{ color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
                     Counter sales — bar&apos;s own
                   </div>
                   {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) ? (
                     <div>
                       <div
-                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111', borderRadius: counterExpanded ? '12px 12px 0 0' : 12, padding: '18px 20px', cursor: 'pointer' }}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--w-bar)', borderRadius: counterExpanded ? '12px 12px 0 0' : 12, padding: '18px 20px', cursor: 'pointer' }}
                         onClick={() => {
                           if (counterExpanded) {
                             setCounterExpanded(false);
@@ -1301,23 +1335,23 @@ export default function BarApp() {
                         }}
                       >
                         <div>
-                          <div style={{ color: '#F0EDE8', fontSize: 20, fontWeight: 800 }}>Counter</div>
-                          <div style={{ color: '#6B6570', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'tap to expand'}</div>
+                          <div style={{ color: 'var(--w-text)', fontSize: 20, fontWeight: 800 }}>Counter</div>
+                          <div style={{ color: 'var(--w-muted)', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'tap to expand'}</div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
-                          <span style={{ color: '#444', fontSize: 12 }}>{counterExpanded ? '▲' : '▼'}</span>
+                          <div style={{ color: 'var(--w-text)', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
+                          <span style={{ color: 'var(--w-faint)', fontSize: 12 }}>{counterExpanded ? '▲' : '▼'}</span>
                         </div>
                       </div>
                       {counterExpanded && (
-                        <div style={{ ...S.ledgerDetailBlock, borderRadius: '0 0 12px 12px', borderTop: '1px solid #1a1a1a' }}>
+                        <div style={{ ...S.ledgerDetailBlock, borderRadius: '0 0 12px 12px', borderTop: '1px solid var(--w-border)' }}>
                           {counterDetailLoading ? (
-                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                            <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
                           ) : counterDetail.length === 0 ? (
-                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No items found</div>
+                            <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No items found</div>
                           ) : (
                             counterDetail.map((d, i) => (
-                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < counterDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
+                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < counterDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
                                 <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
                                 <div style={S.ledgerDetailName}>{d.drink_name}</div>
                                 <div style={S.ledgerDetailQty}>{d.qty}×</div>
@@ -1330,18 +1364,18 @@ export default function BarApp() {
                       )}
                     </div>
                   ) : (
-                    <div style={{ color: '#333', fontSize: 15, padding: '12px 0' }}>No counter sales yet</div>
+                    <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '12px 0' }}>No counter sales yet</div>
                   )}
                 </div>
 
                 {/* ── Section 2: Waiter collections ─────────────────────── */}
                 <div>
-                  <div style={{ color: '#6B6570', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
+                  <div style={{ color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
                     Waiter collections — owed to the bar
                   </div>
 
                   {ledgerRows.length === 0 ? (
-                    <div style={{ color: '#333', fontSize: 15, padding: '12px 0' }}>No collections recorded yet</div>
+                    <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '12px 0' }}>No collections recorded yet</div>
                   ) : (
                     ledgerRows.map(row => {
                       const isExpanded = expandedWaiter === row.collected_by_id;
@@ -1368,12 +1402,12 @@ export default function BarApp() {
                           {isExpanded && (
                             <div style={S.ledgerDetailBlock}>
                               {expandedLoading ? (
-                                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
                               ) : expandedDetail.length === 0 ? (
-                                <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
+                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
                               ) : (
                                 expandedDetail.map((d, i) => (
-                                  <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
+                                  <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
                                     <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
                                     <div style={S.ledgerDetailName}>{d.drink_name}</div>
                                     <div style={S.ledgerDetailQty}>{d.qty}×</div>
