@@ -46,12 +46,13 @@ const OwnedRestaurantsContext = createContext<NonNullable<Restaurant>[]>([]);
 export function useOwnedRestaurants() { return useContext(OwnedRestaurantsContext); }
 
 const NAV = [
-  { href: '/dashboard',          label: 'Analytics',  icon: IconChart },
-  { href: '/dashboard/orders',   label: 'Orders',     icon: IconOrders },
-  { href: '/dashboard/menu',     label: 'Menu',       icon: IconMenu },
-  { href: '/dashboard/staff',    label: 'Staff',      icon: IconStaff },
-  { href: '/dashboard/ledger',   label: 'Ledger',     icon: IconLedger },
-  { href: '/dashboard/settings', label: 'Settings',   icon: IconSettings },
+  { href: '/dashboard',           label: 'Analytics', icon: IconChart },
+  { href: '/dashboard/orders',    label: 'Orders',    icon: IconOrders },
+  { href: '/dashboard/menu',      label: 'Menu',      icon: IconMenu },
+  { href: '/dashboard/staff',     label: 'Staff',     icon: IconStaff },
+  { href: '/dashboard/ledger',    label: 'Ledger',    icon: IconLedger },
+  { href: '/dashboard/history',   label: 'History',   icon: IconHistory },
+  { href: '/dashboard/settings',  label: 'Settings',  icon: IconSettings },
 ];
 
 export default function DashboardShell({
@@ -652,6 +653,14 @@ function IconQr({ active }: { active: boolean }) {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
       <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
+    </svg>
+  );
+}
+function IconHistory({ active }: { active: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
     </svg>
   );
 }
