@@ -389,7 +389,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [shiftHistory, setShiftHistory] = useState<Order[]>([]);
   const [settledOrders, setSettledOrders] = useState<Order[]>([]);
   const [activeTab,  setActiveTab]  = useState<'order' | 'bar' | 'unpaid' | 'shift'>('order');
-  const [unpaidOrders, setUnpaidOrders] = useState<Order[]>([]);
+  const [servedOrders, setServedOrders] = useState<Order[]>([]);
   const [barOwed, setBarOwed] = useState<{ bottles: number; total_owed: number } | null>(null);
   const [barOwedLoading, setBarOwedLoading] = useState(false);
   const [toasts,     setToasts]     = useState<Toast[]>([]);
@@ -462,7 +462,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   type ThemePref = 'system' | 'light' | 'dark';
   const [themePref, setThemePref] = useState<ThemePref>('system');
 
-  const [readyBands, setReadyBands] = useState<Array<{orderId: string; label: string; ts: number}>>([]);
   const acknowledgedRef = useRef<Set<string>>(new Set());
 
   // 1-second tick for live timers
@@ -581,18 +580,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     );
     if (newReady.length > 0) {
       playBeep();
-      setReadyBands(prev => {
-        const existing = new Set(prev.map(b => b.orderId));
-        const toAdd = newReady
-          .filter((o: any) => !existing.has(o.id))
-          .map((o: any) => {
-            const tabNum = o.tab_number;
-            const tableNum = o.table_number;
-            const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
-            return { orderId: o.id, label: bandLabel, ts: Date.now() };
-          });
-        return toAdd.length > 0 ? [...toAdd, ...prev] : prev;
-      });
+      newReady.forEach((o: any) => acknowledgedRef.current.add(o.id));
     }
   }
 
@@ -670,20 +658,20 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     setStaffMap(map);
   }
 
-  async function fetchUnpaid(rid: string) {
+  async function fetchServed(rid: string) {
     let q = db.from('orders')
       .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
       .eq('restaurant_id', rid)
       .eq('status', 'served')
-      .eq('is_paid', false)
       .neq('source', 'counter')
+      .order('is_paid', { ascending: true })
       .order('created_at', { ascending: false });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
     if (windowRef.current)
       q = q.gte('created_at', windowRef.current.starts_at).lt('created_at', windowRef.current.ends_at);
     const { data } = await q;
-    setUnpaidOrders(data || []);
+    setServedOrders(data || []);
   }
 
   async function fetchBarOwed(rid: string) {
@@ -726,22 +714,13 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           (payload.new as any).status === 'ready' &&
           (payload.old as any)?.status !== 'ready'
         ) {
-          const id = (payload.new as any).id;
-          if (!acknowledgedRef.current.has(id)) {
-            playBeep();
-            const tabNum = (payload.new as any).tab_number;
-            const tableNum = (payload.new as any).table_number;
-            const bandLabel = tabNum ? `Tab ${tabNum}` : tableNum ? `Table ${tableNum}` : 'Order';
-            setReadyBands(prev => prev.some(b => b.orderId === id)
-              ? prev
-              : [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
-          }
+          playBeep();
         }
         if (
           (payload.new as any).status === 'served' &&
           (payload.old as any)?.status !== 'served'
         ) {
-          fetchUnpaid(rid);
+          fetchServed(rid);
         }
         fetchOrders(rid);
       })
@@ -772,14 +751,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           console.error('[Realtime] channel failed:', status, err);
         }
       });
-  }
-
-  function dismissBand(orderId: string) {
-    acknowledgedRef.current.add(orderId);
-    try {
-      localStorage.setItem('vw_ack_orders', JSON.stringify([...acknowledgedRef.current]));
-    } catch {}
-    setReadyBands(prev => prev.filter(b => b.orderId !== orderId));
   }
 
   async function initPushSubscription() {
@@ -822,7 +793,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       fetchCancelReqs(rid),
       fetchTabs(rid),
       fetchStaffMap(rid),
-      fetchUnpaid(rid),
+      fetchServed(rid),
     ]);
     startRealtime(rid);
     initPushSubscription();
@@ -852,7 +823,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const iv = setInterval(async () => {
       const rid = ridRef.current; if (!rid) return;
       await loadAssignments(rid);
-      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
+      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchServed(rid);
     }, 30000);
     return () => clearInterval(iv);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -867,7 +838,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       if (document.visibilityState !== 'visible') return;
       const rid = ridRef.current; if (!rid) return;
       loadAssignments(rid);
-      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
+      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchServed(rid);
     }
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -924,7 +895,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     ridRef.current = null; othersRef.current = new Set();
     setIsLoggedIn(false); setStaffName(''); setIsManager(false);
     setOrders([]); setCalls([]); setMenuItems([]); setMenuCategories([]); setShiftHistory([]); setSettledOrders([]); setMyTables(new Set());
-    setUnpaidOrders([]); setBarOwed(null);
+    setServedOrders([]); setBarOwed(null);
     setPayingOrderId(null); setPayErrors({});
     setCancelReqs({}); setRequestingFor(null); setCancelStep('pick'); setCancelOther(''); setCancelErr(null);
     // New order state
@@ -1121,7 +1092,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     await db.from('orders').update(payload).eq('id', orderId);
     const rid = ridRef.current; if (rid) {
       fetchOrders(rid);
-      if (status === 'served') fetchUnpaid(rid);
+      if (status === 'served') fetchServed(rid);
     }
   }
 
@@ -1139,7 +1110,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       o.id === orderId ? { ...o, is_paid: true, payment_method: method as Order['payment_method'] } : o;
     setOrders(prev => prev.map(patch));
     setShiftHistory(prev => prev.map(patch));
-    setUnpaidOrders(prev => prev.filter(o => o.id !== orderId));
+    setServedOrders(prev => prev.map(patch));
   }
 
   async function submitCancelReq(orderId: string, reason: string) {
@@ -1201,7 +1172,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const rid = ridRef.current; if (!rid) return;
     if (tab === 'shift')  { fetchShiftHistory(rid); fetchBarOwed(rid); }
     if (tab === 'order')  fetchTabs(rid);
-    if (tab === 'unpaid') fetchUnpaid(rid);
+    if (tab === 'unpaid') fetchServed(rid);
   }
 
   useEffect(() => {
@@ -1211,7 +1182,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function handleRefresh() {
     const rid = ridRef.current; if (!rid) return;
     await loadAssignments(rid);
-    fetchOrders(rid); fetchCalls(rid); fetchMenuItems(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
+    fetchOrders(rid); fetchCalls(rid); fetchMenuItems(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchServed(rid);
   }
 
   // ── Derived ──────────────────────────────────────────────────────────────────
@@ -1818,9 +1789,9 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           className={`w-tab${activeTab === 'unpaid' ? ' active' : ''}`}
           onClick={() => handleTabChange('unpaid')}
         >
-          Unpaid
-          {unpaidOrders.length > 0 && (
-            <span className="w-tab-badge">{unpaidOrders.length}</span>
+          Served
+          {servedOrders.filter(o => !o.is_paid).length > 0 && (
+            <span className="w-tab-badge">{servedOrders.filter(o => !o.is_paid).length}</span>
           )}
         </button>
         <button
@@ -1842,35 +1813,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 <span className="w-ready-band-label">is calling for a waiter</span>
               </div>
               <button className="w-ready-band-ack" onClick={() => acknowledgeCall(call.id)} aria-label="Acknowledge call">
-                ✓
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* ── Ready notification bands ── */}
-      {readyBands.length > 0 && (
-        <div className="w-ready-bands">
-          {readyBands.map(band => (
-            <div
-              key={band.orderId}
-              className="w-ready-band"
-              role="button"
-              tabIndex={0}
-              style={{ cursor: 'pointer' }}
-              onClick={() => setActiveTab('bar')}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveTab('bar'); }}
-            >
-              <div className="w-ready-band-content">
-                <span className="w-ready-band-id">{band.label}</span>
-                <span className="w-ready-band-label">Ready from the bar — tap to view</span>
-              </div>
-              <button
-                className="w-ready-band-ack"
-                onClick={e => { e.stopPropagation(); dismissBand(band.orderId); }}
-                aria-label="Acknowledge"
-              >
                 ✓
               </button>
             </div>
@@ -1930,25 +1872,32 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           const hasDeclined = cancelReq?.status === 'declined';
           return (
             <div key={order.id} className={`w-card ${u}`}>
-              <div className="w-card-row" style={{ marginBottom: 6 }}>
-                {isReady ? (
-                  <span className="w-ready-label">
+              {isReady ? (
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase' as const, color: 'var(--w-green)', marginBottom: 5 }}>
+                    Ready from the bar
+                  </div>
+                  <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--w-text)', lineHeight: 1.1 }}>
                     {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
-                  </span>
-                ) : (
-                  <span className="w-card-table">{orderLabel(order)}</span>
-                )}
-                <span className={`w-badge ${order.status}`}>
-                  <span className="w-badge-dot" />
-                  {isReady ? 'Ready from the bar' : (order.status === 'preparing' ? 'Preparing' : 'Pending from the bar')}
-                </span>
-              </div>
-              <div className="w-progress">
-                <div
-                  className={`w-progress-fill ${u}`}
-                  style={{ width: `${progressPct(order.created_at, nowMs)}%` }}
-                />
-              </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="w-card-row" style={{ marginBottom: 6 }}>
+                    <span className="w-card-table">{orderLabel(order)}</span>
+                    <span className={`w-badge ${order.status}`}>
+                      <span className="w-badge-dot" />
+                      {order.status === 'preparing' ? 'Preparing' : 'Pending from the bar'}
+                    </span>
+                  </div>
+                  <div className="w-progress">
+                    <div
+                      className={`w-progress-fill ${u}`}
+                      style={{ width: `${progressPct(order.created_at, nowMs)}%` }}
+                    />
+                  </div>
+                </>
+              )}
               <div className="w-items">
                 {(order.order_items || []).map((item, idx) => (
                   <div key={idx} className="w-item-row">
@@ -2057,60 +2006,109 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         );
       })()}
 
-      {/* ── UNPAID tab ── */}
-      {activeTab === 'unpaid' && (
-        <div className="w-col w-col-orders">
-          <div className="w-col-head">
-            <span className="w-col-title">Unpaid</span>
-            <span className={`w-col-count${unpaidOrders.length > 0 ? ' has-items' : ''}`}>{unpaidOrders.length}</span>
-          </div>
-          <div className="w-col-body">
-            {unpaidOrders.length === 0 ? (
-              <p className="w-empty">No unpaid orders right now</p>
-            ) : unpaidOrders.map(order => {
-              const isPicking = payingOrderId === order.id;
-              return (
-                <div key={order.id} className="w-card normal">
-                  <div className="w-card-row" style={{ marginBottom: 6 }}>
-                    <span className="w-card-table">
-                      {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
-                    </span>
-                    <span className="w-history-time">{fmtTime(order.created_at)}</span>
-                  </div>
-                  <div className="w-items">
-                    {(order.order_items || []).map((item, idx) => (
-                      <div key={idx} className="w-item-row">
-                        <span>{item.quantity}× {item.item_name}</span>
-                        <span>{fmt(item.quantity * item.price)}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="w-item-total">{fmt(order.total)}</div>
-                  {payErrors[order.id] && (
-                    <p className="w-pay-error">{payErrors[order.id]}</p>
-                  )}
-                  {isPicking ? (
-                    <PaymentPicker
-                      onSelect={m => recordPayment(order.id, m)}
-                      onCancel={() => setPayingOrderId(null)}
-                      error={payErrors[order.id]}
-                    />
-                  ) : (
-                    <div className="w-actions">
-                      <button
-                        className="w-action-btn pay"
-                        onClick={() => setPayingOrderId(order.id)}
-                      >
-                        Mark paid
-                      </button>
+      {/* ── SERVED tab ── */}
+      {activeTab === 'unpaid' && (() => {
+        const unpaid = servedOrders.filter(o => !o.is_paid);
+        const paid   = servedOrders.filter(o =>  o.is_paid);
+        return (
+          <div className="w-col w-col-orders">
+            {servedOrders.length === 0 ? (
+              <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>Nothing served yet tonight</p>
+            ) : (
+              <>
+                {/* Unpaid first */}
+                {unpaid.length > 0 && (
+                  <>
+                    <div className="w-col-head">
+                      <span className="w-col-title">Unpaid</span>
+                      <span className="w-col-count has-items">{unpaid.length}</span>
                     </div>
-                  )}
-                </div>
-              );
-            })}
+                    <div className="w-col-body">
+                      {unpaid.map(order => {
+                        const isPicking = payingOrderId === order.id;
+                        return (
+                          <div key={order.id} className="w-card urgent">
+                            <div className="w-card-row" style={{ marginBottom: 6 }}>
+                              <span className="w-card-table">
+                                {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                              </span>
+                              <span className="w-history-time">{fmtTime(order.created_at)}</span>
+                            </div>
+                            <div className="w-items">
+                              {(order.order_items || []).map((item, idx) => (
+                                <div key={idx} className="w-item-row">
+                                  <span>{item.quantity}× {item.item_name}</span>
+                                  <span>{fmt(item.quantity * item.price)}</span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="w-item-total">{fmt(order.total)}</div>
+                            {payErrors[order.id] && (
+                              <p className="w-pay-error">{payErrors[order.id]}</p>
+                            )}
+                            {isPicking ? (
+                              <PaymentPicker
+                                onSelect={m => recordPayment(order.id, m)}
+                                onCancel={() => setPayingOrderId(null)}
+                                error={payErrors[order.id]}
+                              />
+                            ) : (
+                              <div className="w-actions">
+                                <button
+                                  className="w-action-btn pay"
+                                  onClick={() => setPayingOrderId(order.id)}
+                                >
+                                  Mark paid
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {/* Paid below */}
+                {paid.length > 0 && (
+                  <>
+                    <div className="w-col-head" style={{ marginTop: unpaid.length > 0 ? 16 : 0 }}>
+                      <span className="w-col-title">Paid</span>
+                      <span className="w-col-count">{paid.length}</span>
+                    </div>
+                    <div className="w-col-body">
+                      {paid.map(order => (
+                        <div key={order.id} className="w-card normal" style={{ opacity: 0.7 }}>
+                          <div className="w-card-row" style={{ marginBottom: 6 }}>
+                            <span className="w-card-table">
+                              {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                            </span>
+                            <span className="w-history-time">{fmtTime(order.created_at)}</span>
+                          </div>
+                          <div className="w-items">
+                            {(order.order_items || []).map((item, idx) => (
+                              <div key={idx} className="w-item-row">
+                                <span>{item.quantity}× {item.item_name}</span>
+                                <span>{fmt(item.quantity * item.price)}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="w-item-total" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span>{fmt(order.total)}</span>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--w-green)', textTransform: 'uppercase' as const, letterSpacing: '0.06em' }}>
+                              {order.payment_method ?? 'Paid'}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ── Shift view ── */}
       {activeTab === 'shift' && (

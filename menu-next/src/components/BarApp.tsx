@@ -349,7 +349,7 @@ export default function BarApp() {
   useEffect(() => {
     if (phase !== 'live' || !restaurantId) return;
     (async () => {
-      const { data } = await db.from('staff').select('id, name').eq('restaurant_id', restaurantId);
+      const { data } = await db.from('staff_public').select('id, name');
       const map: Record<string, string> = {};
       for (const s of data ?? []) map[s.id] = s.name;
       setStaffNames(map);
@@ -957,7 +957,7 @@ export default function BarApp() {
           )}
           <button style={S.themeBtn} onClick={toggleTheme} aria-label="Toggle theme">☀︎</button>
           <button style={S.ledgerBtn} onClick={openLedger}>
-            Ledger
+            Waiters owing you
           </button>
           <button
             style={S.counterBtn}
@@ -1286,7 +1286,7 @@ export default function BarApp() {
 
           <div style={S.ledgerHeader}>
             <div>
-              <div style={S.ledgerTitle}>Bar Ledger</div>
+              <div style={S.ledgerTitle}>Waiters owing you</div>
               <div style={{ color: 'var(--w-muted)', fontSize: 13, marginTop: 2 }}>{restaurantName}</div>
             </div>
             <button style={S.ledgerClose} onClick={() => setLedgerOpen(false)}>Close</button>
@@ -1317,12 +1317,78 @@ export default function BarApp() {
               <div style={S.ledgerEmpty}>Nothing recorded yet for this day</div>
             ) : (
               <>
-                {/* ── Section 1: Counter sales ─────────────────────────── */}
+                {/* ── Section 1: Waiter collections (primary) ───────────── */}
                 <div style={{ marginBottom: 24 }}>
-                  <div style={{ color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
-                    Counter sales — bar&apos;s own
-                  </div>
-                  {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) ? (
+                  {ledgerRows.length === 0 ? (
+                    <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '12px 0' }}>No waiter collections yet</div>
+                  ) : (
+                    ledgerRows.map(row => {
+                      const isExpanded = expandedWaiter === row.collected_by_id;
+                      return (
+                        <div key={row.collected_by_id}>
+                          <div
+                            style={S.ledgerRow}
+                            onClick={() => {
+                              if (isExpanded) {
+                                setExpandedWaiter(null);
+                              } else {
+                                setExpandedWaiter(row.collected_by_id);
+                                loadDetail(row.collected_by_id, ledgerDay);
+                              }
+                            }}
+                          >
+                            <div>
+                              <div style={S.ledgerRowName}>{row.waiter_name}</div>
+                              <div style={S.ledgerRowMeta}>{row.bottles} item{row.bottles !== 1 ? 's' : ''} · tap for breakdown</div>
+                            </div>
+                            <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
+                          </div>
+
+                          {isExpanded && (
+                            <div style={S.ledgerDetailBlock}>
+                              {expandedLoading ? (
+                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                              ) : expandedDetail.length === 0 ? (
+                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
+                              ) : (
+                                <>
+                                  {expandedDetail.map((d, i) => (
+                                    <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
+                                      <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
+                                      <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                      <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                      <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
+                                      <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                                    </div>
+                                  ))}
+                                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 16px', borderTop: '1px solid var(--w-border-hi)' }}>
+                                    <span style={{ color: 'var(--w-muted)', fontSize: 13, fontWeight: 600 }}>Total</span>
+                                    <span style={{ color: 'var(--w-text)', fontSize: 15, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>{fmtNaira(Number(row.total_owed))}</span>
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+
+                  {/* Total owed */}
+                  {ledgerRows.length > 0 && (
+                    <div style={S.ledgerTotal}>
+                      <span style={S.ledgerTotalLabel}>Total owed to bar</span>
+                      <span style={S.ledgerTotalAmount}>{fmtNaira(totalLedgerOwed)}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* ── Section 2: Counter sales ──────────────────────────── */}
+                {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) && (
+                  <div style={{ borderTop: '1px solid var(--w-border)', paddingTop: 20 }}>
+                    <div style={{ color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
+                      Counter sales — bar&apos;s own
+                    </div>
                     <div>
                       <div
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--w-bar)', borderRadius: counterExpanded ? '12px 12px 0 0' : 12, padding: '18px 20px', cursor: 'pointer' }}
@@ -1337,7 +1403,7 @@ export default function BarApp() {
                       >
                         <div>
                           <div style={{ color: 'var(--w-text)', fontSize: 20, fontWeight: 800 }}>Counter</div>
-                          <div style={{ color: 'var(--w-muted)', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'tap to expand'}</div>
+                          <div style={{ color: 'var(--w-muted)', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} · {counterExpanded ? 'collapse' : 'tap to expand'}</div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{ color: 'var(--w-text)', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
@@ -1364,74 +1430,8 @@ export default function BarApp() {
                         </div>
                       )}
                     </div>
-                  ) : (
-                    <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '12px 0' }}>No counter sales yet</div>
-                  )}
-                </div>
-
-                {/* ── Section 2: Waiter collections ─────────────────────── */}
-                <div>
-                  <div style={{ color: 'var(--w-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, marginBottom: 10 }}>
-                    Waiter collections — owed to the bar
                   </div>
-
-                  {ledgerRows.length === 0 ? (
-                    <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '12px 0' }}>No collections recorded yet</div>
-                  ) : (
-                    ledgerRows.map(row => {
-                      const isExpanded = expandedWaiter === row.collected_by_id;
-                      return (
-                        <div key={row.collected_by_id}>
-                          <div
-                            style={S.ledgerRow}
-                            onClick={() => {
-                              if (isExpanded) {
-                                setExpandedWaiter(null);
-                              } else {
-                                setExpandedWaiter(row.collected_by_id);
-                                loadDetail(row.collected_by_id, ledgerDay);
-                              }
-                            }}
-                          >
-                            <div>
-                              <div style={S.ledgerRowName}>{row.waiter_name}</div>
-                              <div style={S.ledgerRowMeta}>{row.bottles} item{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
-                            </div>
-                            <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
-                          </div>
-
-                          {isExpanded && (
-                            <div style={S.ledgerDetailBlock}>
-                              {expandedLoading ? (
-                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
-                              ) : expandedDetail.length === 0 ? (
-                                <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No bar items found</div>
-                              ) : (
-                                expandedDetail.map((d, i) => (
-                                  <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < expandedDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
-                                    <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
-                                    <div style={S.ledgerDetailName}>{d.drink_name}</div>
-                                    <div style={S.ledgerDetailQty}>{d.qty}×</div>
-                                    <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
-                                    <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
-                                  </div>
-                                ))
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
-
-                  {/* Waiter section total */}
-                  {ledgerRows.length > 0 && (
-                    <div style={S.ledgerTotal}>
-                      <span style={S.ledgerTotalLabel}>Total owed to bar</span>
-                      <span style={S.ledgerTotalAmount}>{fmtNaira(totalLedgerOwed)}</span>
-                    </div>
-                  )}
-                </div>
+                )}
 
               </>
             )}
