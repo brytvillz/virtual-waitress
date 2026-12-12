@@ -70,6 +70,16 @@ Deno.serve(async (req) => {
 
     // Plan is taken from the primary (first) restaurant.
     const primary = ownedRestaurants[0] as Record<string, unknown>;
+
+    // Resolve the owner's display name from their staff row on the primary
+    // venue — that is the name they set when they signed up.
+    const { data: ownerStaff } = await supabase
+      .from("staff")
+      .select("name")
+      .eq("id", user.id)
+      .eq("restaurant_id", primary.id as string)
+      .maybeSingle();
+    const ownerName = (ownerStaff?.name as string | null) ?? restaurant_name.trim();
     const plan = (primary.plan_status === "active") ? ((primary.plan as string) || "free") : "free";
 
     // Pro has no location limit. Free and growth are capped at 1.
@@ -129,6 +139,29 @@ Deno.serve(async (req) => {
 
     if (insertErr || !newRestaurant) {
       throw new Error(insertErr?.message ?? "Restaurant insert returned no row");
+    }
+
+    // Create the owner's staff row for the new venue.
+    // Without this, the owner has no staff record here and all RLS helpers
+    // that check staff membership (owns_restaurant, current_staff_role, etc.)
+    // will fail silently for this venue.
+    //
+    // Diagnostic query to find existing venues missing this row:
+    //   SELECT r.id, r.name
+    //   FROM restaurants r
+    //   WHERE NOT EXISTS (
+    //     SELECT 1 FROM staff s
+    //     WHERE s.id = r.owner_id AND s.restaurant_id = r.id
+    //   );
+    const { error: staffErr } = await supabase
+      .from("staff")
+      .insert({ id: user.id, restaurant_id: newRestaurant.id, name: ownerName, role: "manager" });
+
+    if (staffErr) {
+      // Roll back the restaurant to leave a clean state.
+      await supabase.from("restaurants").delete().eq("id", newRestaurant.id);
+      console.error("add-location: staff insert failed, rolled back restaurant:", staffErr.message);
+      throw new Error("Failed to create staff record for new venue.");
     }
 
     return new Response(JSON.stringify({ restaurant: newRestaurant }), {
