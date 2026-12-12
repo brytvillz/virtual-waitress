@@ -39,14 +39,19 @@ export default function LedgerPage() {
   const [counterSales, setCounterSales]     = useState<CounterSales | null>(null);
   const [rows, setRows]                     = useState<LedgerRow[]>([]);
   const [loading, setLoading]               = useState(false);
-  const [expandedId, setExpandedId]         = useState<string | null>(null);
-  const [detail, setDetail]                 = useState<DetailRow[]>([]);
-  const [detailLoading, setDetailLoading]   = useState(false);
+  const [expandedId, setExpandedId]                   = useState<string | null>(null);
+  const [detail, setDetail]                           = useState<DetailRow[]>([]);
+  const [detailLoading, setDetailLoading]             = useState(false);
+  const [counterExpanded, setCounterExpanded]         = useState(false);
+  const [counterDetail, setCounterDetail]             = useState<DetailRow[]>([]);
+  const [counterDetailLoading, setCounterDetailLoading] = useState(false);
 
   const load = useCallback(async (restaurantId: string, d: string) => {
     setLoading(true);
     setExpandedId(null);
     setDetail([]);
+    setCounterExpanded(false);
+    setCounterDetail([]);
     setCounterSales(null);
     const supabase = createClient();
     const [{ data: ledger }, { data: counter }] = await Promise.all([
@@ -75,6 +80,18 @@ export default function LedgerPage() {
     });
     setDetail((data ?? []) as DetailRow[]);
     setDetailLoading(false);
+  }
+
+  async function loadCounterDetail() {
+    if (!restaurant?.id) return;
+    setCounterDetailLoading(true);
+    const supabase = createClient();
+    const { data } = await supabase.rpc('counter_sales_detail', {
+      p_restaurant_id: restaurant.id,
+      p_business_day: day,
+    });
+    setCounterDetail((data ?? []) as DetailRow[]);
+    setCounterDetailLoading(false);
   }
 
   const totalOwed = rows.reduce((s, r) => s + Number(r.total_owed), 0);
@@ -138,24 +155,87 @@ export default function LedgerPage() {
               Counter sales — bar&apos;s own
             </div>
             {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) ? (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                background: '#111',
-                border: '1px solid #1f1f1f',
-                borderRadius: 12,
-                padding: '20px 24px',
-              }}>
-                <div>
-                  <div style={{ color: '#F0EDE8', fontSize: 18, fontWeight: 700 }}>Counter</div>
-                  <div style={{ color: '#6B6570', fontSize: 14, marginTop: 4 }}>
-                    {counterSales.bottles} bottle{counterSales.bottles !== 1 ? 's' : ''} sold over the counter
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: '#111',
+                    border: '1px solid #1f1f1f',
+                    borderBottom: counterExpanded ? 'none' : '1px solid #1f1f1f',
+                    borderRadius: counterExpanded ? '12px 12px 0 0' : 12,
+                    padding: '20px 24px',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => {
+                    if (counterExpanded) {
+                      setCounterExpanded(false);
+                    } else {
+                      setCounterExpanded(true);
+                      loadCounterDetail();
+                    }
+                  }}
+                >
+                  <div>
+                    <div style={{ color: '#F0EDE8', fontSize: 18, fontWeight: 700 }}>Counter</div>
+                    <div style={{ color: '#6B6570', fontSize: 14, marginTop: 4 }}>
+                      {counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'click to expand'}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
+                    <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
+                      {fmtNaira(counterSales.total)}
+                    </div>
+                    <span style={{ color: '#444', fontSize: 12 }}>{counterExpanded ? '▲' : '▼'}</span>
                   </div>
                 </div>
-                <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
-                  {fmtNaira(counterSales.total)}
-                </div>
+                {counterExpanded && (
+                  <div style={{ background: '#0e0e0e', border: '1px solid #1f1f1f', borderTop: 'none', borderRadius: '0 0 12px 12px', overflow: 'hidden' }}>
+                    {counterDetailLoading ? (
+                      <div style={{ color: '#555', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                    ) : counterDetail.length === 0 ? (
+                      <div style={{ color: '#444', fontSize: 13, textAlign: 'center', padding: '20px 0' }}>No items found</div>
+                    ) : (
+                      <>
+                        <div style={{
+                          display: 'grid',
+                          gridTemplateColumns: '56px 1fr 40px 100px 100px',
+                          padding: '8px 16px',
+                          borderBottom: '1px solid #1f1f1f',
+                          gap: 8,
+                        }}>
+                          {(['Tab', 'Item', 'Qty', 'Unit', 'Total'] as const).map(h => (
+                            <div key={h} style={{ color: '#444', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, textAlign: (h === 'Unit' || h === 'Total') ? 'right' as const : 'left' as const }}>
+                              {h}
+                            </div>
+                          ))}
+                        </div>
+                        {counterDetail.map((d, i) => (
+                          <div
+                            key={i}
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '56px 1fr 40px 100px 100px',
+                              padding: '10px 16px',
+                              borderBottom: i < counterDetail.length - 1 ? '1px solid #161616' : 'none',
+                              gap: 8,
+                              alignItems: 'center',
+                            }}
+                          >
+                            <div style={{ color: '#6B6570', fontSize: 13, fontWeight: 700 }}>
+                              {d.tab_number != null ? `T${d.tab_number}` : '—'}
+                            </div>
+                            <div style={{ color: '#c4bec9', fontSize: 14, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' }}>{d.drink_name}</div>
+                            <div style={{ color: '#F0EDE8', fontSize: 14, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
+                            <div style={{ color: '#6B6570', fontSize: 13, textAlign: 'right' as const }}>{fmtNaira(d.unit_price)}</div>
+                            <div style={{ color: '#F0EDE8', fontSize: 14, fontWeight: 700, textAlign: 'right' as const }}>{fmtNaira(Number(d.line_total))}</div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <p style={{ color: '#444', fontSize: 14 }}>No counter sales for this day</p>
@@ -198,7 +278,7 @@ export default function LedgerPage() {
                         <div>
                           <div style={{ color: '#F0EDE8', fontSize: 17, fontWeight: 700 }}>{row.waiter_name}</div>
                           <div style={{ color: '#6B6570', fontSize: 13, marginTop: 2 }}>
-                            {row.bottles} bottle{row.bottles !== 1 ? 's' : ''} · {isExpanded ? 'collapse' : 'click to expand'}
+                            {row.bottles} item{row.bottles !== 1 ? 's' : ''} · {isExpanded ? 'collapse' : 'click to expand'}
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
@@ -224,7 +304,7 @@ export default function LedgerPage() {
                                 borderBottom: '1px solid #1f1f1f',
                                 gap: 8,
                               }}>
-                                {(['Tab', 'Drink', 'Qty', 'Unit', 'Total'] as const).map(h => (
+                                {(['Tab', 'Item', 'Qty', 'Unit', 'Total'] as const).map(h => (
                                   <div key={h} style={{ color: '#444', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' as const, textAlign: (h === 'Unit' || h === 'Total') ? 'right' as const : 'left' as const }}>
                                     {h}
                                   </div>

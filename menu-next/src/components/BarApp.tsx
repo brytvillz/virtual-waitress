@@ -285,6 +285,9 @@ export default function BarApp() {
   const [expandedWaiter, setExpandedWaiter] = useState<string | null>(null);
   const [expandedDetail, setExpandedDetail] = useState<DetailRow[]>([]);
   const [expandedLoading, setExpandedLoading] = useState(false);
+  const [counterExpanded, setCounterExpanded]           = useState(false);
+  const [counterDetail, setCounterDetail]               = useState<DetailRow[]>([]);
+  const [counterDetailLoading, setCounterDetailLoading] = useState(false);
 
   const rtRef            = useRef<ReturnType<typeof db.channel> | null>(null);
   const prevCountRef     = useRef(0);
@@ -721,6 +724,8 @@ export default function BarApp() {
     setLedgerLoading(true);
     setExpandedWaiter(null);
     setExpandedDetail([]);
+    setCounterExpanded(false);
+    setCounterDetail([]);
     setCounterSales(null);
     try {
       const [{ data: rows }, { data: counter }] = await Promise.all([
@@ -747,6 +752,20 @@ export default function BarApp() {
       setExpandedDetail((data ?? []) as DetailRow[]);
     } finally {
       setExpandedLoading(false);
+    }
+  }
+
+  async function loadCounterDetail(day: string) {
+    if (!restaurantId) return;
+    setCounterDetailLoading(true);
+    try {
+      const { data } = await db.rpc('counter_sales_detail', {
+        p_restaurant_id: restaurantId,
+        p_business_day: day,
+      });
+      setCounterDetail((data ?? []) as DetailRow[]);
+    } finally {
+      setCounterDetailLoading(false);
     }
   }
 
@@ -1269,12 +1288,46 @@ export default function BarApp() {
                     Counter sales — bar&apos;s own
                   </div>
                   {counterSales && (counterSales.bottles > 0 || counterSales.total > 0) ? (
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111', borderRadius: 12, padding: '18px 20px' }}>
-                      <div>
-                        <div style={{ color: '#F0EDE8', fontSize: 20, fontWeight: 800 }}>Counter</div>
-                        <div style={{ color: '#6B6570', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} bottle{counterSales.bottles !== 1 ? 's' : ''} sold over the counter</div>
+                    <div>
+                      <div
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#111', borderRadius: counterExpanded ? '12px 12px 0 0' : 12, padding: '18px 20px', cursor: 'pointer' }}
+                        onClick={() => {
+                          if (counterExpanded) {
+                            setCounterExpanded(false);
+                          } else {
+                            setCounterExpanded(true);
+                            loadCounterDetail(ledgerDay);
+                          }
+                        }}
+                      >
+                        <div>
+                          <div style={{ color: '#F0EDE8', fontSize: 20, fontWeight: 800 }}>Counter</div>
+                          <div style={{ color: '#6B6570', fontSize: 14, marginTop: 3 }}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'tap to expand'}</div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
+                          <span style={{ color: '#444', fontSize: 12 }}>{counterExpanded ? '▲' : '▼'}</span>
+                        </div>
                       </div>
-                      <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>{fmtNaira(counterSales.total)}</div>
+                      {counterExpanded && (
+                        <div style={{ ...S.ledgerDetailBlock, borderRadius: '0 0 12px 12px', borderTop: '1px solid #1a1a1a' }}>
+                          {counterDetailLoading ? (
+                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
+                          ) : counterDetail.length === 0 ? (
+                            <div style={{ color: '#555', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No items found</div>
+                          ) : (
+                            counterDetail.map((d, i) => (
+                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < counterDetail.length - 1 ? '1px solid #1a1a1a' : 'none' }}>
+                                <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
+                                <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
+                                <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div style={{ color: '#333', fontSize: 15, padding: '12px 0' }}>No counter sales yet</div>
@@ -1307,7 +1360,7 @@ export default function BarApp() {
                           >
                             <div>
                               <div style={S.ledgerRowName}>{row.waiter_name}</div>
-                              <div style={S.ledgerRowMeta}>{row.bottles} bottle{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
+                              <div style={S.ledgerRowMeta}>{row.bottles} item{row.bottles !== 1 ? 's' : ''} · tap to expand</div>
                             </div>
                             <div style={S.ledgerRowAmount}>{fmtNaira(Number(row.total_owed))}</div>
                           </div>
