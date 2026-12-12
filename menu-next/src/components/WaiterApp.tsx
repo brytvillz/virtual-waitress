@@ -450,6 +450,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [cancelOther, setCancelOther] = useState('');
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
   const [cancelErr, setCancelErr] = useState<string | null>(null);
+  const [windowError, setWindowError] = useState(false);
 
   const ridRef     = useRef<string | null>(null);
   const othersRef  = useRef<Set<number>>(new Set());
@@ -529,8 +530,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       const newWin: DayWindow = { starts_at: rawWin.starts_at, ends_at: rawWin.ends_at, assigned_date };
       windowRef.current = newWin;
       setDayWindow(newWin);
+      setWindowError(false);
     } else {
-      assigned_date = fallbackTodayDate();
+      // RPC failed — do not fall back to the browser date; a silent wrong date
+      // corrupts every query. Surface the error and wait for a retry.
+      setWindowError(true);
+      return;
     }
 
     const { data } = await db
@@ -549,12 +554,14 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   }
 
   async function fetchOrders(rid: string) {
+    // windowRef must be set before this runs; if the RPC failed, windowError
+    // is showing and the waiter cannot act until they retry.
+    if (!windowRef.current) return;
     let q = db.from('orders')
       .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
       .eq('restaurant_id', rid).in('status', ['pending', 'preparing', 'ready'])
       .neq('source', 'counter')
-      // business_day scopes to tonight — prevents orders from previous nights reappearing
-      .eq('business_day', windowRef.current?.assigned_date ?? fallbackTodayDate())
+      .eq('business_day', windowRef.current.assigned_date)
       .order('created_at', { ascending: true });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
@@ -1298,6 +1305,30 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </div>
         ))}
       </div>
+
+      {/* Business-day window error — blocks the UI; waiter must retry */}
+      {windowError && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'var(--w-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '32px 24px', textAlign: 'center' }}>
+          <div style={{ fontSize: 15, color: 'var(--w-text)', marginBottom: 20, lineHeight: 1.6, maxWidth: 320 }}>
+            Could not load tonight&rsquo;s shift. Check your connection and try again.
+          </div>
+          <button
+            className="w-btn-primary"
+            style={{ minWidth: 120 }}
+            onClick={async () => {
+              const rid = ridRef.current;
+              if (!rid) return;
+              await loadAssignments(rid);
+              if (windowRef.current) {
+                fetchOrders(rid);
+                fetchServed(rid);
+              }
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Push notification warning */}
       {(pushStatus === 'denied' || pushStatus === 'unsupported') && !pushBannerDismissed && (
