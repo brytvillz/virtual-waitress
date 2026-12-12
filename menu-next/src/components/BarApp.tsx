@@ -308,6 +308,9 @@ export default function BarApp() {
   const cleanupRef       = useRef<(() => void) | null>(null);
   const counterSavingRef = useRef(false);
   const undoTimerRef     = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bizDayRef        = useRef<string>('');
+  const restaurantIdRef  = useRef<string>('');
+  const tzRef            = useRef<string>('');
 
   // Clock tick for elapsed times
   useEffect(() => {
@@ -322,7 +325,7 @@ export default function BarApp() {
       if (!session) { setPhase('pair'); return; }
       const { data: device } = await db
         .from('devices')
-        .select('id, name, restaurant_id, revoked_at, station_type, restaurants(name)')
+        .select('id, name, restaurant_id, revoked_at, station_type, restaurants(name, timezone)')
         .eq('auth_user_id', session.user.id)
         .maybeSingle();
       if (!device || device.revoked_at) {
@@ -336,6 +339,10 @@ export default function BarApp() {
       setRestaurantName((device.restaurants as any)?.name ?? '');
       setDeviceName(device.name ?? '');
       setStationType(device.station_type ?? '');
+      restaurantIdRef.current = device.restaurant_id;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tzRef.current = (device.restaurants as any)?.timezone ?? '';
+      await loadBusinessDay(device.restaurant_id);
       setPhase('live');
     })();
   }, []);
@@ -373,7 +380,7 @@ export default function BarApp() {
       db.from('orders')
         .select('id, table_number, source, status, created_at, ordered_by, handled_by')
         .eq('status', 'pending')
-        .eq('business_day', todayDate())
+        .eq('business_day', bizDayRef.current)
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -427,7 +434,7 @@ export default function BarApp() {
         .in('status', ['ready', 'served'])
         .neq('source', 'counter')
         .is('collected_at', null)
-        .eq('business_day', todayDate())
+        .eq('business_day', bizDayRef.current)
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -455,7 +462,7 @@ export default function BarApp() {
         .select('id, table_number, source, status, created_at, ordered_by')
         .eq('status', 'ready')
         .eq('source', 'counter')
-        .eq('business_day', todayDate())
+        .eq('business_day', bizDayRef.current)
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
@@ -476,7 +483,7 @@ export default function BarApp() {
 
   async function refreshLedgerRows() {
     if (!restaurantId) return;
-    const day = todayDate();
+    const day = bizDayRef.current;
     const [{ data: rows }, { data: counter }] = await Promise.all([
       db.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: day }),
       db.rpc('venue_counter_sales', { p_restaurant_id: restaurantId, p_business_day: day }),
@@ -486,6 +493,19 @@ export default function BarApp() {
     setCounterSales(c ? { bottles: Number(c.bottles), total: Number(c.total) } : null);
   }
 
+  async function loadBusinessDay(rid: string) {
+    const { data } = await db.rpc('business_day_window', { p_restaurant_id: rid });
+    const win = (Array.isArray(data) ? data[0] : data) as { starts_at?: string } | null;
+    if (win?.starts_at) {
+      const tz = tzRef.current;
+      const d = tz
+        ? new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(win.starts_at))
+        : win.starts_at.slice(0, 10);
+      bizDayRef.current = d;
+      setLedgerDay(d);
+    }
+  }
+
   function startLive() {
     loadOrders();
     loadReadyOrders();
@@ -493,7 +513,8 @@ export default function BarApp() {
     loadRecentReady();
     refreshLedgerRows();
 
-    const pollIv = setInterval(() => {
+    const pollIv = setInterval(async () => {
+      if (restaurantIdRef.current) await loadBusinessDay(restaurantIdRef.current);
       loadOrders();
       loadReadyOrders();
       loadCounterReady();
@@ -501,6 +522,7 @@ export default function BarApp() {
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
+        if (restaurantIdRef.current) loadBusinessDay(restaurantIdRef.current);
         loadOrders();
         loadReadyOrders();
         loadCounterReady();
@@ -829,7 +851,7 @@ export default function BarApp() {
   }
 
   function openLedger() {
-    const day = todayDate();
+    const day = bizDayRef.current;
     setLedgerDay(day);
     setLedgerOpen(true);
     loadLedger(day);
@@ -1357,7 +1379,7 @@ export default function BarApp() {
                 type="date"
                 style={S.ledgerDateInput}
                 value={ledgerDay}
-                max={todayDate()}
+                max={bizDayRef.current}
                 onChange={e => {
                   const d = e.target.value;
                   if (!d) return;
