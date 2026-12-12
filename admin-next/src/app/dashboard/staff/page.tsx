@@ -342,8 +342,8 @@ export default function StaffPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Staff</h1>
-          <p className="text-[#877F8D] text-sm mt-1">
+          <h1 className="text-foreground text-2xl font-bold tracking-tight">Staff</h1>
+          <p className="text-ad-muted text-sm mt-1">
             {waiters.length} waiter{waiters.length !== 1 ? 's' : ''} · {managers.length} manager{managers.length !== 1 ? 's' : ''}{removedWaiters.length > 0 ? ` · ${removedWaiters.length} past` : ''}
           </p>
         </div>
@@ -359,18 +359,18 @@ export default function StaffPage() {
       {restaurant.slug && (() => {
         const waiterUrl = `${APP_ORIGIN}/${restaurant.slug}/waiter`;
         return (
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-6">
-            <p className="text-[#F0EDE8] text-sm font-semibold mb-1">How waiters log in</p>
-            <p className="text-[#877F8D] text-xs mb-4 leading-relaxed">
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5 mb-6">
+            <p className="text-foreground text-sm font-semibold mb-1">How waiters log in</p>
+            <p className="text-ad-muted text-xs mb-4 leading-relaxed">
               Share the link below with your waiter. They open it on their phone and enter the code you give them — that&apos;s it.
             </p>
-            <div className="flex items-center gap-3 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-2.5 flex-wrap">
-              <span className="text-[#4a4a4a] text-xs shrink-0">Waiter link:</span>
+            <div className="flex items-center gap-3 bg-ad-surface border border-[var(--ad-border)] rounded-xl px-4 py-2.5 flex-wrap">
+              <span className="text-ad-faint text-xs shrink-0">Waiter link:</span>
               <a
                 href={waiterUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#9a9098] text-xs hover:text-[#F0EDE8] transition-colors flex-1 truncate"
+                className="text-ad-muted text-xs hover:text-foreground transition-colors flex-1 truncate"
               >
                 {waiterUrl}
               </a>
@@ -388,7 +388,7 @@ export default function StaffPage() {
           <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 mb-6">
             <div className="flex items-start justify-between gap-4 mb-4">
               <p className="text-emerald-400 text-sm font-semibold">Waiter created — {newWaiter.name}</p>
-              <button onClick={() => setNewWaiter(null)} className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors shrink-0 p-1">
+              <button onClick={() => setNewWaiter(null)} className="text-ad-faint hover:text-ad-muted transition-colors shrink-0 p-1">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -396,12 +396,12 @@ export default function StaffPage() {
             </div>
             <div className="flex flex-col gap-2 mb-4">
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#877F8D] text-xs shrink-0">Login link:</span>
-                <span className="text-[#9a9098] text-xs flex-1 truncate">{waiterUrl}</span>
+                <span className="text-ad-muted text-xs shrink-0">Login link:</span>
+                <span className="text-ad-muted text-xs flex-1 truncate">{waiterUrl}</span>
               </div>
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#877F8D] text-xs shrink-0">Code:</span>
-                <span className="text-[#F0EDE8] font-mono font-bold text-sm flex-1">{newWaiter.access_code}</span>
+                <span className="text-ad-muted text-xs shrink-0">Code:</span>
+                <span className="text-foreground font-mono font-bold text-sm flex-1">{newWaiter.access_code}</span>
                 <CopyButton text={newWaiter.access_code} />
               </div>
             </div>
@@ -418,7 +418,7 @@ export default function StaffPage() {
           <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 mb-6">
             <div className="flex items-start justify-between gap-4 mb-4">
               <p className="text-emerald-400 text-sm font-semibold">Reactivated — {reactivatedWaiter.name}</p>
-              <button onClick={() => setReactivatedWaiter(null)} className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors shrink-0 p-1">
+              <button onClick={() => setReactivatedWaiter(null)} className="text-ad-faint hover:text-ad-muted transition-colors shrink-0 p-1">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                 </svg>
@@ -426,12 +426,12 @@ export default function StaffPage() {
             </div>
             <div className="flex flex-col gap-2 mb-4">
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#877F8D] text-xs shrink-0">Login link:</span>
-                <span className="text-[#9a9098] text-xs flex-1 truncate">{waiterUrl}</span>
+                <span className="text-ad-muted text-xs shrink-0">Login link:</span>
+                <span className="text-ad-muted text-xs flex-1 truncate">{waiterUrl}</span>
               </div>
               <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
-                <span className="text-[#877F8D] text-xs shrink-0">New code:</span>
-                <span className="text-[#F0EDE8] font-mono font-bold text-sm flex-1">{reactivatedWaiter.access_code}</span>
+                <span className="text-ad-muted text-xs shrink-0">New code:</span>
+                <span className="text-foreground font-mono font-bold text-sm flex-1">{reactivatedWaiter.access_code}</span>
                 <CopyButton text={reactivatedWaiter.access_code} />
               </div>
             </div>
@@ -441,17 +441,17 @@ export default function StaffPage() {
       })()}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+        <div className="flex items-center gap-2 text-ad-muted text-sm">
           <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading staff…
         </div>
       ) : staff.length === 0 ? (
-        <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-12 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#1f1f1f] flex items-center justify-center">
+        <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-12 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
-          <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">No staff yet</h2>
-          <p className="text-[#877F8D] text-sm mb-6">Add waiters and share their login code.</p>
+          <h2 className="text-foreground text-lg font-semibold mb-2">No staff yet</h2>
+          <p className="text-ad-muted text-sm mb-6">Add waiters and share their login code.</p>
           <button
             onClick={() => setModalOpen(true)}
             className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
@@ -488,11 +488,11 @@ export default function StaffPage() {
             const confirmingRemove = confirmRemove === member.id;
             const eligibility = removeEligibility[member.id];
             return (
-              <div key={member.id} className={`border rounded-2xl p-5 ${isSuspended ? 'bg-[#111] border-white/[0.03] opacity-60' : 'bg-[#161616] border-white/[0.06]'}`}>
+              <div key={member.id} className={`border rounded-2xl p-5 ${isSuspended ? 'bg-ad-surface border-[var(--ad-border)] opacity-60' : 'bg-ad-surface border-[var(--ad-border)]'}`}>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
                     <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isSuspended ? 'bg-white/[0.04]' : 'bg-brand/15'}`}>
-                      <span className={`text-sm font-bold ${isSuspended ? 'text-[#555]' : 'text-brand'}`}>
+                      <span className={`text-sm font-bold ${isSuspended ? 'text-ad-faint' : 'text-brand'}`}>
                         {(member.name || '?')[0].toUpperCase()}
                       </span>
                     </div>
@@ -507,7 +507,7 @@ export default function StaffPage() {
                             value={editNameValue}
                             onChange={e => setEditNameValue(e.target.value)}
                             autoFocus
-                            className="bg-[#111] border border-brand/40 rounded-lg px-2.5 py-1 text-[#F0EDE8] text-sm font-semibold outline-none focus:border-brand/70 transition-colors w-36"
+                            className="bg-ad-surface border border-brand/40 rounded-lg px-2.5 py-1 text-foreground text-sm font-semibold outline-none focus:border-brand/70 transition-colors w-36"
                           />
                           <button
                             type="submit"
@@ -519,19 +519,19 @@ export default function StaffPage() {
                           <button
                             type="button"
                             onClick={() => { setEditingNameId(null); setEditNameError(''); }}
-                            className="text-[#877F8D] text-xs px-1.5 py-1 rounded-lg hover:text-[#9a9098] transition-colors"
+                            className="text-ad-muted text-xs px-1.5 py-1 rounded-lg hover:text-ad-muted transition-colors"
                           >
                             ✕
                           </button>
                         </form>
                       ) : (
                         <div className="flex items-center gap-1.5">
-                          <span className={`text-sm font-semibold ${isSuspended ? 'text-[#555]' : 'text-[#F0EDE8]'}`}>
+                          <span className={`text-sm font-semibold ${isSuspended ? 'text-ad-faint' : 'text-foreground'}`}>
                             {member.name || 'Unnamed'}
                           </span>
                           <button
                             onClick={() => { setEditingNameId(member.id); setEditNameValue(member.name); setEditNameError(''); }}
-                            className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-0.5"
+                            className="text-ad-faint hover:text-ad-muted transition-colors p-0.5"
                             title="Edit name"
                           >
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -545,7 +545,7 @@ export default function StaffPage() {
                         <p className="text-[#ff6b6b] text-xs mt-1">{editNameError}</p>
                       )}
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-[#555]' : 'bg-brand/10 text-brand'}`}>
+                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-ad-faint' : 'bg-brand/10 text-brand'}`}>
                           waiter
                         </span>
                         {isSuspended && (
@@ -560,21 +560,21 @@ export default function StaffPage() {
                   <div className="shrink-0 flex flex-col items-end gap-2">
                     <Link
                       href={`/dashboard/staff/${member.id}`}
-                      className="text-xs font-semibold text-[#9a9098] hover:text-[#F0EDE8] border border-white/[0.08] hover:bg-white/[0.04] px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
+                      className="text-xs font-semibold text-ad-muted hover:text-foreground border border-[var(--ad-border-hi)] hover:bg-[var(--ad-hover)] px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap"
                     >
                       View report →
                     </Link>
                     {!isSuspended && (
                       <div className="text-right">
-                        <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(stats.revenue)}</p>
-                        <p className="text-[#877F8D] text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
+                        <p className="text-foreground text-sm font-semibold">{fmt(stats.revenue)}</p>
+                        <p className="text-ad-muted text-xs">{stats.orders} order{stats.orders !== 1 ? 's' : ''} today</p>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {!isSuspended && SHOW_TABLES && (
-                  <p className="text-[#877F8D] text-xs mb-3">
+                  <p className="text-ad-muted text-xs mb-3">
                     {tables.length
                       ? 'Tables today: ' + tables.join(', ')
                       : 'No tables assigned today'}
@@ -585,13 +585,13 @@ export default function StaffPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   {!isSuspended && (
                     <>
-                      <span className="bg-[#1f1f1f] border border-white/[0.08] text-[#F0EDE8] font-mono text-sm px-3 py-1.5 rounded-lg">
+                      <span className="bg-ad-surface-2 border border-[var(--ad-border-hi)] text-foreground font-mono text-sm px-3 py-1.5 rounded-lg">
                         {member.access_code ?? 'No code'}
                       </span>
                       {member.access_code && <CopyButton text={member.access_code} />}
                       <button
                         onClick={() => handleRegenCode(member.id)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white/[0.05] text-[#9a9098] border border-white/[0.08] hover:bg-white/[0.08] transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--ad-hover)] text-ad-muted border border-[var(--ad-border-hi)] hover:bg-[var(--ad-hover)] transition-colors"
                       >
                         ↺ New code
                       </button>
@@ -608,7 +608,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors"
                       >
                         Remove…
                       </button>
@@ -617,7 +617,7 @@ export default function StaffPage() {
 
                   {!isSuspended && confirming && !confirmingRemove && (
                     <div className="flex items-center gap-2 ml-auto flex-wrap">
-                      <span className="text-[#c4bec9] text-xs whitespace-nowrap">Suspend {member.name}?</span>
+                      <span className="text-ad-muted-hi text-xs whitespace-nowrap">Suspend {member.name}?</span>
                       <button
                         onClick={() => handleSuspend(member)}
                         disabled={!!suspending[member.id]}
@@ -627,7 +627,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => setConfirmSuspend(null)}
-                        className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
                       >
                         Cancel
                       </button>
@@ -644,7 +644,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-white/[0.08] text-[#877F8D] hover:text-[#9a9098] hover:bg-white/[0.05] transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors"
                       >
                         Remove…
                       </button>
@@ -653,7 +653,7 @@ export default function StaffPage() {
 
                   {isSuspended && confirmingReactivate && (
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[#c4bec9] text-xs whitespace-nowrap">Reactivate {member.name}?</span>
+                      <span className="text-ad-muted-hi text-xs whitespace-nowrap">Reactivate {member.name}?</span>
                       <button
                         onClick={() => handleReactivate(member)}
                         disabled={!!reactivating[member.id]}
@@ -663,7 +663,7 @@ export default function StaffPage() {
                       </button>
                       <button
                         onClick={() => setConfirmReactivate(null)}
-                        className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
                       >
                         Cancel
                       </button>
@@ -673,12 +673,12 @@ export default function StaffPage() {
 
                 {/* Remove confirm block */}
                 {confirmingRemove && (
-                  <div className="mt-3 border-t border-white/[0.06] pt-3">
+                  <div className="mt-3 border-t border-[var(--ad-border)] pt-3">
                     {eligibility === 'checking' ? (
-                      <p className="text-[#877F8D] text-xs">Checking records…</p>
+                      <p className="text-ad-muted text-xs">Checking records…</p>
                     ) : typeof eligibility === 'object' && eligibility.canDelete ? (
                       <>
-                        <p className="text-[#c4bec9] text-xs mb-2.5">
+                        <p className="text-ad-muted-hi text-xs mb-2.5">
                           Delete {member.name} permanently? This waiter has no past orders or records. Their account will be erased completely. This cannot be undone.
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -691,7 +691,7 @@ export default function StaffPage() {
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
                           >
                             Cancel
                           </button>
@@ -699,7 +699,7 @@ export default function StaffPage() {
                       </>
                     ) : (
                       <>
-                        <p className="text-[#c4bec9] text-xs mb-2.5">
+                        <p className="text-ad-muted-hi text-xs mb-2.5">
                           Remove {member.name}? They will lose access immediately and disappear from this list. Their past orders will stay in your records with their name attached. You can see them under Past staff below.
                         </p>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -712,7 +712,7 @@ export default function StaffPage() {
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
                           >
                             Cancel
                           </button>
@@ -727,15 +727,15 @@ export default function StaffPage() {
 
           {/* Managers */}
           {managers.map(member => (
-            <div key={member.id} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-white/[0.05] flex items-center justify-center shrink-0">
-                <span className="text-[#9a9098] text-sm font-bold">
+            <div key={member.id} className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-[var(--ad-hover)] flex items-center justify-center shrink-0">
+                <span className="text-ad-muted text-sm font-bold">
                   {(member.name || '?')[0].toUpperCase()}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[#F0EDE8] text-sm font-semibold">{member.name || 'Unnamed'}</p>
-                <span className="inline-block mt-0.5 bg-white/[0.06] text-[#9a9098] text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <p className="text-foreground text-sm font-semibold">{member.name || 'Unnamed'}</p>
+                <span className="inline-block mt-0.5 bg-white/[0.06] text-ad-muted text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
                   manager
                 </span>
               </div>
@@ -745,23 +745,23 @@ export default function StaffPage() {
           {/* Past staff */}
           {removedWaiters.length > 0 && (
             <div className="mt-4">
-              <p className="text-[#877F8D] text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
+              <p className="text-ad-muted text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
               {removedWaiters.map(member => (
-                <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-[#111] border border-white/[0.03] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-white/[0.07] transition-colors">
-                  <div className="w-8 h-8 rounded-full bg-white/[0.03] flex items-center justify-center shrink-0">
+                <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-[var(--ad-border)] transition-colors">
+                  <div className="w-8 h-8 rounded-full bg-[var(--ad-hover)] flex items-center justify-center shrink-0">
                     <span className="text-xs font-bold text-[#444]">
                       {(member.name || '?')[0].toUpperCase()}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[#555] text-sm font-medium">{member.name || 'Unnamed'}</p>
+                    <p className="text-ad-faint text-sm font-medium">{member.name || 'Unnamed'}</p>
                     <p className="text-[#444] text-xs">
                       Removed {member.removed_at
                         ? new Date(member.removed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : ''}
                     </p>
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.03] text-[#444] uppercase tracking-wider shrink-0">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ad-hover)] text-[#444] uppercase tracking-wider shrink-0">
                     waiter
                   </span>
                 </Link>
@@ -774,13 +774,13 @@ export default function StaffPage() {
       {/* Add Waiter Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6">
-            <h2 className="text-[#F0EDE8] text-lg font-semibold mb-1">Add Waiter</h2>
-            <p className="text-[#877F8D] text-xs mb-5">A login code will be generated automatically.</p>
+          <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6">
+            <h2 className="text-foreground text-lg font-semibold mb-1">Add Waiter</h2>
+            <p className="text-ad-muted text-xs mb-5">A login code will be generated automatically.</p>
 
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Waiter Name *</span>
+                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Waiter Name *</span>
                 <input
                   type="text"
                   required
@@ -788,7 +788,7 @@ export default function StaffPage() {
                   onChange={e => setWaiterName(e.target.value)}
                   placeholder="e.g. Chidi Okafor"
                   autoFocus
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
@@ -802,7 +802,7 @@ export default function StaffPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] transition-colors"
+                  className="flex-1 py-3 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] transition-colors"
                 >
                   Cancel
                 </button>

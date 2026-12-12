@@ -68,38 +68,38 @@ export default function BarHistoryPage() {
     <div>
       {/* Date range */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <label className="text-[#877F8D] text-sm">From</label>
+        <label className="text-ad-muted text-sm">From</label>
         <input
           type="date"
           value={from}
           max={to}
           onChange={e => setFrom(e.target.value)}
-          className="bg-[var(--ad-surface)] border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-[#F0EDE8] text-sm outline-none focus:border-brand/50"
+          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
         />
-        <label className="text-[#877F8D] text-sm">To</label>
+        <label className="text-ad-muted text-sm">To</label>
         <input
           type="date"
           value={to}
           min={from}
           max={isoToday()}
           onChange={e => setTo(e.target.value)}
-          className="bg-[var(--ad-surface)] border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-[#F0EDE8] text-sm outline-none focus:border-brand/50"
+          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
         />
       </div>
 
       {loading ? (
-        <p className="text-[#877F8D] text-sm">Loading…</p>
+        <p className="text-ad-muted text-sm">Loading…</p>
       ) : counterRows.length === 0 ? (
-        <p className="text-[#877F8D] text-sm">No counter sales in this range.</p>
+        <p className="text-ad-muted text-sm">No counter sales in this range.</p>
       ) : (
         <>
           <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden mb-2">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--ad-border)] bg-[var(--ad-surface)]">
-                  <th className="text-left px-4 py-3 text-[#877F8D] font-medium">Date</th>
-                  <th className="text-right px-4 py-3 text-[#877F8D] font-medium">Bottles</th>
-                  <th className="text-right px-4 py-3 text-[#877F8D] font-medium">Counter total</th>
+                <tr className="border-b border-[var(--ad-border)] bg-ad-surface">
+                  <th className="text-left px-4 py-3 text-ad-muted font-medium">Date</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Bottles</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Counter total</th>
                   <th className="w-8 px-2" />
                 </tr>
               </thead>
@@ -110,32 +110,32 @@ export default function BarHistoryPage() {
                     <>
                       <tr
                         key={r.business_day}
-                        className="border-b border-[var(--ad-border)] last:border-0 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                        className="border-b border-[var(--ad-border)] last:border-0 cursor-pointer hover:bg-[var(--ad-hover)] transition-colors"
                         onClick={() => openDrill(r.business_day)}
                       >
-                        <td className="px-4 py-3 text-[#F0EDE8]">{fmtDate(r.business_day)}</td>
-                        <td className="px-4 py-3 text-right text-[#F0EDE8]">{r.bottles}</td>
-                        <td className="px-4 py-3 text-right text-[#F0EDE8] font-medium">{fmt(r.total)}</td>
-                        <td className="px-2 py-3 text-right text-[#877F8D] text-xs">{open ? '▲' : '▼'}</td>
+                        <td className="px-4 py-3 text-foreground">{fmtDate(r.business_day)}</td>
+                        <td className="px-4 py-3 text-right text-foreground">{r.bottles}</td>
+                        <td className="px-4 py-3 text-right text-foreground font-medium">{fmt(r.total)}</td>
+                        <td className="px-2 py-3 text-right text-ad-muted text-xs">{open ? '▲' : '▼'}</td>
                       </tr>
                       {open && (
-                        <tr key={r.business_day + '-detail'} className="bg-[var(--ad-surface)]">
+                        <tr key={r.business_day + '-detail'} className="bg-ad-surface">
                           <td colSpan={4} className="px-4 py-4">
                             {drillLoading ? (
-                              <p className="text-[#877F8D] text-xs">Loading…</p>
+                              <p className="text-ad-muted text-xs">Loading…</p>
                             ) : (
                               <div className="flex flex-col gap-4">
                                 {/* Waiter collections this day */}
                                 {drillLedger.length > 0 && (
                                   <div>
-                                    <p className="text-[#877F8D] text-xs font-medium mb-1 uppercase tracking-wider">Waiter collections</p>
+                                    <p className="text-ad-muted text-xs font-medium mb-1 uppercase tracking-wider">Waiter collections</p>
                                     <table className="w-full text-xs">
                                       <tbody>
                                         {drillLedger.map((w, idx) => (
                                           <tr key={idx} className="border-b border-[var(--ad-border)] last:border-0">
-                                            <td className="py-1 text-[#F0EDE8]">{w.waiter_name}</td>
-                                            <td className="py-1 text-right text-[#877F8D]">{w.bottles} btl</td>
-                                            <td className="py-1 text-right text-[#F0EDE8]">{fmt(w.total_owed)}</td>
+                                            <td className="py-1 text-foreground">{w.waiter_name}</td>
+                                            <td className="py-1 text-right text-ad-muted">{w.bottles} btl</td>
+                                            <td className="py-1 text-right text-foreground">{fmt(w.total_owed)}</td>
                                           </tr>
                                         ))}
                                       </tbody>
@@ -145,14 +145,14 @@ export default function BarHistoryPage() {
                                 {/* Counter items this day */}
                                 {drillCounterDet.length > 0 && (
                                   <div>
-                                    <p className="text-[#877F8D] text-xs font-medium mb-1 uppercase tracking-wider">Counter items</p>
+                                    <p className="text-ad-muted text-xs font-medium mb-1 uppercase tracking-wider">Counter items</p>
                                     <table className="w-full text-xs">
                                       <tbody>
                                         {drillCounterDet.map((item, idx) => (
                                           <tr key={idx} className="border-b border-[var(--ad-border)] last:border-0">
-                                            <td className="py-1 text-[#877F8D]">{item.tab_number != null ? `Table ${item.tab_number}` : '—'}</td>
-                                            <td className="py-1 text-[#F0EDE8]">{item.qty}× {item.drink_name}</td>
-                                            <td className="py-1 text-right text-[#F0EDE8]">{fmt(item.line_total)}</td>
+                                            <td className="py-1 text-ad-muted">{item.tab_number != null ? `Table ${item.tab_number}` : '—'}</td>
+                                            <td className="py-1 text-foreground">{item.qty}× {item.drink_name}</td>
+                                            <td className="py-1 text-right text-foreground">{fmt(item.line_total)}</td>
                                           </tr>
                                         ))}
                                       </tbody>
@@ -160,7 +160,7 @@ export default function BarHistoryPage() {
                                   </div>
                                 )}
                                 {drillLedger.length === 0 && drillCounterDet.length === 0 && (
-                                  <p className="text-[#877F8D] text-xs">No data for this day.</p>
+                                  <p className="text-ad-muted text-xs">No data for this day.</p>
                                 )}
                               </div>
                             )}
@@ -172,16 +172,16 @@ export default function BarHistoryPage() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t border-[var(--ad-border)] bg-[var(--ad-surface)]">
-                  <td className="px-4 py-3 text-[#877F8D] text-xs font-medium">Total</td>
-                  <td className="px-4 py-3 text-right text-[#877F8D] text-xs">{grandBottles}</td>
-                  <td className="px-4 py-3 text-right text-[#F0EDE8] font-semibold">{fmt(grandTotal)}</td>
+                <tr className="border-t border-[var(--ad-border)] bg-ad-surface">
+                  <td className="px-4 py-3 text-ad-muted text-xs font-medium">Total</td>
+                  <td className="px-4 py-3 text-right text-ad-muted text-xs">{grandBottles}</td>
+                  <td className="px-4 py-3 text-right text-foreground font-semibold">{fmt(grandTotal)}</td>
                   <td />
                 </tr>
               </tfoot>
             </table>
           </div>
-          <p className="text-[#4a4a4a] text-xs">Tap a day to see waiter collections and counter items.</p>
+          <p className="text-ad-faint text-xs">Tap a day to see waiter collections and counter items.</p>
         </>
       )}
     </div>

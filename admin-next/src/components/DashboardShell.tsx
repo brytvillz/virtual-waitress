@@ -168,13 +168,13 @@ export default function DashboardShell({
 
   const sidebar = (
     <aside className={`
-      fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-[#111111] border-r border-white/[0.06]
+      fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-ad-surface border-r border-[var(--ad-border)]
       transition-transform duration-200 ease-in-out
       md:relative md:w-56 md:translate-x-0 md:z-auto md:shrink-0
       ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
     `}>
       {/* Venue name + close */}
-      <div className="flex items-center justify-between px-5 py-5 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-[var(--ad-border)]">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="min-w-0 flex-1">
             {isOwner && restaurant ? (
@@ -184,11 +184,11 @@ export default function DashboardShell({
                 onClose={() => setMobileOpen(false)}
               />
             ) : (
-              <p className="text-[#F0EDE8] text-base font-semibold truncate leading-tight">
+              <p className="text-foreground text-base font-semibold truncate leading-tight">
                 {restaurant?.name ?? 'Virtual Waitress'}
               </p>
             )}
-            <p className="text-[#4a4a4a] text-[10px] uppercase tracking-wider font-medium capitalize">
+            <p className="text-ad-faint text-[10px] uppercase tracking-wider font-medium capitalize">
               {trialStatus?.type === 'pro'
                 ? 'Pro plan'
                 : (trialStatus?.type === 'trial-early' || trialStatus?.type === 'trial-warning')
@@ -202,7 +202,7 @@ export default function DashboardShell({
         {/* Close button — mobile only */}
         <button
           onClick={() => setMobileOpen(false)}
-          className="md:hidden text-[#877F8D] hover:text-[#F0EDE8] transition-colors h-11 w-11 flex items-center justify-center -mr-2 shrink-0"
+          className="md:hidden text-ad-muted hover:text-foreground transition-colors h-11 w-11 flex items-center justify-center -mr-2 shrink-0"
           aria-label="Close menu"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -223,8 +223,8 @@ export default function DashboardShell({
               onClick={() => setMobileOpen(false)}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors ${
                 active
-                  ? 'bg-brand/15 text-[#F0EDE8]'
-                  : 'text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04]'
+                  ? 'bg-brand/15 text-foreground'
+                  : 'text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)]'
               }`}
             >
               <Icon active={active} />
@@ -245,22 +245,22 @@ export default function DashboardShell({
       )}
 
       {/* User + sign out */}
-      <div className="px-3 pb-4 pt-2 border-t border-white/[0.06]">
+      <div className="px-3 pb-4 pt-2 border-t border-[var(--ad-border)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-white.svg" alt="Virtual Waitress" className="h-4 w-auto mb-3 px-3" />
         <div className="px-3 py-2 mb-1">
-          <p className="text-[#877F8D] text-xs truncate">{user.email}</p>
+          <p className="text-ad-muted text-xs truncate">{user.email}</p>
         </div>
         <button
           onClick={toggleTheme}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04] transition-colors mb-0.5"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)] transition-colors mb-0.5"
         >
           <span className="text-base">{theme === 'dark' ? '☀︎' : '☽'}</span>
           {theme === 'dark' ? 'Light mode' : 'Dark mode'}
         </button>
         <button
           onClick={signOut}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-ad-muted hover:text-[#ff6b6b] hover:bg-[var(--ad-hover)] transition-colors"
         >
           <IconSignOut />
           Sign out
@@ -273,7 +273,7 @@ export default function DashboardShell({
     <CancelCountContext.Provider value={{ count: pendingCancelCount, decrement: () => setPendingCancelCount(c => Math.max(0, c - 1)) }}>
     <OwnedRestaurantsContext.Provider value={ownedRestaurants}>
     <RestaurantContext.Provider value={restaurant}>
-      <div className="flex min-h-screen bg-[#0f0f0f]">
+      <div className="flex min-h-screen bg-background">
 
         {/* Mobile backdrop */}
         {mobileOpen && (
@@ -289,17 +289,17 @@ export default function DashboardShell({
         <div className="flex-1 min-w-0 flex flex-col">
 
           {/* Mobile top bar */}
-          <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[#111111] border-b border-white/[0.06] sticky top-0 z-20">
+          <header className="md:hidden flex items-center justify-between px-4 py-3 bg-ad-surface border-b border-[var(--ad-border)] sticky top-0 z-20">
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-white.svg" alt="Virtual Waitress" className="h-5 w-auto shrink-0" />
-              <span className="text-[#F0EDE8] text-sm font-semibold truncate max-w-[140px]">
+              <span className="text-foreground text-sm font-semibold truncate max-w-[140px]">
                 {restaurant?.name}
               </span>
             </div>
             <button
               onClick={() => setMobileOpen(true)}
-              className="text-[#877F8D] hover:text-[#F0EDE8] transition-colors h-11 w-11 flex items-center justify-center -mr-2"
+              className="text-ad-muted hover:text-foreground transition-colors h-11 w-11 flex items-center justify-center -mr-2"
               aria-label="Open menu"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -394,7 +394,7 @@ function SidebarAddLocation({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="px-3 pb-3 border-b border-white/[0.06]">
+    <div className="px-3 pb-3 border-b border-[var(--ad-border)]">
       {adding ? (
         <form onSubmit={handleAdd} className="flex flex-col gap-2 py-2">
           <input
@@ -404,7 +404,7 @@ function SidebarAddLocation({ onClose }: { onClose: () => void }) {
             onChange={e => setAddName(e.target.value)}
             placeholder="Location name"
             maxLength={80}
-            className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 w-full"
+            className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-lg px-3 py-2 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 w-full"
           />
           {addError && <p className="text-[#ff6b6b] text-xs leading-snug">{addError}</p>}
           <div className="flex gap-2">
@@ -418,7 +418,7 @@ function SidebarAddLocation({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => { setAdding(false); setAddName(''); setAddError(''); }}
-              className="px-4 text-[#877F8D] hover:text-[#9a9098] text-sm transition-colors min-h-11"
+              className="px-4 text-ad-muted hover:text-ad-muted-hi text-sm transition-colors min-h-11"
             >
               Cancel
             </button>
@@ -427,7 +427,7 @@ function SidebarAddLocation({ onClose }: { onClose: () => void }) {
       ) : (
         <button
           onClick={() => setAdding(true)}
-          className="w-full flex items-center gap-2.5 px-3 rounded-xl text-base font-semibold text-[#F0EDE8] hover:text-white hover:bg-white/[0.06] transition-colors min-h-[60px]"
+          className="w-full flex items-center gap-2.5 px-3 rounded-xl text-base font-semibold text-foreground hover:text-white hover:bg-[var(--ad-hover)] transition-colors min-h-[60px]"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
             <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
@@ -524,27 +524,27 @@ function LocationSwitcher({
         onClick={() => { setOpen(o => !o); if (open) { setAdding(false); setAddError(''); } }}
         className="flex items-center gap-1 w-full text-left min-h-14"
       >
-        <span className="text-[#F0EDE8] text-base font-semibold truncate leading-tight flex-1 min-w-0">
+        <span className="text-foreground text-base font-semibold truncate leading-tight flex-1 min-w-0">
           {restaurant.name}
         </span>
         <svg
           width="11" height="11" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-          className={`text-[#877F8D] shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`text-ad-muted shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
         >
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
 
       {open && (
-        <div className="absolute top-[calc(100%+6px)] left-0 w-52 bg-[#1a1a1a] border border-white/[0.08] rounded-xl shadow-2xl z-50 overflow-hidden py-1">
+        <div className="absolute top-[calc(100%+6px)] left-0 w-52 bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-xl shadow-2xl z-50 overflow-hidden py-1">
           {ownedRestaurants.map(r => (
             <button
               key={r.id}
               onClick={() => switchTo(r.id)}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--ad-hover)] transition-colors"
             >
-              <span className={`flex-1 text-sm truncate ${r.id === restaurant.id ? 'text-[#F0EDE8] font-medium' : 'text-[#9a9098]'}`}>
+              <span className={`flex-1 text-sm truncate ${r.id === restaurant.id ? 'text-foreground font-medium' : 'text-ad-muted'}`}>
                 {r.name}
               </span>
               {r.id === restaurant.id && (
@@ -555,7 +555,7 @@ function LocationSwitcher({
             </button>
           ))}
 
-          <div className="border-t border-white/[0.06] my-1" />
+          <div className="border-t border-[var(--ad-border)] my-1" />
 
           {adding ? (
             <form onSubmit={handleAdd} className="p-3 flex flex-col gap-2">
@@ -566,7 +566,7 @@ function LocationSwitcher({
                 onChange={e => setAddName(e.target.value)}
                 placeholder="Location name"
                 maxLength={80}
-                className="bg-[#111] border border-white/[0.10] rounded-lg px-3 py-2 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 w-full"
+                className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-lg px-3 py-2 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 w-full"
               />
               {addError && (
                 <p className="text-[#ff6b6b] text-xs leading-snug">{addError}</p>
@@ -582,7 +582,7 @@ function LocationSwitcher({
                 <button
                   type="button"
                   onClick={() => { setAdding(false); setAddName(''); setAddError(''); }}
-                  className="px-3 text-[#877F8D] hover:text-[#9a9098] text-xs transition-colors"
+                  className="px-3 text-ad-muted hover:text-ad-muted-hi text-xs transition-colors"
                 >
                   Cancel
                 </button>
@@ -591,12 +591,12 @@ function LocationSwitcher({
           ) : (
             <button
               onClick={() => setAdding(true)}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/[0.04] transition-colors"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--ad-hover)] transition-colors"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#877F8D" strokeWidth="2.5" strokeLinecap="round" className="shrink-0">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="shrink-0 text-ad-muted">
                 <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              <span className="text-[#877F8D] text-sm">Add location</span>
+              <span className="text-ad-muted text-sm">Add location</span>
             </button>
           )}
         </div>

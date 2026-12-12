@@ -66,7 +66,7 @@ type Device = {
 
 function StatusMsg({ status, errorText }: { status: SaveStatus; errorText: string }) {
   if (status === 'idle') return null;
-  if (status === 'saving') return <span className="text-[#877F8D] text-sm">Saving…</span>;
+  if (status === 'saving') return <span className="text-ad-muted text-sm">Saving…</span>;
   if (status === 'error') return <span className="text-[#ff6b6b] text-sm">{errorText}</span>;
   return <span className="text-emerald-400 text-sm">Saved!</span>;
 }
@@ -450,13 +450,13 @@ export default function SettingsPage() {
   return (
     <div className="p-8 max-w-2xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-[#877F8D] text-sm mt-1">{restaurant.name} · Venue profile and account</p>
+        <h1 className="text-foreground text-2xl font-bold tracking-tight">Settings</h1>
+        <p className="text-ad-muted text-sm mt-1">{restaurant.name} · Venue profile and account</p>
       </div>
 
       {/* ── Restaurant settings ── */}
-      <section className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6 mb-6">
-        <h2 className="text-[#F0EDE8] text-sm font-semibold mb-5">Your business</h2>
+      <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
+        <h2 className="text-foreground text-sm font-semibold mb-5">Your business</h2>
 
         <form onSubmit={handleSaveRestaurant} className="flex flex-col gap-5">
 
@@ -496,9 +496,9 @@ export default function SettingsPage() {
                 type="color"
                 value={settings.accent_color}
                 onChange={e => setSettings(s => ({ ...s, accent_color: e.target.value }))}
-                className="w-10 h-10 rounded-lg border border-white/[0.08] bg-transparent cursor-pointer"
+                className="w-10 h-10 rounded-lg border border-[var(--ad-border-hi)] bg-transparent cursor-pointer"
               />
-              <span className="text-[#9a9098] text-sm font-mono">{settings.accent_color}</span>
+              <span className="text-ad-muted text-sm font-mono">{settings.accent_color}</span>
             </div>
           </Field>
 
@@ -516,8 +516,8 @@ export default function SettingsPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Menu Theme</span>
-            <span className="text-[#4a4a4a] text-xs -mt-0.5">Controls colours and style on your customer-facing menu</span>
+            <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Menu Theme</span>
+            <span className="text-ad-faint text-xs -mt-0.5">Controls colours and style on your customer-facing menu</span>
             <div className="grid grid-cols-3 gap-3 mt-1">
               {THEMES.map(theme => {
                 const active = settings.menu_theme === theme.id;
@@ -530,7 +530,7 @@ export default function SettingsPage() {
                     className={`relative flex flex-col rounded-xl overflow-hidden border-2 transition-all text-left ${
                       active
                         ? 'border-brand ring-2 ring-brand/25 scale-[1.03]'
-                        : 'border-white/[0.06] hover:border-white/20'
+                        : 'border-[var(--ad-border)] hover:border-white/20'
                     }`}
                   >
                     {/* colour preview */}
@@ -548,9 +548,9 @@ export default function SettingsPage() {
                       )}
                     </div>
                     {/* label */}
-                    <div className="bg-[#111] px-2.5 py-2">
-                      <div className="text-[#F0EDE8] text-[11px] font-semibold leading-tight">{theme.name}</div>
-                      <div className="text-[#4a4a4a] text-[10px] mt-0.5">
+                    <div className="bg-ad-surface px-2.5 py-2">
+                      <div className="text-foreground text-[11px] font-semibold leading-tight">{theme.name}</div>
+                      <div className="text-ad-faint text-[10px] mt-0.5">
                         {theme.id === 'custom' ? 'Uses your accent colour' : theme.desc}
                       </div>
                     </div>
@@ -583,11 +583,11 @@ export default function SettingsPage() {
 
       {/* ── Alerts ── */}
       {canManageAlerts && (
-        <section className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6 mb-6">
+        <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
           <div className="flex items-start justify-between mb-5">
             <div>
-              <h2 className="text-[#F0EDE8] text-sm font-semibold">Alerts</h2>
-              <p className="text-[#4a4a4a] text-xs mt-0.5">How staff are notified of new orders and waiter calls</p>
+              <h2 className="text-foreground text-sm font-semibold">Alerts</h2>
+              <p className="text-ad-faint text-xs mt-0.5">How staff are notified of new orders and waiter calls</p>
             </div>
             <StatusMsg status={alertStatus} errorText={alertError} />
           </div>
@@ -617,11 +617,11 @@ export default function SettingsPage() {
 
       {/* ── Station Screens ── */}
       {canManageAlerts && (
-        <section className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6 mb-6">
+        <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
           <div className="flex items-start justify-between mb-5">
             <div>
-              <h2 className="text-[#F0EDE8] text-sm font-semibold">Station Screens</h2>
-              <p className="text-[#4a4a4a] text-xs mt-0.5">Paired bar and kitchen screens</p>
+              <h2 className="text-foreground text-sm font-semibold">Station Screens</h2>
+              <p className="text-ad-faint text-xs mt-0.5">Paired bar and kitchen screens</p>
             </div>
             <button
               type="button"
@@ -634,14 +634,14 @@ export default function SettingsPage() {
           </div>
 
           {pairingCode && pairingExpiry && new Date(pairingExpiry) > new Date() && (
-            <div className="bg-[#111] border border-brand/20 rounded-xl p-4 mb-5">
-              <p className="text-[#9a9098] text-xs mb-2 uppercase tracking-wider font-medium">Pairing code — valid for 10 minutes</p>
+            <div className="bg-ad-surface border border-brand/20 rounded-xl p-4 mb-5">
+              <p className="text-ad-muted text-xs mb-2 uppercase tracking-wider font-medium">Pairing code — valid for 10 minutes</p>
               <div className="flex items-center justify-center gap-2">
-                <p className="text-[#F0EDE8] text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
+                <p className="text-foreground text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
                 <button
                   type="button"
                   onClick={() => { navigator.clipboard.writeText(pairingCode); setCopiedCode(true); setTimeout(() => setCopiedCode(false), 2000); }}
-                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.05] transition-colors flex-shrink-0"
+                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] transition-colors flex-shrink-0"
                   title="Copy code"
                   aria-label="Copy pairing code"
                 >
@@ -657,17 +657,17 @@ export default function SettingsPage() {
                   )}
                 </button>
               </div>
-              <p className="text-[#9a9098] text-sm text-center mt-3 mb-2">
+              <p className="text-ad-muted text-sm text-center mt-3 mb-2">
                 Open this address on the bar tablet, then enter the code:
               </p>
               <div className="flex items-center justify-center gap-2">
-                <p className="text-[#F0EDE8] text-xl font-mono font-semibold text-center select-all break-all">
+                <p className="text-foreground text-xl font-mono font-semibold text-center select-all break-all">
                   app.virtualwaitress.com/bar
                 </p>
                 <button
                   type="button"
                   onClick={() => { navigator.clipboard.writeText('https://app.virtualwaitress.com/bar'); setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000); }}
-                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.05] transition-colors flex-shrink-0"
+                  className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] transition-colors flex-shrink-0"
                   title="Copy link"
                   aria-label="Copy pairing link"
                 >
@@ -693,7 +693,7 @@ export default function SettingsPage() {
           )}
 
           {devices.length === 0 ? (
-            <p className="text-[#4a4a4a] text-sm">No screens paired yet.</p>
+            <p className="text-ad-faint text-sm">No screens paired yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {devices.map(device => {
@@ -702,16 +702,16 @@ export default function SettingsPage() {
                 return (
                   <div
                     key={device.id}
-                    className={`flex items-center justify-between gap-4 px-4 py-3 rounded-xl border ${isActive ? 'bg-[#111] border-white/[0.05]' : 'bg-[#0d0d0d] border-white/[0.03] opacity-60'}`}
+                    className={`flex items-center justify-between gap-4 px-4 py-3 rounded-xl border ${isActive ? 'bg-ad-surface border-[var(--ad-border)]' : 'bg-background border-[var(--ad-border)] opacity-60'}`}
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? 'bg-emerald-500' : 'bg-[#444]'}`} />
-                        <span className={`text-sm font-medium truncate ${isActive ? 'text-[#c4bec9]' : 'text-[#555]'}`}>{device.name}</span>
-                        <span className="text-[#4a4a4a] text-xs capitalize">{device.station_type}</span>
+                        <span className={`text-sm font-medium truncate ${isActive ? 'text-ad-muted-hi' : 'text-ad-faint'}`}>{device.name}</span>
+                        <span className="text-ad-faint text-xs capitalize">{device.station_type}</span>
                       </div>
                       {device.last_seen_at && (
-                        <p className="text-[#4a4a4a] text-xs mt-0.5 ml-4">
+                        <p className="text-ad-faint text-xs mt-0.5 ml-4">
                           Last seen {new Date(device.last_seen_at).toLocaleString()}
                         </p>
                       )}
@@ -732,7 +732,7 @@ export default function SettingsPage() {
                     )}
                     {isActive && confirming && (
                       <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-[#c4bec9] text-xs whitespace-nowrap">Revoke {device.name}?</span>
+                        <span className="text-ad-muted-hi text-xs whitespace-nowrap">Revoke {device.name}?</span>
                         <button
                           type="button"
                           onClick={() => { setConfirmRevoke(null); handleRevoke(device.id); }}
@@ -744,7 +744,7 @@ export default function SettingsPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmRevoke(null)}
-                          className="text-[#877F8D] text-xs px-2 py-1.5 rounded-lg hover:text-[#c4bec9] transition-colors"
+                          className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
                         >
                           Cancel
                         </button>
@@ -764,10 +764,10 @@ export default function SettingsPage() {
       )}
 
       {/* ── My Account ── */}
-      <section className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6">
-        <h2 className="text-[#F0EDE8] text-sm font-semibold mb-1">My Account</h2>
+      <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6">
+        <h2 className="text-foreground text-sm font-semibold mb-1">My Account</h2>
         {userEmail && (
-          <p className="text-[#877F8D] text-xs mb-5">Signed in as: {userEmail}</p>
+          <p className="text-ad-muted text-xs mb-5">Signed in as: {userEmail}</p>
         )}
 
         <form onSubmit={handleSaveAccount} className="flex flex-col gap-4">
@@ -785,10 +785,10 @@ export default function SettingsPage() {
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Current Password</span>
-              <a href="/reset-password" className="text-[#877F8D] hover:text-brand text-xs transition-colors">Forgot password?</a>
+              <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Current Password</span>
+              <a href="/reset-password" className="text-ad-muted hover:text-brand text-xs transition-colors">Forgot password?</a>
             </div>
-            <span className="text-[#4a4a4a] text-xs -mt-0.5">Required to set a new password</span>
+            <span className="text-ad-faint text-xs -mt-0.5">Required to set a new password</span>
             <div className="relative">
               <input
                 type={showCurrentPass ? 'text' : 'password'}
@@ -799,15 +799,15 @@ export default function SettingsPage() {
                 className={`${inputCls} pr-11`}
               />
               <button type="button" onClick={() => setShowCurrentPass(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1">
                 <EyeIcon open={showCurrentPass} />
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">New Password</span>
-            <span className="text-[#4a4a4a] text-xs -mt-0.5">Minimum 8 characters — leave blank to keep current</span>
+            <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">New Password</span>
+            <span className="text-ad-faint text-xs -mt-0.5">Minimum 8 characters — leave blank to keep current</span>
             <div className="relative">
               <input
                 type={showNewPass ? 'text' : 'password'}
@@ -818,14 +818,14 @@ export default function SettingsPage() {
                 className={`${inputCls} pr-11`}
               />
               <button type="button" onClick={() => setShowNewPass(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1">
                 <EyeIcon open={showNewPass} />
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Confirm New Password</span>
+            <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Confirm New Password</span>
             <div className="relative">
               <input
                 type={showConfirmPass ? 'text' : 'password'}
@@ -836,7 +836,7 @@ export default function SettingsPage() {
                 className={`${inputCls} pr-11`}
               />
               <button type="button" onClick={() => setShowConfirmPass(v => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1">
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1">
                 <EyeIcon open={showConfirmPass} />
               </button>
             </div>
@@ -865,17 +865,17 @@ export default function SettingsPage() {
       </section>
 
       {/* ── Danger Zone ── */}
-      <section className="bg-[#161616] border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
+      <section className="bg-ad-surface border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
         <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Danger Zone</h2>
-        <p className="text-[#877F8D] text-xs mb-5">
+        <p className="text-ad-muted text-xs mb-5">
           Permanent actions. These cannot be undone.
         </p>
         <div className="flex flex-col gap-3">
           {ownedRestaurants.length > 1 && (
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-white/[0.06]">
+            <div className="flex items-center justify-between gap-4 py-3 border-b border-[var(--ad-border)]">
               <div>
-                <p className="text-[#c4bec9] text-sm font-medium">Delete this venue</p>
-                <p className="text-[#4a4a4a] text-xs mt-0.5">Remove {restaurant?.name} and all its data. Only available when you have no real orders.</p>
+                <p className="text-ad-muted-hi text-sm font-medium">Delete this venue</p>
+                <p className="text-ad-faint text-xs mt-0.5">Remove {restaurant?.name} and all its data. Only available when you have no real orders.</p>
               </div>
               <button
                 type="button"
@@ -888,8 +888,8 @@ export default function SettingsPage() {
           )}
           <div className="flex items-center justify-between gap-4 py-3">
             <div>
-              <p className="text-[#c4bec9] text-sm font-medium">Delete my account</p>
-              <p className="text-[#4a4a4a] text-xs mt-0.5">Permanently delete your account and all venue data.</p>
+              <p className="text-ad-muted-hi text-sm font-medium">Delete my account</p>
+              <p className="text-ad-faint text-xs mt-0.5">Permanently delete your account and all venue data.</p>
             </div>
             <button
               type="button"
@@ -905,18 +905,18 @@ export default function SettingsPage() {
       {/* ── Delete confirmation modal ── */}
       {deleteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6">
-            <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">Delete account?</h2>
-            <p className="text-[#877F8D] text-sm mb-1 leading-relaxed">
+          <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6">
+            <h2 className="text-foreground text-lg font-semibold mb-2">Delete account?</h2>
+            <p className="text-ad-muted text-sm mb-1 leading-relaxed">
               This will permanently delete:
             </p>
-            <ul className="text-[#877F8D] text-sm mb-5 list-disc list-inside space-y-0.5 leading-relaxed">
+            <ul className="text-ad-muted text-sm mb-5 list-disc list-inside space-y-0.5 leading-relaxed">
               <li>Your business profile and settings</li>
               <li>All menu items and categories</li>
               <li>All tables, staff, and orders</li>
               <li>Your login account</li>
             </ul>
-            <p className="text-[#9a9098] text-sm mb-3">
+            <p className="text-ad-muted text-sm mb-3">
               Type <span className="text-[#ff6b6b] font-mono font-bold">DELETE</span> to confirm:
             </p>
             <input
@@ -925,7 +925,7 @@ export default function SettingsPage() {
               onChange={e => setDeleteInput(e.target.value)}
               placeholder="DELETE"
               autoFocus
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4 font-mono"
+              className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4 font-mono"
             />
             {deleteError && (
               <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
@@ -937,7 +937,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => setDeleteOpen(false)}
                 disabled={deleteLoading}
-                className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] disabled:opacity-50 transition-colors"
+                className="flex-1 py-3 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] disabled:opacity-50 transition-colors"
               >
                 Cancel
               </button>
@@ -972,15 +972,15 @@ export default function SettingsPage() {
         if ((previewMap['open_tabs'] ?? 0) > 0) ackParts.push(`${previewMap['open_tabs']} open tab${previewMap['open_tabs'] !== 1 ? 's' : ''}`);
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-            <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
-              <h2 className="text-[#F0EDE8] text-lg font-semibold mb-1">Delete {restaurant.name}?</h2>
-              <p className="text-[#877F8D] text-sm mb-4 leading-relaxed">
+            <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6 max-h-[90vh] overflow-y-auto">
+              <h2 className="text-foreground text-lg font-semibold mb-1">Delete {restaurant.name}?</h2>
+              <p className="text-ad-muted text-sm mb-4 leading-relaxed">
                 Your other venues are not affected.
               </p>
 
               {/* Preview counts */}
               {!preview && !deleteVenuePreviewErr && (
-                <p className="text-[#4a4a4a] text-sm mb-4">Loading…</p>
+                <p className="text-ad-faint text-sm mb-4">Loading…</p>
               )}
               {deleteVenuePreviewErr && (
                 <div className="mb-4">
@@ -990,7 +990,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={openDeleteVenueModal}
-                    className="text-[#9a9098] text-sm underline underline-offset-2 hover:text-[#c4bec9] transition-colors"
+                    className="text-ad-muted text-sm underline underline-offset-2 hover:text-ad-muted-hi transition-colors"
                   >
                     Try again
                   </button>
@@ -1001,33 +1001,33 @@ export default function SettingsPage() {
                   will refuse with venue_has_real_orders. */}
               {preview && (
                 realOrders > 0 ? (
-                  <div className="mb-3 px-4 py-3 rounded-xl border border-white/[0.08] bg-[#111] text-sm text-[#877F8D]">
-                    <span className="font-semibold text-[#c4bec9]">{realOrders} real order{realOrders !== 1 ? 's' : ''}.</span>{' '}
+                  <div className="mb-3 px-4 py-3 rounded-xl border border-[var(--ad-border-hi)] bg-ad-surface text-sm text-ad-muted">
+                    <span className="font-semibold text-ad-muted-hi">{realOrders} real order{realOrders !== 1 ? 's' : ''}.</span>{' '}
                     This venue is protected and cannot be deleted.
                   </div>
                 ) : (
-                  <div className="mb-3 px-4 py-3 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 text-sm text-[#F0EDE8]">
+                  <div className="mb-3 px-4 py-3 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 text-sm text-foreground">
                     <span className="font-semibold">No real orders.</span>{' '}
                     Confirming will permanently delete this venue and everything in it.
                   </div>
                 )
               )}
               {preview && nonZero.length > 0 && (
-                <div className="mb-4 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-3">
-                  <p className="text-[#9a9098] text-xs font-medium uppercase tracking-wider mb-2">What will be deleted</p>
+                <div className="mb-4 bg-ad-surface border border-[var(--ad-border)] rounded-xl px-4 py-3">
+                  <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2">What will be deleted</p>
                   <div className="space-y-1">
                     {nonZero.map(r => (
                       <div key={r.tbl} className="flex justify-between text-sm">
-                        <span className="text-[#c4bec9]">{r.tbl.replace(/_/g, ' ')}</span>
-                        <span className="text-[#F0EDE8] font-mono font-semibold tabular-nums">{r.cnt}</span>
+                        <span className="text-ad-muted-hi">{r.tbl.replace(/_/g, ' ')}</span>
+                        <span className="text-foreground font-mono font-semibold tabular-nums">{r.cnt}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
               {preview && nonZero.length === 0 && (
-                <div className="mb-4 bg-[#111] border border-white/[0.06] rounded-xl px-4 py-3">
-                  <p className="text-[#4a4a4a] text-sm">This venue has no data beyond the venue record itself.</p>
+                <div className="mb-4 bg-ad-surface border border-[var(--ad-border)] rounded-xl px-4 py-3">
+                  <p className="text-ad-faint text-sm">This venue has no data beyond the venue record itself.</p>
                 </div>
               )}
 
@@ -1040,7 +1040,7 @@ export default function SettingsPage() {
                     onChange={e => setDeleteVenueAcked(e.target.checked)}
                     className="mt-0.5 shrink-0 accent-[#ff6b6b]"
                   />
-                  <span className="text-[#c4bec9] text-sm leading-relaxed">
+                  <span className="text-ad-muted-hi text-sm leading-relaxed">
                     I understand this will permanently delete {ackParts.join(', ')}.
                   </span>
                 </label>
@@ -1049,7 +1049,7 @@ export default function SettingsPage() {
               {/* Venue name confirmation — only shown after ack if required */}
               {preview && ackSatisfied && (
                 <>
-                  <p className="text-[#9a9098] text-sm mb-3">
+                  <p className="text-ad-muted text-sm mb-3">
                     Type <span className="text-[#ff6b6b] font-mono font-bold">{restaurant.name}</span> to confirm:
                   </p>
                   <input
@@ -1057,7 +1057,7 @@ export default function SettingsPage() {
                     value={deleteVenueInput}
                     onChange={e => setDeleteVenueInput(e.target.value)}
                     placeholder={restaurant.name}
-                    className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4"
+                    className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4"
                   />
                 </>
               )}
@@ -1073,7 +1073,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setDeleteVenueOpen(false)}
                   disabled={deleteVenueLoading}
-                  className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] disabled:opacity-50 transition-colors"
+                  className="flex-1 py-3 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] disabled:opacity-50 transition-colors"
                 >
                   Cancel
                 </button>
@@ -1094,13 +1094,13 @@ export default function SettingsPage() {
   );
 }
 
-const inputCls = 'bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors w-full';
+const inputCls = 'bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors w-full';
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">{label}</span>
-      {hint && <span className="text-[#4a4a4a] text-xs -mt-0.5">{hint}</span>}
+      <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">{label}</span>
+      {hint && <span className="text-ad-faint text-xs -mt-0.5">{hint}</span>}
       {children}
     </label>
   );
@@ -1118,8 +1118,8 @@ function AlertToggle({ label, hint, checked, onChange }: {
       className="w-full flex items-start justify-between gap-4 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
     >
       <div className="min-w-0">
-        <p className="text-[#c4bec9] text-sm font-medium">{label}</p>
-        {hint && <p className="text-[#4a4a4a] text-xs mt-0.5 leading-relaxed">{hint}</p>}
+        <p className="text-ad-muted-hi text-sm font-medium">{label}</p>
+        {hint && <p className="text-ad-faint text-xs mt-0.5 leading-relaxed">{hint}</p>}
       </div>
       <span className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
         checked ? 'bg-brand' : 'bg-white/[0.12]'

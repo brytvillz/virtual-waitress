@@ -27,6 +27,7 @@ interface BarOrder {
   status: string;
   created_at: string;
   ordered_by: string | null;
+  handled_by?: string | null;
   items: BarItem[];
 }
 
@@ -366,7 +367,7 @@ export default function BarApp() {
   const loadOrders = useCallback(async () => {
     const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
       db.from('orders')
-        .select('id, table_number, source, status, created_at, ordered_by')
+        .select('id, table_number, source, status, created_at, ordered_by, handled_by')
         .eq('status', 'pending')
         .order('created_at', { ascending: true }),
       db.from('order_items_for_device')

@@ -204,10 +204,10 @@ export default function StaffDetailPage() {
   if (!loading && notFound) {
     return (
       <div className="p-8 max-w-4xl mx-auto">
-        <Link href="/dashboard/staff" className="inline-flex items-center gap-1.5 text-[#877F8D] text-sm hover:text-[#9a9098] transition-colors mb-6">
+        <Link href="/dashboard/staff" className="inline-flex items-center gap-1.5 text-ad-muted text-sm hover:text-ad-muted transition-colors mb-6">
           <span>←</span> Back to Staff
         </Link>
-        <p className="text-[#877F8D] text-sm">Staff member not found.</p>
+        <p className="text-ad-muted text-sm">Staff member not found.</p>
       </div>
     );
   }
@@ -219,7 +219,7 @@ export default function StaffDetailPage() {
     : 'Active';
 
   const statusClass = member?.removed_at
-    ? 'text-[#555] bg-white/[0.03] border-white/[0.05]'
+    ? 'text-ad-faint bg-[var(--ad-hover)] border-[var(--ad-border)]'
     : member?.suspended_at
     ? 'text-[#ff6b6b] bg-[#ff6b6b]/10 border-[#ff6b6b]/20'
     : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
@@ -232,41 +232,41 @@ export default function StaffDetailPage() {
       {/* Back link */}
       <Link
         href="/dashboard/staff"
-        className="inline-flex items-center gap-1.5 text-[#877F8D] text-sm hover:text-[#9a9098] transition-colors mb-6"
+        className="inline-flex items-center gap-1.5 text-ad-muted text-sm hover:text-ad-muted transition-colors mb-6"
       >
         <span>←</span> Back to Staff
       </Link>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+        <div className="flex items-center gap-2 text-ad-muted text-sm">
           <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
       ) : (
         <>
           {/* Header — name, role, status, access code */}
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-6">
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5 mb-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${
-                  member?.removed_at ? 'bg-white/[0.03]' :
+                  member?.removed_at ? 'bg-[var(--ad-hover)]' :
                   member?.suspended_at ? 'bg-white/[0.04]' : 'bg-brand/15'
                 }`}>
                   <span className={`text-lg font-bold ${
                     member?.removed_at ? 'text-[#444]' :
-                    member?.suspended_at ? 'text-[#555]' : 'text-brand'
+                    member?.suspended_at ? 'text-ad-faint' : 'text-brand'
                   }`}>
                     {(member?.name || '?')[0].toUpperCase()}
                   </span>
                 </div>
                 <div>
                   <h1 className={`text-xl font-bold tracking-tight ${
-                    member?.removed_at || member?.suspended_at ? 'text-[#555]' : 'text-[#F0EDE8]'
+                    member?.removed_at || member?.suspended_at ? 'text-ad-faint' : 'text-foreground'
                   }`}>
                     {member?.name}
                   </h1>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider bg-white/[0.06] text-[#9a9098]">
+                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider bg-white/[0.06] text-ad-muted">
                       {member?.role}
                     </span>
                     <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider ${statusClass}`}>
@@ -279,8 +279,8 @@ export default function StaffDetailPage() {
               {/* Access code — only shown for active staff with a code */}
               {!member?.removed_at && !member?.suspended_at && member?.access_code && (
                 <div className="text-right">
-                  <p className="text-[#877F8D] text-[11px] uppercase tracking-wider mb-1">Access code</p>
-                  <span className="bg-[#1f1f1f] border border-white/[0.08] text-[#F0EDE8] font-mono text-sm px-3 py-1.5 rounded-lg inline-block">
+                  <p className="text-ad-muted text-[11px] uppercase tracking-wider mb-1">Access code</p>
+                  <span className="bg-ad-surface-2 border border-[var(--ad-border-hi)] text-foreground font-mono text-sm px-3 py-1.5 rounded-lg inline-block">
                     {member.access_code}
                   </span>
                 </div>
@@ -290,7 +290,7 @@ export default function StaffDetailPage() {
 
           {/* Range selector */}
           <div className="flex flex-col items-end gap-1 mb-4">
-            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-[#161616] lg:border lg:border-white/[0.06] lg:rounded-xl lg:p-1">
+            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-ad-surface lg:border lg:border-[var(--ad-border)] lg:rounded-xl lg:p-1">
               {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
@@ -299,7 +299,7 @@ export default function StaffDetailPage() {
                   className={`shrink-0 snap-start whitespace-nowrap rounded-xl font-medium transition-colors min-h-[44px] px-4 text-[15px] lg:min-h-0 lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-xs ${
                     range === r
                       ? 'bg-brand/15 text-brand'
-                      : 'text-[#877F8D] hover:text-[#9a9098]'
+                      : 'text-ad-muted hover:text-ad-muted'
                   }`}
                 >
                   {todayBd ? rangeButtonLabel(r, todayBd) : (
@@ -312,7 +312,7 @@ export default function StaffDetailPage() {
             {todayBd && (() => {
               const { startDate, endDate } = getRangeDates(range, todayBd);
               return (
-                <span className="text-[#877F8D] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+                <span className="text-ad-muted text-xs">{rangeDateDisplay(startDate, endDate)}</span>
               );
             })()}
             {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
@@ -337,29 +337,29 @@ export default function StaffDetailPage() {
           </div>
 
           {/* Orders per business day chart */}
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-4">
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5 mb-4">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <h2 className="text-[#F0EDE8] text-sm font-semibold">Orders</h2>
-                <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · per business day</p>
+                <h2 className="text-foreground text-sm font-semibold">Orders</h2>
+                <p className="text-ad-faint text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · per business day</p>
               </div>
-              <span className="text-[#F0EDE8] text-lg font-bold">{ordersHandled}</span>
+              <span className="text-foreground text-lg font-bold">{ordersHandled}</span>
             </div>
             <OrdersChart data={chartData} tickFormatter={tickFmt} />
           </div>
 
           {/* Orders list */}
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-            <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4 capitalize">
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
+            <h2 className="text-foreground text-sm font-semibold mb-4 capitalize">
               Orders — {rangeLabel(range, todayBd)}
             </h2>
             {orders.length === 0 ? (
-              <p className="text-[#4a4a4a] text-sm">No orders in this period.</p>
+              <p className="text-ad-faint text-sm">No orders in this period.</p>
             ) : (
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[500px]">
                   <thead>
-                    <tr className="text-[#4a4a4a] text-xs uppercase tracking-wider border-b border-white/[0.05]">
+                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Time</th>
                       <th className="text-left pb-3 font-medium">Table / Tab</th>
                       <th className="text-left pb-3 font-medium">Items</th>
@@ -369,31 +369,31 @@ export default function StaffDetailPage() {
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
                     {orders.map(order => (
-                      <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-3 pl-1 text-[#4a4a4a] text-xs tabular-nums whitespace-nowrap">
+                      <tr key={order.id} className="hover:bg-[var(--ad-hover)] transition-colors">
+                        <td className="py-3 pl-1 text-ad-faint text-xs tabular-nums whitespace-nowrap">
                           {new Date(order.created_at).toLocaleTimeString('en-US', {
                             hour: '2-digit', minute: '2-digit',
                           })}
                           {range !== 'today' && (
-                            <span className="block text-[11px] text-[#333]">
+                            <span className="block text-[11px] text-ad-muted">
                               {new Date(order.created_at).toLocaleDateString('en-US', {
                                 month: 'short', day: 'numeric',
                               })}
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#F0EDE8]">
+                        <td className="py-3 text-foreground">
                           <span>{orderLabel(order)}</span>
                           {order.is_test && (
-                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-[#877F8D] bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 rounded">
+                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
                               Test
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#877F8D] text-xs max-w-[180px] truncate">
+                        <td className="py-3 text-ad-muted text-xs max-w-[180px] truncate">
                           {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
                         </td>
-                        <td className="py-3 text-right text-[#9a9098] font-semibold tabular-nums">
+                        <td className="py-3 text-right text-ad-muted font-semibold tabular-nums">
                           {fmt(order.total)}
                         </td>
                         <td className="py-3 pr-1 text-right">
@@ -416,15 +416,15 @@ function StatCard({ label, value, sub, accent }: {
   label: string; value: string; sub: string; accent?: boolean;
 }) {
   return (
-    <div className={`bg-[#161616] border rounded-2xl p-4 relative overflow-hidden ${
-      accent ? 'border-brand/20' : 'border-white/[0.06]'
+    <div className={`bg-ad-surface border rounded-2xl p-4 relative overflow-hidden ${
+      accent ? 'border-brand/20' : 'border-[var(--ad-border)]'
     }`}>
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-[#877F8D] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
-      <p className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-1 pl-1">{value}</p>
-      <p className="text-[#4a4a4a] text-xs pl-1">{sub}</p>
+      <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-foreground text-xl font-bold tracking-tight mb-1 pl-1">{value}</p>
+      <p className="text-ad-faint text-xs pl-1">{sub}</p>
     </div>
   );
 }

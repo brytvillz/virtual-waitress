@@ -343,7 +343,7 @@ export default function AnalyticsPage() {
   }
 
   if (!restaurant) {
-    return <div className="flex items-center justify-center h-96 text-[#877F8D] text-sm">No restaurant found.</div>;
+    return <div className="flex items-center justify-center h-96 text-ad-muted text-sm">No restaurant found.</div>;
   }
 
   const totalRevInRange  = paidRevenue + unpaidRevenue;
@@ -354,8 +354,8 @@ export default function AnalyticsPage() {
 
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">{restaurant.name}</h1>
-        <p className="text-[#877F8D] text-sm mt-1">
+        <h1 className="text-foreground text-2xl font-bold tracking-tight">{restaurant.name}</h1>
+        <p className="text-ad-muted text-sm mt-1">
           {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
         </p>
       </div>
@@ -364,15 +364,15 @@ export default function AnalyticsPage() {
       {restaurant.slug && (() => {
         const menuUrl = `https://app.virtualwaitress.com/${restaurant.slug}/1`;
         return (
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5 mb-6">
-            <h3 className="text-[#F0EDE8] text-sm font-semibold mb-1">Your customer menu</h3>
-            <p className="text-[#877F8D] text-xs mb-4">Customers scan this to see what you sell.</p>
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5 mb-6">
+            <h3 className="text-foreground text-sm font-semibold mb-1">Your customer menu</h3>
+            <p className="text-ad-muted text-xs mb-4">Customers scan this to see what you sell.</p>
             <div className="flex items-center gap-3 flex-wrap mb-3">
               <a
                 href={menuUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#9a9098] text-xs hover:text-[#F0EDE8] transition-colors flex-1 truncate min-w-0"
+                className="text-ad-muted text-xs hover:text-foreground transition-colors flex-1 truncate min-w-0"
               >
                 {menuUrl}
               </a>
@@ -387,9 +387,9 @@ export default function AnalyticsPage() {
                 role="switch"
                 aria-checked={customerOrderingEnabled}
                 onClick={() => handleOrderingToggle(!customerOrderingEnabled)}
-                className="mt-4 pt-4 border-t border-white/[0.06] w-full flex items-start justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
+                className="mt-4 pt-4 border-t border-[var(--ad-border)] w-full flex items-start justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
               >
-                <p className="text-[#877F8D] text-xs leading-relaxed">
+                <p className="text-ad-muted text-xs leading-relaxed">
                   Also let customers order from their phone without calling a waiter. Most bars leave this off.
                 </p>
                 <span className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
@@ -408,7 +408,7 @@ export default function AnalyticsPage() {
       <GettingStarted restaurantId={restaurant.id} />
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+        <div className="flex items-center gap-2 text-ad-muted text-sm">
           <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading analytics…
         </div>
@@ -416,7 +416,7 @@ export default function AnalyticsPage() {
         <>
           {/* Range selector */}
           <div className="flex flex-col items-end gap-1 mb-4">
-            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-[#161616] lg:border lg:border-white/[0.06] lg:rounded-xl lg:p-1">
+            <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-ad-surface lg:border lg:border-[var(--ad-border)] lg:rounded-xl lg:p-1">
               {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
@@ -425,7 +425,7 @@ export default function AnalyticsPage() {
                   className={`shrink-0 snap-start whitespace-nowrap rounded-xl font-medium transition-colors min-h-[44px] px-4 text-[15px] lg:min-h-0 lg:rounded-lg lg:px-3 lg:py-1.5 lg:text-xs ${
                     range === r
                       ? 'bg-brand/15 text-brand'
-                      : 'text-[#877F8D] hover:text-[#9a9098]'
+                      : 'text-ad-muted hover:text-ad-muted'
                   }`}
                 >
                   {todayBd ? rangeButtonLabel(r, todayBd) : (
@@ -438,7 +438,7 @@ export default function AnalyticsPage() {
             {todayBd && (() => {
               const { startDate, endDate } = getRangeDates(range, todayBd);
               return (
-                <span className="text-[#877F8D] text-xs">{rangeDateDisplay(startDate, endDate)}</span>
+                <span className="text-ad-muted text-xs">{rangeDateDisplay(startDate, endDate)}</span>
               );
             })()}
             {rangeError && <span className="text-red-500 text-xs">{rangeError}</span>}
@@ -477,25 +477,25 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
 
             {/* Revenue area chart */}
-            <div className="lg:col-span-3 bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
+            <div className="lg:col-span-3 bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h2 className="text-[#F0EDE8] text-sm font-semibold">Revenue</h2>
-                  <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · Naira · paid only</p>
+                  <h2 className="text-foreground text-sm font-semibold">Revenue</h2>
+                  <p className="text-ad-faint text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · Naira · paid only</p>
                 </div>
-                <span className="text-[#F0EDE8] text-lg font-bold">{fmt(paidRevenue)}</span>
+                <span className="text-foreground text-lg font-bold">{fmt(paidRevenue)}</span>
               </div>
               <RevenueChart data={chartData} tickFormatter={tickFmt} />
             </div>
 
             {/* Orders bar chart */}
-            <div className="lg:col-span-2 bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
+            <div className="lg:col-span-2 bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h2 className="text-[#F0EDE8] text-sm font-semibold">Orders</h2>
-                  <p className="text-[#4a4a4a] text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)}</p>
+                  <h2 className="text-foreground text-sm font-semibold">Orders</h2>
+                  <p className="text-ad-faint text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)}</p>
                 </div>
-                <span className="text-[#F0EDE8] text-lg font-bold">{rangeOrderCount}</span>
+                <span className="text-foreground text-lg font-bold">{rangeOrderCount}</span>
               </div>
               <OrdersChart data={chartData} tickFormatter={tickFmt} />
             </div>
@@ -505,13 +505,13 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
 
             {/* Staff performance */}
-            <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">
+            <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
+              <h2 className="text-foreground text-sm font-semibold mb-4">
                 Staff Performance{' '}
-                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range, todayBd)} · value handled / paid)</span>
+                <span className="text-ad-faint font-normal capitalize">({rangeLabel(range, todayBd)} · value handled / paid)</span>
               </h2>
               {staff.length === 0 ? (
-                <p className="text-[#4a4a4a] text-sm">No staff added yet.</p>
+                <p className="text-ad-faint text-sm">No staff added yet.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {staff
@@ -521,29 +521,29 @@ export default function AnalyticsPage() {
                       const maxRev = Math.max(...staff.map(st => waiterStats[st.id]?.revenue ?? 0), 1);
                       const barPct = Math.round((s.revenue / maxRev) * 100);
                       return (
-                        <Link key={w.id} href={`/dashboard/staff/${w.id}`} className="block group rounded-xl hover:bg-white/[0.03] transition-colors -mx-2 px-2 py-1.5">
+                        <Link key={w.id} href={`/dashboard/staff/${w.id}`} className="block group rounded-xl hover:bg-[var(--ad-hover)] transition-colors -mx-2 px-2 py-1.5">
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-[#4a4a4a] text-xs w-3">{idx + 1}</span>
+                              <span className="text-ad-faint text-xs w-3">{idx + 1}</span>
                               <div className="w-7 h-7 rounded-full bg-brand/15 flex items-center justify-center shrink-0">
                                 <span className="text-brand text-xs font-bold">{w.name.charAt(0).toUpperCase()}</span>
                               </div>
-                              <p className="text-[#F0EDE8] text-sm font-medium group-hover:underline">{w.name}</p>
+                              <p className="text-foreground text-sm font-medium group-hover:underline">{w.name}</p>
                             </div>
                             <div className="flex items-center gap-2">
                               <div className="text-right">
-                                <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(s.revenue)}</p>
-                                <p className="text-[#877F8D] text-xs">
+                                <p className="text-foreground text-sm font-semibold">{fmt(s.revenue)}</p>
+                                <p className="text-ad-muted text-xs">
                                   {s.orders} order{s.orders !== 1 ? 's' : ''}{' '}·{' '}
                                   <span className="text-emerald-400/70">{fmt(s.paidRevenue)} paid</span>
                                 </p>
                               </div>
-                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#4a4a4a] group-hover:text-[#9a9098] transition-colors shrink-0">
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-ad-faint group-hover:text-ad-muted transition-colors shrink-0">
                                 <polyline points="9 18 15 12 9 6"/>
                               </svg>
                             </div>
                           </div>
-                          <div className="ml-5 h-1 rounded-full bg-white/[0.05] overflow-hidden">
+                          <div className="ml-5 h-1 rounded-full bg-[var(--ad-hover)] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-brand/60 transition-all"
                               style={{ width: `${barPct}%` }}
@@ -556,15 +556,15 @@ export default function AnalyticsPage() {
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[#4a4a4a] text-xs w-3"></span>
+                          <span className="text-ad-faint text-xs w-3"></span>
                           <div className="w-7 h-7 rounded-full bg-white/[0.04] flex items-center justify-center shrink-0">
-                            <span className="text-[#877F8D] text-xs font-bold">C</span>
+                            <span className="text-ad-muted text-xs font-bold">C</span>
                           </div>
-                          <p className="text-[#877F8D] text-sm font-medium">Counter entry</p>
+                          <p className="text-ad-muted text-sm font-medium">Counter entry</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[#F0EDE8] text-sm font-semibold">{fmt(counterStats.revenue)}</p>
-                          <p className="text-[#877F8D] text-xs">
+                          <p className="text-foreground text-sm font-semibold">{fmt(counterStats.revenue)}</p>
+                          <p className="text-ad-muted text-xs">
                             {counterStats.orders} order{counterStats.orders !== 1 ? 's' : ''}{' '}·{' '}
                             <span className="text-emerald-400/70">{fmt(counterStats.paidRevenue)} paid</span>
                           </p>
@@ -577,13 +577,13 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Best sellers */}
-            <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-              <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">
+            <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
+              <h2 className="text-foreground text-sm font-semibold mb-4">
                 Best Sellers{' '}
-                <span className="text-[#4a4a4a] font-normal capitalize">({rangeLabel(range, todayBd)} · excl. voided &amp; cancelled)</span>
+                <span className="text-ad-faint font-normal capitalize">({rangeLabel(range, todayBd)} · excl. voided &amp; cancelled)</span>
               </h2>
               {bestSellers.length === 0 ? (
-                <p className="text-[#4a4a4a] text-sm">No orders yet.</p>
+                <p className="text-ad-faint text-sm">No orders yet.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {bestSellers.map((item, idx) => {
@@ -593,15 +593,15 @@ export default function AnalyticsPage() {
                       <div key={item.name}>
                         <div className="flex items-center justify-between mb-1">
                           <div className="flex items-center gap-3">
-                            <span className="text-[#4a4a4a] text-xs font-mono w-4 text-right">{idx + 1}</span>
-                            <span className="text-[#F0EDE8] text-sm truncate max-w-[160px]">{item.name}</span>
+                            <span className="text-ad-faint text-xs font-mono w-4 text-right">{idx + 1}</span>
+                            <span className="text-foreground text-sm truncate max-w-[160px]">{item.name}</span>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-[#877F8D] text-xs">{item.qty}×</span>
-                            <span className="text-[#9a9098] text-sm font-medium">{fmt(item.revenue)}</span>
+                            <span className="text-ad-muted text-xs">{item.qty}×</span>
+                            <span className="text-ad-muted text-sm font-medium">{fmt(item.revenue)}</span>
                           </div>
                         </div>
-                        <div className="ml-7 h-1 rounded-full bg-white/[0.05] overflow-hidden">
+                        <div className="ml-7 h-1 rounded-full bg-[var(--ad-hover)] overflow-hidden">
                           <div
                             className="h-full rounded-full bg-brand/40 transition-all"
                             style={{ width: `${barPct}%` }}
@@ -617,17 +617,17 @@ export default function AnalyticsPage() {
 
           {/* Voids today — always scoped to current business day regardless of range */}
           {todaysVoids.length > 0 && (
-            <div className="bg-[#161616] border border-red-500/10 rounded-2xl p-5">
+            <div className="bg-ad-surface border border-red-500/10 rounded-2xl p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-[#F0EDE8] text-sm font-semibold">Items removed today</h2>
-                <span className="text-[#877F8D] text-xs">
+                <h2 className="text-foreground text-sm font-semibold">Items removed today</h2>
+                <span className="text-ad-muted text-xs">
                   {todaysVoids.length} item{todaysVoids.length !== 1 ? 's' : ''} · {fmt(todaysVoids.reduce((s, v) => s + v.quantity * v.price, 0))} removed
                 </span>
               </div>
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[540px]">
                   <thead>
-                    <tr className="text-[#4a4a4a] text-xs uppercase tracking-wider border-b border-white/[0.05]">
+                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Time</th>
                       <th className="text-left pb-3 font-medium">Item</th>
                       <th className="text-left pb-3 font-medium">By</th>
@@ -637,11 +637,11 @@ export default function AnalyticsPage() {
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
                     {todaysVoids.map(v => (
-                      <tr key={v.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-3 pl-1 text-[#4a4a4a] text-xs tabular-nums">
+                      <tr key={v.id} className="hover:bg-[var(--ad-hover)] transition-colors">
+                        <td className="py-3 pl-1 text-ad-faint text-xs tabular-nums">
                           {v.voided_at ? new Date(v.voided_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '—'}
                         </td>
-                        <td className="py-3 text-[#F0EDE8]">
+                        <td className="py-3 text-foreground">
                           {v.quantity}× {v.item_name}
                           {v.voided_while_served && (
                             <span className="ml-2 text-[0.65rem] font-semibold uppercase tracking-wide text-red-400 bg-red-400/10 px-1.5 py-0.5 rounded">
@@ -649,13 +649,13 @@ export default function AnalyticsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#877F8D] text-xs">
+                        <td className="py-3 text-ad-muted text-xs">
                           {v.voided_by ? (staffNameMap[v.voided_by] ?? 'Unknown') : '—'}
                         </td>
-                        <td className="py-3 text-[#877F8D] text-xs max-w-[160px] truncate">
+                        <td className="py-3 text-ad-muted text-xs max-w-[160px] truncate">
                           {v.void_reason || '—'}
                         </td>
-                        <td className="py-3 pr-1 text-right text-[#9a9098] font-semibold tabular-nums">
+                        <td className="py-3 pr-1 text-right text-ad-muted font-semibold tabular-nums">
                           {fmt(v.quantity * v.price)}
                         </td>
                       </tr>
@@ -667,15 +667,15 @@ export default function AnalyticsPage() {
           )}
 
           {/* Recent orders */}
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-            <h2 className="text-[#F0EDE8] text-sm font-semibold mb-4">Recent Orders</h2>
+          <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
+            <h2 className="text-foreground text-sm font-semibold mb-4">Recent Orders</h2>
             {recentOrders.length === 0 ? (
-              <p className="text-[#4a4a4a] text-sm">No orders yet.</p>
+              <p className="text-ad-faint text-sm">No orders yet.</p>
             ) : (
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[560px]">
                   <thead>
-                    <tr className="text-[#4a4a4a] text-xs uppercase tracking-wider border-b border-white/[0.05]">
+                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Order</th>
                       <th className="text-left pb-3 font-medium">Items</th>
                       <th className="text-left pb-3 font-medium">Payment</th>
@@ -685,14 +685,14 @@ export default function AnalyticsPage() {
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
                     {recentOrders.map(order => (
-                      <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="py-3 text-[#F0EDE8] pl-1">{orderLabel(order)}</td>
-                        <td className="py-3 text-[#877F8D] max-w-[200px] truncate">
+                      <tr key={order.id} className="hover:bg-[var(--ad-hover)] transition-colors">
+                        <td className="py-3 text-foreground pl-1">{orderLabel(order)}</td>
+                        <td className="py-3 text-ad-muted max-w-[200px] truncate">
                           {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
                         </td>
                         <td className="py-3"><PaymentCell order={order} /></td>
-                        <td className="py-3 text-right text-[#9a9098] font-semibold">{fmt(order.total)}</td>
-                        <td className="py-3 text-right text-[#4a4a4a] text-xs pr-1">
+                        <td className="py-3 text-right text-ad-muted font-semibold">{fmt(order.total)}</td>
+                        <td className="py-3 text-right text-ad-faint text-xs pr-1">
                           {new Date(order.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                         </td>
                       </tr>
@@ -712,16 +712,16 @@ function KpiCard({ label, value, sub, accent }: {
   label: string; value: string; sub: string; accent?: boolean;
 }) {
   return (
-    <div className={`bg-[#161616] border rounded-2xl p-4 md:p-5 relative overflow-hidden ${
-      accent ? 'border-brand/20' : 'border-white/[0.06]'
+    <div className={`bg-ad-surface border rounded-2xl p-4 md:p-5 relative overflow-hidden ${
+      accent ? 'border-brand/20' : 'border-[var(--ad-border)]'
     }`}>
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-[#877F8D] text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
-      <p className="text-[#F0EDE8] text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>
+      <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-foreground text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <div className="flex items-center gap-1.5 pl-1">
-        <span className="text-[#4a4a4a] text-xs">{sub}</span>
+        <span className="text-ad-faint text-xs">{sub}</span>
       </div>
     </div>
   );
@@ -729,7 +729,7 @@ function KpiCard({ label, value, sub, accent }: {
 
 function PaymentCell({ order }: { order: Order }) {
   if (order.status === 'cancelled') {
-    return <span className="text-[#4a4a4a] text-xs font-medium">—</span>;
+    return <span className="text-ad-faint text-xs font-medium">—</span>;
   }
   if (order.is_paid) {
     return (

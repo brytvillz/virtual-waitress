@@ -1,28 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f0f0f;
-  --foreground: #F0EDE8;
-  --ad-surface:  #111111;
-  --ad-border:   rgba(255,255,255,0.06);
-  --ad-muted:    #877F8D;
-  --ad-faint:    #4a4a4a;
+  --background:    #0f0f0f;
+  --foreground:    #F0EDE8;
+  --ad-surface:    #111111;
+  --ad-surface-2:  #191919;
+  --ad-border:     rgba(255,255,255,0.06);
+  --ad-border-hi:  rgba(255,255,255,0.10);
+  --ad-hover:      rgba(255,255,255,0.04);
+  --ad-muted:      #877F8D;
+  --ad-muted-hi:   #c4bec9;
+  --ad-faint:      #4a4a4a;
 }
 
 [data-theme="light"] {
-  --background: #f5f4f2;
-  --foreground: #1a1a1a;
-  --ad-surface:  #ffffff;
-  --ad-border:   rgba(0,0,0,0.08);
-  --ad-muted:    #6b6570;
-  --ad-faint:    #9a9098;
+  --background:    #f5f4f2;
+  --foreground:    #1a1a1a;
+  --ad-surface:    #ffffff;
+  --ad-surface-2:  #f0eeec;
+  --ad-border:     rgba(0,0,0,0.08);
+  --ad-border-hi:  rgba(0,0,0,0.12);
+  --ad-hover:      rgba(0,0,0,0.04);
+  --ad-muted:      #6b6570;
+  --ad-muted-hi:   #8a848f;
+  --ad-faint:      #9a9098;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-brand: #1FA463;
-  --color-brand-hover: #17804E;
+  --color-background:   var(--background);
+  --color-foreground:   var(--foreground);
+  --color-brand:        #1FA463;
+  --color-brand-hover:  #17804E;
+  --color-ad-surface:   var(--ad-surface);
+  --color-ad-surface-2: var(--ad-surface-2);
+  --color-ad-muted:     var(--ad-muted);
+  --color-ad-muted-hi:  var(--ad-muted-hi);
+  --color-ad-faint:     var(--ad-faint);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

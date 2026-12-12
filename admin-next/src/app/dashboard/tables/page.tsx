@@ -148,8 +148,8 @@ export default function TablesPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Tables</h1>
-          <p className="text-[#877F8D] text-sm mt-1">
+          <h1 className="text-foreground text-2xl font-bold tracking-tight">Tables</h1>
+          <p className="text-ad-muted text-sm mt-1">
             {tables.length} table{tables.length !== 1 ? 's' : ''} · assign waiters for today&apos;s shift
           </p>
         </div>
@@ -162,17 +162,17 @@ export default function TablesPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+        <div className="flex items-center gap-2 text-ad-muted text-sm">
           <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading tables…
         </div>
       ) : tables.length === 0 ? (
-        <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-12 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#1f1f1f] flex items-center justify-center">
+        <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-12 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
           </div>
-          <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">No tables yet</h2>
-          <p className="text-[#877F8D] text-sm mb-6">Add your tables and assign waiters for each shift.</p>
+          <h2 className="text-foreground text-lg font-semibold mb-2">No tables yet</h2>
+          <p className="text-ad-muted text-sm mb-6">Add your tables and assign waiters for each shift.</p>
           <button
             onClick={() => setModalOpen(true)}
             className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-5 py-3 rounded-xl transition-colors"
@@ -189,13 +189,13 @@ export default function TablesPage() {
             return (
               <div
                 key={table.id}
-                className={`bg-[#161616] border rounded-2xl p-4 flex flex-col gap-3 transition-colors ${
-                  isAssigned ? 'border-brand/30' : 'border-white/[0.06]'
+                className={`bg-ad-surface border rounded-2xl p-4 flex flex-col gap-3 transition-colors ${
+                  isAssigned ? 'border-brand/30' : 'border-[var(--ad-border)]'
                 }`}
               >
                 {/* Number + waiter badge */}
                 <div className="flex items-start justify-between">
-                  <span className="text-[#F0EDE8] text-3xl font-bold tracking-tight">
+                  <span className="text-foreground text-3xl font-bold tracking-tight">
                     {table.table_number}
                   </span>
                   {isAssigned && (
@@ -206,13 +206,13 @@ export default function TablesPage() {
                 </div>
 
                 {/* Label */}
-                <p className="text-[#877F8D] text-xs">{table.label}</p>
+                <p className="text-ad-muted text-xs">{table.label}</p>
 
                 {/* Waiter assignment dropdown */}
                 <select
                   value={assignment?.waiter_id ?? ''}
                   onChange={e => handleAssign(table.id, e.target.value)}
-                  className="bg-[#111] border border-white/[0.08] rounded-lg px-3 py-2 text-[#9a9098] text-xs outline-none focus:border-brand/50 transition-colors w-full"
+                  className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-lg px-3 py-2 text-ad-muted text-xs outline-none focus:border-brand/50 transition-colors w-full"
                 >
                   <option value="">Unassigned</option>
                   {waiters.map(w => (
@@ -223,7 +223,7 @@ export default function TablesPage() {
                 {/* Delete */}
                 <button
                   onClick={() => handleDelete(table)}
-                  className="text-[#4a4a4a] hover:text-[#ff6b6b] text-xs font-medium transition-colors text-left"
+                  className="text-ad-faint hover:text-[#ff6b6b] text-xs font-medium transition-colors text-left"
                 >
                   Delete
                 </button>
@@ -236,12 +236,12 @@ export default function TablesPage() {
       {/* Add Table Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
-          <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-sm p-6">
-            <h2 className="text-[#F0EDE8] text-lg font-semibold mb-5">Add Table</h2>
+          <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6">
+            <h2 className="text-foreground text-lg font-semibold mb-5">Add Table</h2>
 
             <form onSubmit={handleAdd} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Table Number *</span>
+                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Table Number *</span>
                 <input
                   type="number"
                   required
@@ -250,19 +250,19 @@ export default function TablesPage() {
                   onChange={e => setTableNumber(e.target.value)}
                   placeholder="1"
                   autoFocus
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Label</span>
-                <span className="text-[#4a4a4a] text-xs -mt-1">Optional — defaults to &quot;Table N&quot;</span>
+                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Label</span>
+                <span className="text-ad-faint text-xs -mt-1">Optional — defaults to &quot;Table N&quot;</span>
                 <input
                   type="text"
                   value={tableLabel}
                   onChange={e => setTableLabel(e.target.value)}
                   placeholder="e.g. Outdoor Table 1"
-                  className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
@@ -276,7 +276,7 @@ export default function TablesPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] transition-colors"
+                  className="flex-1 py-3 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] transition-colors"
                 >
                   Cancel
                 </button>

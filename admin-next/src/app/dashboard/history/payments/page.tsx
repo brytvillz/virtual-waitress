@@ -45,37 +45,37 @@ export default function PaymentsHistoryPage() {
     <div>
       {/* Date range */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <label className="text-[#877F8D] text-sm">From</label>
+        <label className="text-ad-muted text-sm">From</label>
         <input
           type="date"
           value={from}
           max={to}
           onChange={e => setFrom(e.target.value)}
-          className="bg-[var(--ad-surface)] border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-[#F0EDE8] text-sm outline-none focus:border-brand/50"
+          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
         />
-        <label className="text-[#877F8D] text-sm">To</label>
+        <label className="text-ad-muted text-sm">To</label>
         <input
           type="date"
           value={to}
           min={from}
           max={isoToday()}
           onChange={e => setTo(e.target.value)}
-          className="bg-[var(--ad-surface)] border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-[#F0EDE8] text-sm outline-none focus:border-brand/50"
+          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
         />
       </div>
 
       {loading ? (
-        <p className="text-[#877F8D] text-sm">Loading…</p>
+        <p className="text-ad-muted text-sm">Loading…</p>
       ) : rows.length === 0 ? (
-        <p className="text-[#877F8D] text-sm">No paid orders in this range.</p>
+        <p className="text-ad-muted text-sm">No paid orders in this range.</p>
       ) : (
         <>
           {/* Summary cards */}
           <div className="flex flex-wrap gap-3 mb-6">
             <div className="rounded-xl border border-[var(--ad-border)] px-5 py-4 min-w-[140px]">
-              <p className="text-[#877F8D] text-xs mb-1">Total collected</p>
-              <p className="text-[#F0EDE8] text-xl font-semibold">{fmt(grandTotal)}</p>
-              <p className="text-[#4a4a4a] text-xs mt-0.5">{grandOrders} order{grandOrders !== 1 ? 's' : ''}</p>
+              <p className="text-ad-muted text-xs mb-1">Total collected</p>
+              <p className="text-foreground text-xl font-semibold">{fmt(grandTotal)}</p>
+              <p className="text-ad-faint text-xs mt-0.5">{grandOrders} order{grandOrders !== 1 ? 's' : ''}</p>
             </div>
           </div>
 
@@ -83,11 +83,11 @@ export default function PaymentsHistoryPage() {
           <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[var(--ad-border)] bg-[var(--ad-surface)]">
-                  <th className="text-left px-4 py-3 text-[#877F8D] font-medium">Method</th>
-                  <th className="text-right px-4 py-3 text-[#877F8D] font-medium">Orders</th>
-                  <th className="text-right px-4 py-3 text-[#877F8D] font-medium">Total</th>
-                  <th className="text-right px-4 py-3 text-[#877F8D] font-medium">Share</th>
+                <tr className="border-b border-[var(--ad-border)] bg-ad-surface">
+                  <th className="text-left px-4 py-3 text-ad-muted font-medium">Method</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Orders</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Total</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Share</th>
                 </tr>
               </thead>
               <tbody>
@@ -95,20 +95,20 @@ export default function PaymentsHistoryPage() {
                   const share = grandTotal > 0 ? Math.round((Number(r.total) / grandTotal) * 100) : 0;
                   return (
                     <tr key={r.payment_method} className="border-b border-[var(--ad-border)] last:border-0">
-                      <td className="px-4 py-3 text-[#F0EDE8]">
+                      <td className="px-4 py-3 text-foreground">
                         {METHOD_LABEL[r.payment_method] ?? r.payment_method}
                       </td>
-                      <td className="px-4 py-3 text-right text-[#877F8D]">{r.order_count}</td>
-                      <td className="px-4 py-3 text-right text-[#F0EDE8] font-medium">{fmt(r.total)}</td>
+                      <td className="px-4 py-3 text-right text-ad-muted">{r.order_count}</td>
+                      <td className="px-4 py-3 text-right text-foreground font-medium">{fmt(r.total)}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <div className="w-16 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                          <div className="w-16 h-1.5 rounded-full bg-[var(--ad-border)] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-brand"
                               style={{ width: `${share}%` }}
                             />
                           </div>
-                          <span className="text-[#877F8D] text-xs w-8 text-right">{share}%</span>
+                          <span className="text-ad-muted text-xs w-8 text-right">{share}%</span>
                         </div>
                       </td>
                     </tr>
@@ -116,10 +116,10 @@ export default function PaymentsHistoryPage() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t border-[var(--ad-border)] bg-[var(--ad-surface)]">
-                  <td className="px-4 py-3 text-[#877F8D] text-xs font-medium">Total</td>
-                  <td className="px-4 py-3 text-right text-[#877F8D] text-xs">{grandOrders}</td>
-                  <td className="px-4 py-3 text-right text-[#F0EDE8] font-semibold">{fmt(grandTotal)}</td>
+                <tr className="border-t border-[var(--ad-border)] bg-ad-surface">
+                  <td className="px-4 py-3 text-ad-muted text-xs font-medium">Total</td>
+                  <td className="px-4 py-3 text-right text-ad-muted text-xs">{grandOrders}</td>
+                  <td className="px-4 py-3 text-right text-foreground font-semibold">{fmt(grandTotal)}</td>
                   <td />
                 </tr>
               </tfoot>

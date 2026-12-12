@@ -375,14 +375,14 @@ export default function MenuPage() {
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-8">
         <div>
-          <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight">Menu Editor</h1>
-          <p className="text-[#877F8D] text-sm mt-1">{restaurant.name} · {categories.length} categories · {items.length} items</p>
+          <h1 className="text-foreground text-2xl font-bold tracking-tight">Menu Editor</h1>
+          <p className="text-ad-muted text-sm mt-1">{restaurant.name} · {categories.length} categories · {items.length} items</p>
         </div>
         {categories.length > 0 && (
           <div className="flex flex-col sm:flex-row gap-2 shrink-0">
             <button
               onClick={openScan}
-              className="flex items-center gap-1.5 border border-white/[0.1] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] text-sm font-medium px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 border border-[var(--ad-border-hi)] text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] text-sm font-medium px-3 py-2 rounded-xl transition-colors"
             >
               <IconScan />
               <span className="hidden sm:inline">Scan paper menu</span>
@@ -399,18 +399,18 @@ export default function MenuPage() {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-2 text-[#877F8D] text-sm">
+        <div className="flex items-center gap-2 text-ad-muted text-sm">
           <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
           Loading menu…
         </div>
       ) : categories.length === 0 ? (
         /* Empty state */
-        <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-10 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#1f1f1f] flex items-center justify-center text-[#4a4a4a]">
+        <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-10 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center text-ad-faint">
             <IconFood />
           </div>
-          <h2 className="text-[#F0EDE8] text-lg font-semibold mb-2">Your menu is empty</h2>
-          <p className="text-[#877F8D] text-sm mb-8 max-w-sm mx-auto">
+          <h2 className="text-foreground text-lg font-semibold mb-2">Your menu is empty</h2>
+          <p className="text-ad-muted text-sm mb-8 max-w-sm mx-auto">
             Start from scratch, use a ready-made template, or scan your existing paper menu.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -423,13 +423,13 @@ export default function MenuPage() {
             </button>
             <button
               onClick={openScan}
-              className="border border-white/[0.1] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] text-sm font-medium px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
+              className="border border-[var(--ad-border-hi)] text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] text-sm font-medium px-5 py-3 rounded-xl transition-colors flex items-center justify-center gap-2"
             >
               <IconScan /> Scan paper menu
             </button>
             <button
               onClick={() => setCategoryModal({ open: true, category: null })}
-              className="border border-white/[0.1] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] text-sm font-medium px-5 py-3 rounded-xl transition-colors"
+              className="border border-[var(--ad-border-hi)] text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] text-sm font-medium px-5 py-3 rounded-xl transition-colors"
             >
               + Build from scratch
             </button>
@@ -442,19 +442,19 @@ export default function MenuPage() {
           {categories.map(cat => {
             const catItems = items.filter(i => i.category_id === cat.id);
             return (
-              <div key={cat.id} className="bg-[#161616] border border-white/[0.06] rounded-2xl overflow-hidden">
+              <div key={cat.id} className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl overflow-hidden">
                 {/* Category header */}
-                <div className={`flex items-center justify-between px-4 sm:px-5 py-3.5 ${openCategories.has(cat.id) ? 'border-b border-white/[0.05]' : ''}`}>
+                <div className={`flex items-center justify-between px-4 sm:px-5 py-3.5 ${openCategories.has(cat.id) ? 'border-b border-[var(--ad-border)]' : ''}`}>
                   <button
                     onClick={() => toggleCategory(cat.id)}
                     className="flex items-center gap-2.5 flex-1 min-w-0 text-left"
                   >
                     <CategoryBadge name={cat.name} />
-                    <span className="text-[#F0EDE8] font-semibold text-sm sm:text-base truncate">{cat.name}</span>
-                    <span className="text-[#4a4a4a] text-xs shrink-0">{catItems.length}</span>
+                    <span className="text-foreground font-semibold text-sm sm:text-base truncate">{cat.name}</span>
+                    <span className="text-ad-faint text-xs shrink-0">{catItems.length}</span>
                     <svg
                       width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                      className={`ml-1 text-[#4a4a4a] shrink-0 transition-transform duration-200 ${openCategories.has(cat.id) ? 'rotate-90' : ''}`}
+                      className={`ml-1 text-ad-faint shrink-0 transition-transform duration-200 ${openCategories.has(cat.id) ? 'rotate-90' : ''}`}
                     >
                       <polyline points="9 18 15 12 9 6" />
                     </svg>
@@ -462,7 +462,7 @@ export default function MenuPage() {
                   <div className="flex gap-2 ml-3 shrink-0">
                     <button
                       onClick={() => setCategoryModal({ open: true, category: cat })}
-                      className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-[#9a9098] text-xs font-medium hover:bg-white/[0.04] transition-colors"
+                      className="px-3 py-1.5 rounded-lg border border-[var(--ad-border-hi)] text-ad-muted text-xs font-medium hover:bg-[var(--ad-hover)] transition-colors"
                     >
                       Edit
                     </button>
@@ -479,14 +479,14 @@ export default function MenuPage() {
                 {/* Items */}
                 <div className="divide-y divide-white/[0.04]">
                   {catItems.length === 0 ? (
-                    <p className="px-5 py-4 text-[#4a4a4a] text-sm">No items yet</p>
+                    <p className="px-5 py-4 text-ad-faint text-sm">No items yet</p>
                   ) : catItems.map(item => (
                     <div key={item.id} className="flex gap-3 px-4 sm:px-5 py-3.5">
                       {/* Image */}
                       {item.image_url ? (
                         <img src={item.image_url} alt={item.name} className="w-11 h-11 rounded-lg object-cover shrink-0 mt-0.5" />
                       ) : (
-                        <div className="w-11 h-11 rounded-lg bg-[#1f1f1f] flex items-center justify-center shrink-0 mt-0.5 text-[#4a4a4a]">
+                        <div className="w-11 h-11 rounded-lg bg-ad-surface-2 flex items-center justify-center shrink-0 mt-0.5 text-ad-faint">
                           <IconFood />
                         </div>
                       )}
@@ -495,7 +495,7 @@ export default function MenuPage() {
                       <div className="flex-1 min-w-0">
                         {/* Name row */}
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-[#F0EDE8] text-sm font-medium leading-snug flex-1">
+                          <p className="text-foreground text-sm font-medium leading-snug flex-1">
                             {item.name}
                             {!item.available && (
                               <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ff6b6b]/10 text-[#ff6b6b] align-middle">
@@ -518,7 +518,7 @@ export default function MenuPage() {
 
                         {/* Price + station */}
                         <div className="flex items-center gap-2 mt-1">
-                          <p className="text-[#877F8D] text-xs">{fmtNaira(item.price)}</p>
+                          <p className="text-ad-muted text-xs">{fmtNaira(item.price)}</p>
                           <StationBadge station={item.station} />
                         </div>
 
@@ -526,7 +526,7 @@ export default function MenuPage() {
                         <div className="flex gap-2 mt-2.5">
                           <button
                             onClick={() => setItemModal({ open: true, item, categoryId: cat.id, categoryName: cat.name })}
-                            className="px-3 py-1.5 rounded-lg border border-white/[0.08] text-[#9a9098] text-xs font-medium hover:bg-white/[0.04] transition-colors"
+                            className="px-3 py-1.5 rounded-lg border border-[var(--ad-border-hi)] text-ad-muted text-xs font-medium hover:bg-[var(--ad-hover)] transition-colors"
                           >
                             Edit
                           </button>
@@ -542,10 +542,10 @@ export default function MenuPage() {
                   ))}
                 </div>
 
-                <div className="px-4 sm:px-5 py-3 border-t border-white/[0.05]">
+                <div className="px-4 sm:px-5 py-3 border-t border-[var(--ad-border)]">
                   <button
                     onClick={() => setItemModal({ open: true, item: null, categoryId: cat.id, categoryName: cat.name })}
-                    className="text-[#877F8D] hover:text-[#9a9098] text-sm transition-colors"
+                    className="text-ad-muted hover:text-ad-muted text-sm transition-colors"
                   >
                     + Add item to {cat.name}
                   </button>
@@ -557,7 +557,7 @@ export default function MenuPage() {
 
           <button
             onClick={() => setCategoryModal({ open: true, category: null })}
-            className="border border-white/[0.1] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] text-sm font-medium px-5 py-3 rounded-xl transition-colors self-start"
+            className="border border-[var(--ad-border-hi)] text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] text-sm font-medium px-5 py-3 rounded-xl transition-colors self-start"
           >
             + Category
           </button>
@@ -588,20 +588,20 @@ export default function MenuPage() {
       {scanOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={closeScan} />
-          <div className="relative w-full sm:max-w-lg bg-[#161616] border border-white/[0.08] rounded-t-2xl sm:rounded-2xl overflow-hidden">
+          <div className="relative w-full sm:max-w-lg bg-ad-surface border border-[var(--ad-border-hi)] rounded-t-2xl sm:rounded-2xl overflow-hidden">
 
             {/* Modal header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--ad-border)]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-[#1a0f14] border border-brand/25 flex items-center justify-center text-brand">
                   <IconScan />
                 </div>
                 <div>
-                  <p className="text-[#F0EDE8] text-sm font-semibold">Scan paper menu</p>
-                  <p className="text-[#877F8D] text-xs">AI reads your menu and imports it automatically</p>
+                  <p className="text-foreground text-sm font-semibold">Scan paper menu</p>
+                  <p className="text-ad-muted text-xs">AI reads your menu and imports it automatically</p>
                 </div>
               </div>
-              <button onClick={closeScan} className="w-8 h-8 flex items-center justify-center rounded-lg text-[#877F8D] hover:text-[#F0EDE8] hover:bg-white/[0.06] transition-colors">
+              <button onClick={closeScan} className="w-8 h-8 flex items-center justify-center rounded-lg text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] transition-colors">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
@@ -611,7 +611,7 @@ export default function MenuPage() {
               {scanStep === 'upload' && (
                 <div>
                   {scanPreviewUrl ? (
-                    <div className="relative mb-4 rounded-xl overflow-hidden bg-[#1f1f1f]">
+                    <div className="relative mb-4 rounded-xl overflow-hidden bg-ad-surface-2">
                       <img src={scanPreviewUrl} alt="Menu preview" className="w-full max-h-56 object-contain" />
                       <button
                         onClick={() => { setScanFile(null); setScanPreviewUrl(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}
@@ -623,11 +623,11 @@ export default function MenuPage() {
                   ) : (
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full mb-4 border-2 border-dashed border-white/[0.1] hover:border-brand/40 rounded-xl p-8 flex flex-col items-center gap-3 text-[#877F8D] hover:text-[#9a9098] transition-colors"
+                      className="w-full mb-4 border-2 border-dashed border-[var(--ad-border-hi)] hover:border-brand/40 rounded-xl p-8 flex flex-col items-center gap-3 text-ad-muted hover:text-ad-muted transition-colors"
                     >
-                      <span className="text-[#4a4a4a]"><IconCamera /></span>
+                      <span className="text-ad-faint"><IconCamera /></span>
                       <span className="text-sm font-medium">Tap to take a photo or upload an image</span>
-                      <span className="text-xs text-[#4a4a4a]">Clear, well-lit photo works best</span>
+                      <span className="text-xs text-ad-faint">Clear, well-lit photo works best</span>
                     </button>
                   )}
                   <input
@@ -666,16 +666,16 @@ export default function MenuPage() {
                   </div>
                   <div className="max-h-64 overflow-y-auto flex flex-col gap-3 mb-4">
                     {scanResult.categories.map((cat, ci) => (
-                      <div key={ci} className="bg-[#1a1a1a] rounded-xl p-3">
-                        <p className="text-[#F0EDE8] text-sm font-semibold mb-2 flex items-center gap-2">
+                      <div key={ci} className="bg-ad-surface-2 rounded-xl p-3">
+                        <p className="text-foreground text-sm font-semibold mb-2 flex items-center gap-2">
                           <CategoryBadge name={cat.name} />
                           {cat.name}
                         </p>
                         <div className="flex flex-col gap-1.5">
                           {cat.items.map((item, ii) => (
                             <div key={ii} className="flex items-center justify-between gap-2">
-                              <span className="text-[#9a9098] text-xs">{item.name}</span>
-                              <span className="text-[#877F8D] text-xs shrink-0">{item.price ? fmtNaira(item.price) : '—'}</span>
+                              <span className="text-ad-muted text-xs">{item.name}</span>
+                              <span className="text-ad-muted text-xs shrink-0">{item.price ? fmtNaira(item.price) : '—'}</span>
                             </div>
                           ))}
                         </div>
@@ -688,7 +688,7 @@ export default function MenuPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => { setScanStep('upload'); setScanResult(null); setScanError(''); }}
-                      className="flex-1 border border-white/[0.1] text-[#9a9098] text-sm font-medium py-2.5 rounded-xl hover:bg-white/[0.04] transition-colors"
+                      className="flex-1 border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium py-2.5 rounded-xl hover:bg-[var(--ad-hover)] transition-colors"
                     >
                       Try again
                     </button>
@@ -706,7 +706,7 @@ export default function MenuPage() {
               {scanStep === 'importing' && (
                 <div className="py-8 flex flex-col items-center gap-4">
                   <span className="w-8 h-8 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
-                  <p className="text-[#9a9098] text-sm">Importing your menu…</p>
+                  <p className="text-ad-muted text-sm">Importing your menu…</p>
                 </div>
               )}
             </div>
