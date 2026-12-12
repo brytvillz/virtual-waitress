@@ -11,12 +11,14 @@ type OrderItem = { item_name: string; quantity: number; price: number };
 type Order = {
   id: string;
   status: 'pending' | 'preparing' | 'served' | 'cancelled';
+  source: string;
   total: number;
   table_number: number | null;
   tab_id?: string | null;
   tab_number?: number | null;
   created_at: string;
   handled_by: string | null;
+  ordered_by: string | null;
   // Payment columns added in migration 021
   is_paid: boolean;
   paid_at: string | null;
@@ -114,7 +116,7 @@ function playBeep() {
   } catch { /* audio unavailable */ }
 }
 
-const ORDER_SELECT = 'id, status, total, table_number, tab_id, tab_number, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, is_test, test_marked_by, order_items(item_name, quantity, price)';
+const ORDER_SELECT = 'id, status, source, total, table_number, tab_id, tab_number, created_at, handled_by, ordered_by, is_paid, paid_at, paid_by, payment_method, is_test, test_marked_by, order_items(item_name, quantity, price)';
 
 export default function OrdersPage() {
   const restaurant = useRestaurant();
@@ -163,6 +165,9 @@ export default function OrdersPage() {
   // Captured when a dialog opens; checked before executing to guard against
   // a venue switch that happened while the dialog was open.
   const [dialogVenueId, setDialogVenueId]     = useState<string | null>(null);
+
+  const [completedOpen, setCompletedOpen] = useState(true);
+  const [cancelledOpen, setCancelledOpen] = useState(true);
 
   useEffect(() => {
     const t = setInterval(() => setTick(n => n + 1), 60_000);
@@ -912,40 +917,56 @@ export default function OrdersPage() {
 
           {/* ── Completed Today ───────────────────────────────────────────── */}
           {completed.length > 0 && (
-            <>
-              <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider mb-3">
-                Completed today
-              </h2>
-              <div className="flex flex-col gap-2">
-                {completed.map(order => (
-                  <OrderCard
-                    key={order.id}
-                    {...sharedCardProps(order)}
-                    compact
-                  />
-                ))}
-              </div>
-            </>
+            <div className="mt-2">
+              <button
+                className="flex items-center gap-2 w-full text-left mb-3 group"
+                onClick={() => setCompletedOpen(o => !o)}
+              >
+                <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider group-hover:text-[#9a9098] transition-colors">
+                  Completed today ({completed.length})
+                </h2>
+                <span className="text-[#4a4a4a] text-[10px] group-hover:text-[#6B6570] transition-colors">{completedOpen ? '▲' : '▼'}</span>
+              </button>
+              {completedOpen && (
+                <div className="flex flex-col gap-2">
+                  {completed.map(order => (
+                    <OrderCard
+                      key={order.id}
+                      {...sharedCardProps(order)}
+                      compact
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           )}
 
           {/* ── Cancelled Today ───────────────────────────────────────────── */}
           {cancelled.length > 0 && (
-            <>
-              <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider mb-3 mt-5">
-                Cancelled today
-              </h2>
-              <div className="flex flex-col gap-2">
-                {cancelled.map(order => (
-                  <OrderCard
-                    key={order.id}
-                    {...sharedCardProps(order)}
-                    compact
-                    cancelReason={approvedCancelReasons[order.id]}
-                    paidBeforeCancel={paidBeforeCancel[order.id]}
-                  />
-                ))}
-              </div>
-            </>
+            <div className="mt-5">
+              <button
+                className="flex items-center gap-2 w-full text-left mb-3 group"
+                onClick={() => setCancelledOpen(o => !o)}
+              >
+                <h2 className="text-[#877F8D] text-xs font-semibold uppercase tracking-wider group-hover:text-[#9a9098] transition-colors">
+                  Cancelled today ({cancelled.length})
+                </h2>
+                <span className="text-[#4a4a4a] text-[10px] group-hover:text-[#6B6570] transition-colors">{cancelledOpen ? '▲' : '▼'}</span>
+              </button>
+              {cancelledOpen && (
+                <div className="flex flex-col gap-2">
+                  {cancelled.map(order => (
+                    <OrderCard
+                      key={order.id}
+                      {...sharedCardProps(order)}
+                      compact
+                      cancelReason={approvedCancelReasons[order.id]}
+                      paidBeforeCancel={paidBeforeCancel[order.id]}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           )}
 
           {orders.length === 0 && (
@@ -1124,7 +1145,11 @@ function OrderCard({
 }: CardProps) {
   const meta       = STATUS_META[order.status] ?? STATUS_META.pending;
   const next       = NEXT_STATUS[order.status];
-  const waiter     = order.handled_by ? (staffMap[order.handled_by] ?? 'Unknown') : '—';
+  const waiter     = order.source === 'counter'
+    ? 'Counter'
+    : order.source === 'customer'
+    ? 'Customer'
+    : (() => { const id = order.ordered_by ?? order.handled_by; return id ? (staffMap[id] ?? 'Waiter') : '—'; })();
   const isCancelled = order.status === 'cancelled';
   const isActive   = order.status === 'pending' || order.status === 'preparing';
 

@@ -73,10 +73,28 @@ export default function DashboardShell({
   const [emailBannerDismissed, setEmailBannerDismissed] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [pendingCancelCount, setPendingCancelCount] = useState(0);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const emailUnconfirmed = !user.email_confirmed_at;
   const trialStatus = restaurant ? getTrialStatus(restaurant) : null;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('vw_theme_pref') as 'dark' | 'light' | null;
+      if (saved === 'light' || saved === 'dark') {
+        setTheme(saved);
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch { /* storage unavailable */ }
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('vw_theme_pref', next); } catch { /* storage unavailable */ }
+  }
 
   async function resendConfirmation() {
     const supabase = createClient();
@@ -232,6 +250,13 @@ export default function DashboardShell({
         <div className="px-3 py-2 mb-1">
           <p className="text-[#877F8D] text-xs truncate">{user.email}</p>
         </div>
+        <button
+          onClick={toggleTheme}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#c4bec9] hover:bg-white/[0.04] transition-colors mb-0.5"
+        >
+          <span className="text-base">{theme === 'dark' ? '☀︎' : '☽'}</span>
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        </button>
         <button
           onClick={signOut}
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium text-[#877F8D] hover:text-[#ff6b6b] hover:bg-white/[0.04] transition-colors"

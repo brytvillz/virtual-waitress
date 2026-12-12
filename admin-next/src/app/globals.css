@@ -3,6 +3,19 @@
 :root {
   --background: #0f0f0f;
   --foreground: #F0EDE8;
+  --ad-surface:  #111111;
+  --ad-border:   rgba(255,255,255,0.06);
+  --ad-muted:    #877F8D;
+  --ad-faint:    #4a4a4a;
+}
+
+[data-theme="light"] {
+  --background: #f5f4f2;
+  --foreground: #1a1a1a;
+  --ad-surface:  #ffffff;
+  --ad-border:   rgba(0,0,0,0.08);
+  --ad-muted:    #6b6570;
+  --ad-faint:    #9a9098;
 }
 
 @theme inline {
