@@ -388,7 +388,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [menuItems,  setMenuItems]  = useState<MenuItem[]>([]);
   const [shiftHistory, setShiftHistory] = useState<Order[]>([]);
   const [settledOrders, setSettledOrders] = useState<Order[]>([]);
-  const [activeTab,  setActiveTab]  = useState<'orders' | 'calls' | 'availability' | 'tabs' | 'shift'>('orders');
+  const [activeTab,  setActiveTab]  = useState<'orders' | 'calls' | 'tabs' | 'shift'>('orders');
   const [toasts,     setToasts]     = useState<Toast[]>([]);
   const [tick,       setTick]       = useState(0);
   const [allowCallWaiter, setAllowCallWaiter] = useState(false);
@@ -1152,13 +1152,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const rid = ridRef.current; if (rid) fetchCalls(rid);
   }
 
-  async function toggleMenuItem(itemId: string, available: boolean) {
-    setMenuItems(prev => prev.map(i => i.id === itemId ? { ...i, available } : i));
-    const { error } = await db.from('menu_items').update({ available }).eq('id', itemId);
-    if (error) setMenuItems(prev => prev.map(i => i.id === itemId ? { ...i, available: !available } : i));
-  }
-
-  async function handleTabChange(tab: 'orders' | 'calls' | 'availability' | 'tabs' | 'shift') {
+  async function handleTabChange(tab: 'orders' | 'calls' | 'tabs' | 'shift') {
     setActiveTab(tab);
     const rid = ridRef.current; if (!rid) return;
     if (tab === 'shift') fetchShiftHistory(rid);
@@ -1780,13 +1774,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </button>
         )}
         <button
-          ref={activeTab === 'availability' ? activeNavRef : null}
-          className={`w-tab${activeTab === 'availability' ? ' active' : ''}`}
-          onClick={() => handleTabChange('availability')}
-        >
-          Availability
-        </button>
-        <button
           ref={activeTab === 'tabs' ? activeNavRef : null}
           className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
           onClick={() => handleTabChange('tabs')}
@@ -1998,36 +1985,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                   </div>
                 );
               })}
-            </div>
-          </div>
-      )}
-
-      {/* ── Availability view ── */}
-      {activeTab === 'availability' && (
-        <div className="w-col w-col-menu">
-          <div className="w-col-head">
-            <span className="w-col-title">Availability</span>
-              <span className="w-col-count">{menuItems.length}</span>
-            </div>
-            <div className="w-col-body">
-              {menuItems.length === 0 ? (
-                <p className="w-empty">No items loaded</p>
-              ) : menuItems.map(item => (
-                <div key={item.id} className="w-card w-toggle-card">
-                  <div className="w-toggle-info">
-                    <span className="w-toggle-name">{item.name}</span>
-                    <span className="w-toggle-cat">{item.menu_categories?.name ?? ''}</span>
-                  </div>
-                  <label className="w-switch">
-                    <input
-                      type="checkbox"
-                      checked={item.available}
-                      onChange={e => toggleMenuItem(item.id, e.target.checked)}
-                    />
-                    <span className="w-slider" />
-                  </label>
-                </div>
-              ))}
             </div>
           </div>
       )}

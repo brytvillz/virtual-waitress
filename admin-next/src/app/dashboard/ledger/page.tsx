@@ -16,12 +16,6 @@ interface LedgerRow {
   total_owed: number;
 }
 
-interface UnclassifiedRow {
-  drink_name: string;
-  bottles: number;
-  missing_value: number;
-}
-
 interface DetailRow {
   tab_number: number | null;
   drink_name: string;
@@ -44,7 +38,6 @@ export default function LedgerPage() {
   const [day, setDay]                       = useState(todayDate);
   const [counterSales, setCounterSales]     = useState<CounterSales | null>(null);
   const [rows, setRows]                     = useState<LedgerRow[]>([]);
-  const [unclassified, setUnclassified]     = useState<UnclassifiedRow[]>([]);
   const [loading, setLoading]               = useState(false);
   const [expandedId, setExpandedId]         = useState<string | null>(null);
   const [detail, setDetail]                 = useState<DetailRow[]>([]);
@@ -56,13 +49,11 @@ export default function LedgerPage() {
     setDetail([]);
     setCounterSales(null);
     const supabase = createClient();
-    const [{ data: ledger }, { data: unclass }, { data: counter }] = await Promise.all([
+    const [{ data: ledger }, { data: counter }] = await Promise.all([
       supabase.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: d }),
-      supabase.rpc('venue_ledger_unclassified', { p_restaurant_id: restaurantId, p_business_day: d }),
       supabase.rpc('venue_counter_sales', { p_restaurant_id: restaurantId, p_business_day: d }),
     ]);
     setRows((ledger ?? []) as LedgerRow[]);
-    setUnclassified((unclass ?? []) as UnclassifiedRow[]);
     const c = (counter as CounterSales[] | null)?.[0];
     setCounterSales(c ? { bottles: Number(c.bottles), total: Number(c.total) } : null);
     setLoading(false);
@@ -87,8 +78,7 @@ export default function LedgerPage() {
   }
 
   const totalOwed = rows.reduce((s, r) => s + Number(r.total_owed), 0);
-  const totalUnclassBottles = unclassified.reduce((s, r) => s + Number(r.bottles), 0);
-  const hasAnything = (counterSales && (counterSales.bottles > 0 || counterSales.total > 0)) || rows.length > 0 || unclassified.length > 0;
+  const hasAnything = (counterSales && (counterSales.bottles > 0 || counterSales.total > 0)) || rows.length > 0;
 
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 20px 64px' }}>
@@ -287,31 +277,6 @@ export default function LedgerPage() {
             )}
           </div>
 
-          {/* Unclassified warning — separate from both totals */}
-          {unclassified.length > 0 && (
-            <div style={{
-              background: 'rgba(245,158,11,0.06)',
-              border: '1px solid rgba(245,158,11,0.18)',
-              borderRadius: 12,
-              padding: '14px 18px',
-            }}>
-              <div style={{ color: '#f59e0b', fontSize: 14, fontWeight: 700, marginBottom: 10 }}>
-                ⚠ {unclassified.length} item{unclassified.length !== 1 ? 's' : ''} not classified
-                — {totalUnclassBottles} bottle{totalUnclassBottles !== 1 ? 's' : ''} missing from both totals above
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {unclassified.map((r, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 13, color: '#9a7a40' }}>
-                    <span>{r.drink_name}</span>
-                    <span>{r.bottles}×</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ color: '#6B5a2a', fontSize: 12, marginTop: 10 }}>
-                Go to Menu → assign Bar or Kitchen to these items. They will appear in tomorrow&apos;s ledger.
-              </div>
-            </div>
-          )}
 
         </div>
       )}

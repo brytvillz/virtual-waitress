@@ -70,12 +70,6 @@ interface LedgerRow {
   total_owed: number;
 }
 
-interface UnclassifiedRow {
-  drink_name: string;
-  bottles: number;
-  missing_value: number;
-}
-
 interface DetailRow {
   tab_number: number | null;
   drink_name: string;
@@ -237,9 +231,6 @@ const S = {
   ledgerDetailQty:    { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 28, textAlign: 'center' as const },
   ledgerDetailPrice:  { color: '#6B6570', fontSize: 13, minWidth: 80, textAlign: 'right' as const },
   ledgerDetailTotal:  { color: '#F0EDE8', fontSize: 15, fontWeight: 700, minWidth: 90, textAlign: 'right' as const },
-  ledgerUnclassified: { background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 12, padding: '14px 16px', marginTop: 20 },
-  ledgerUnclassLabel: { color: '#f59e0b', fontSize: 14, fontWeight: 700, marginBottom: 8 },
-  ledgerUnclassRow:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0', fontSize: 14, color: '#9a7a40' },
   ledgerEmpty:        { color: '#333', fontSize: 18, fontWeight: 600, textAlign: 'center' as const, padding: '60px 0' },
   ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid #2a2a2a', marginTop: 8 },
   ledgerTotalLabel:   { color: '#9a9098', fontSize: 15, fontWeight: 600 },
@@ -290,7 +281,6 @@ export default function BarApp() {
   const [ledgerDay, setLedgerDay]           = useState(todayDate);
   const [counterSales, setCounterSales]     = useState<CounterSales | null>(null);
   const [ledgerRows, setLedgerRows]         = useState<LedgerRow[]>([]);
-  const [ledgerUnclassified, setLedgerUnclassified] = useState<UnclassifiedRow[]>([]);
   const [ledgerLoading, setLedgerLoading]   = useState(false);
   const [expandedWaiter, setExpandedWaiter] = useState<string | null>(null);
   const [expandedDetail, setExpandedDetail] = useState<DetailRow[]>([]);
@@ -733,13 +723,11 @@ export default function BarApp() {
     setExpandedDetail([]);
     setCounterSales(null);
     try {
-      const [{ data: rows }, { data: unclass }, { data: counter }] = await Promise.all([
+      const [{ data: rows }, { data: counter }] = await Promise.all([
         db.rpc('venue_waiter_ledger', { p_restaurant_id: restaurantId, p_business_day: day }),
-        db.rpc('venue_ledger_unclassified', { p_restaurant_id: restaurantId, p_business_day: day }),
         db.rpc('venue_counter_sales', { p_restaurant_id: restaurantId, p_business_day: day }),
       ]);
       setLedgerRows((rows ?? []) as LedgerRow[]);
-      setLedgerUnclassified((unclass ?? []) as UnclassifiedRow[]);
       const c = (counter as CounterSales[] | null)?.[0];
       setCounterSales(c ? { bottles: Number(c.bottles), total: Number(c.total) } : null);
     } finally {
@@ -886,7 +874,6 @@ export default function BarApp() {
   // ── Live board ──────────────────────────────────────────────────────────────
 
   const totalLedgerOwed = ledgerRows.reduce((s, r) => s + Number(r.total_owed), 0);
-  const totalUnclassBottles = ledgerUnclassified.reduce((s, r) => s + Number(r.bottles), 0);
 
   return (
     <div style={S.page}>
@@ -1272,7 +1259,7 @@ export default function BarApp() {
 
             {ledgerLoading ? (
               <div style={{ color: '#555', fontSize: 16, textAlign: 'center', padding: '48px 0' }}>Loading…</div>
-            ) : !counterSales && ledgerRows.length === 0 && ledgerUnclassified.length === 0 ? (
+            ) : !counterSales && ledgerRows.length === 0 ? (
               <div style={S.ledgerEmpty}>Nothing recorded yet for this day</div>
             ) : (
               <>
@@ -1358,23 +1345,6 @@ export default function BarApp() {
                   )}
                 </div>
 
-                {/* Unclassified warning — separate from both totals */}
-                {ledgerUnclassified.length > 0 && (
-                  <div style={S.ledgerUnclassified}>
-                    <div style={S.ledgerUnclassLabel}>
-                      ⚠ {ledgerUnclassified.length} item{ledgerUnclassified.length !== 1 ? 's' : ''} not classified — {totalUnclassBottles} bottle{totalUnclassBottles !== 1 ? 's' : ''} missing from both totals above
-                    </div>
-                    {ledgerUnclassified.map((r, i) => (
-                      <div key={i} style={S.ledgerUnclassRow}>
-                        <span>{r.drink_name}</span>
-                        <span>{r.bottles}×</span>
-                      </div>
-                    ))}
-                    <div style={{ color: '#6B5a2a', fontSize: 12, marginTop: 8 }}>
-                      Classify these items in the menu editor and they will appear here tomorrow.
-                    </div>
-                  </div>
-                )}
               </>
             )}
           </div>
