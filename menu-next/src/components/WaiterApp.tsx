@@ -388,7 +388,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [menuItems,  setMenuItems]  = useState<MenuItem[]>([]);
   const [shiftHistory, setShiftHistory] = useState<Order[]>([]);
   const [settledOrders, setSettledOrders] = useState<Order[]>([]);
-  const [activeTab,  setActiveTab]  = useState<'orders' | 'calls' | 'tabs' | 'shift'>('orders');
+  const [activeTab,  setActiveTab]  = useState<'order' | 'bar' | 'unpaid' | 'shift'>('order');
+  const [unpaidOrders, setUnpaidOrders] = useState<Order[]>([]);
+  const [barOwed, setBarOwed] = useState<{ bottles: number; total_owed: number } | null>(null);
+  const [barOwedLoading, setBarOwedLoading] = useState(false);
   const [toasts,     setToasts]     = useState<Toast[]>([]);
   const [tick,       setTick]       = useState(0);
   const [allowCallWaiter, setAllowCallWaiter] = useState(false);
@@ -667,6 +670,35 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     setStaffMap(map);
   }
 
+  async function fetchUnpaid(rid: string) {
+    let q = db.from('orders')
+      .select('id, table_number, tab_id, tab_number, status, total, created_at, handled_by, is_paid, paid_at, paid_by, payment_method, order_items(*)')
+      .eq('restaurant_id', rid)
+      .eq('status', 'served')
+      .eq('is_paid', false)
+      .neq('source', 'counter')
+      .order('created_at', { ascending: false });
+    if (othersRef.current.size > 0)
+      q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
+    if (windowRef.current)
+      q = q.gte('created_at', windowRef.current.starts_at).lt('created_at', windowRef.current.ends_at);
+    const { data } = await q;
+    setUnpaidOrders(data || []);
+  }
+
+  async function fetchBarOwed(rid: string) {
+    if (!windowRef.current) return;
+    setBarOwedLoading(true);
+    try {
+      const { data } = await db.rpc('my_bar_owed', {
+        p_restaurant_id: rid,
+        p_business_day: windowRef.current.assigned_date,
+      });
+      setBarOwed(Array.isArray(data) && data[0] ? data[0] : { bottles: 0, total_owed: 0 });
+    } catch { /* ignore */ }
+    finally { setBarOwedLoading(false); }
+  }
+
   async function loadProfile(rid: string) {
     const { data: { user } } = await db.auth.getUser();
     if (!user) return;
@@ -704,6 +736,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               ? prev
               : [{ orderId: id, label: bandLabel, ts: Date.now() }, ...prev]);
           }
+        }
+        if (
+          (payload.new as any).status === 'served' &&
+          (payload.old as any)?.status !== 'served'
+        ) {
+          fetchUnpaid(rid);
         }
         fetchOrders(rid);
       })
@@ -784,6 +822,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       fetchCancelReqs(rid),
       fetchTabs(rid),
       fetchStaffMap(rid),
+      fetchUnpaid(rid),
     ]);
     startRealtime(rid);
     initPushSubscription();
@@ -813,7 +852,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const iv = setInterval(async () => {
       const rid = ridRef.current; if (!rid) return;
       await loadAssignments(rid);
-      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid);
+      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
     }, 30000);
     return () => clearInterval(iv);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -828,7 +867,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       if (document.visibilityState !== 'visible') return;
       const rid = ridRef.current; if (!rid) return;
       loadAssignments(rid);
-      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid);
+      fetchOrders(rid); fetchCalls(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
     }
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
@@ -885,6 +924,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     ridRef.current = null; othersRef.current = new Set();
     setIsLoggedIn(false); setStaffName(''); setIsManager(false);
     setOrders([]); setCalls([]); setMenuItems([]); setMenuCategories([]); setShiftHistory([]); setSettledOrders([]); setMyTables(new Set());
+    setUnpaidOrders([]); setBarOwed(null);
     setPayingOrderId(null); setPayErrors({});
     setCancelReqs({}); setRequestingFor(null); setCancelStep('pick'); setCancelOther(''); setCancelErr(null);
     // New order state
@@ -1079,7 +1119,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       if (user) payload.handled_by = user.id;
     }
     await db.from('orders').update(payload).eq('id', orderId);
-    const rid = ridRef.current; if (rid) fetchOrders(rid);
+    const rid = ridRef.current; if (rid) {
+      fetchOrders(rid);
+      if (status === 'served') fetchUnpaid(rid);
+    }
   }
 
   async function recordPayment(orderId: string, method: string) {
@@ -1096,6 +1139,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       o.id === orderId ? { ...o, is_paid: true, payment_method: method as Order['payment_method'] } : o;
     setOrders(prev => prev.map(patch));
     setShiftHistory(prev => prev.map(patch));
+    setUnpaidOrders(prev => prev.filter(o => o.id !== orderId));
   }
 
   async function submitCancelReq(orderId: string, reason: string) {
@@ -1152,11 +1196,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const rid = ridRef.current; if (rid) fetchCalls(rid);
   }
 
-  async function handleTabChange(tab: 'orders' | 'calls' | 'tabs' | 'shift') {
+  async function handleTabChange(tab: 'order' | 'bar' | 'unpaid' | 'shift') {
     setActiveTab(tab);
     const rid = ridRef.current; if (!rid) return;
-    if (tab === 'shift') fetchShiftHistory(rid);
-    if (tab === 'tabs')  fetchTabs(rid);
+    if (tab === 'shift')  { fetchShiftHistory(rid); fetchBarOwed(rid); }
+    if (tab === 'order')  fetchTabs(rid);
+    if (tab === 'unpaid') fetchUnpaid(rid);
   }
 
   useEffect(() => {
@@ -1166,7 +1211,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function handleRefresh() {
     const rid = ridRef.current; if (!rid) return;
     await loadAssignments(rid);
-    fetchOrders(rid); fetchCalls(rid); fetchMenuItems(rid); fetchCancelReqs(rid); fetchTabs(rid);
+    fetchOrders(rid); fetchCalls(rid); fetchMenuItems(rid); fetchCancelReqs(rid); fetchTabs(rid); fetchUnpaid(rid);
   }
 
   // ── Derived ──────────────────────────────────────────────────────────────────
@@ -1752,35 +1797,30 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       {/* Nav — single scrollable row */}
       <nav className="w-tabs">
         <button
-          ref={activeTab === 'orders' ? activeNavRef : null}
-          className={`w-tab${activeTab === 'orders' ? ' active' : ''}`}
-          onClick={() => handleTabChange('orders')}
+          ref={activeTab === 'order' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'order' ? ' active' : ''}`}
+          onClick={() => handleTabChange('order')}
         >
-          Live orders
-          {orders.length > 0 && (
-            <span className="w-tab-badge">{orders.length}</span>
+          Order
+        </button>
+        <button
+          ref={activeTab === 'bar' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'bar' ? ' active' : ''}`}
+          onClick={() => handleTabChange('bar')}
+        >
+          Bar
+          {orders.filter(o => o.status === 'ready').length > 0 && (
+            <span className="w-tab-badge">{orders.filter(o => o.status === 'ready').length}</span>
           )}
         </button>
-        {allowCallWaiter && (
-          <button
-            ref={activeTab === 'calls' ? activeNavRef : null}
-            className={`w-tab${activeTab === 'calls' ? ' active' : ''}`}
-            onClick={() => handleTabChange('calls')}
-          >
-            Calls
-            {calls.length > 0 && (
-              <span className="w-tab-badge">{calls.length}</span>
-            )}
-          </button>
-        )}
         <button
-          ref={activeTab === 'tabs' ? activeNavRef : null}
-          className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
-          onClick={() => handleTabChange('tabs')}
+          ref={activeTab === 'unpaid' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'unpaid' ? ' active' : ''}`}
+          onClick={() => handleTabChange('unpaid')}
         >
-          Tabs
-          {openTabs.length > 0 && (
-            <span className="w-tab-badge">{openTabs.length}</span>
+          Unpaid
+          {unpaidOrders.length > 0 && (
+            <span className="w-tab-badge">{unpaidOrders.length}</span>
           )}
         </button>
         <button
@@ -1792,16 +1832,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </button>
       </nav>
 
-      {/* ── Ready notification bands ── */}
-      {readyBands.length > 0 && (
+      {/* ── Calls bands (waiter calls, persistent across all tabs) ── */}
+      {allowCallWaiter && calls.length > 0 && (
         <div className="w-ready-bands">
-          {readyBands.map(band => (
-            <div key={band.orderId} className="w-ready-band">
+          {calls.map(call => (
+            <div key={call.id} className="w-ready-band" style={{ background: 'var(--w-urgent)', opacity: 0.92 }}>
               <div className="w-ready-band-content">
-                <span className="w-ready-band-id">{band.label}</span>
-                <span className="w-ready-band-label">Ready from the bar</span>
+                <span className="w-ready-band-id">{orderLabel({ table_number: call.table_number })}</span>
+                <span className="w-ready-band-label">is calling for a waiter</span>
               </div>
-              <button className="w-ready-band-ack" onClick={() => dismissBand(band.orderId)} aria-label="Acknowledge">
+              <button className="w-ready-band-ack" onClick={() => acknowledgeCall(call.id)} aria-label="Acknowledge call">
                 ✓
               </button>
             </div>
@@ -1809,191 +1849,42 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </div>
       )}
 
-      {/* ── Calls view ── */}
-      {activeTab === 'calls' && (
-        <div className="w-col w-col-calls" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-          <div className="w-col-head">
-            <span className="w-col-title">Calls</span>
-            <span className={`w-col-count${calls.length > 0 ? ' has-items' : ''}`}>{calls.length}</span>
-          </div>
-          <div className="w-col-body">
-            {calls.length === 0 ? (
-              <p className="w-empty">No active calls</p>
-            ) : calls.map(call => {
-              const u = urgency(call.created_at, nowMs);
-              return (
-                <div key={call.id} className={`w-card ${u}`}>
-                  <div className="w-card-row">
-                    <span className="w-card-table">{orderLabel({ table_number: call.table_number })}</span>
-                    <span className={`w-timer ${u}`}>{elapsedStr(call.created_at, nowMs)}</span>
-                  </div>
-                  <div className="w-progress">
-                    <div
-                      className={`w-progress-fill ${u}`}
-                      style={{ width: `${progressPct(call.created_at, nowMs, 10)}%` }}
-                    />
-                  </div>
-                  <div className="w-actions">
-                    <button className="w-action-btn primary" onClick={() => acknowledgeCall(call.id)}>
-                      Acknowledge
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* ── Ready notification bands ── */}
+      {readyBands.length > 0 && (
+        <div className="w-ready-bands">
+          {readyBands.map(band => (
+            <div
+              key={band.orderId}
+              className="w-ready-band"
+              role="button"
+              tabIndex={0}
+              style={{ cursor: 'pointer' }}
+              onClick={() => setActiveTab('bar')}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setActiveTab('bar'); }}
+            >
+              <div className="w-ready-band-content">
+                <span className="w-ready-band-id">{band.label}</span>
+                <span className="w-ready-band-label">Ready from the bar — tap to view</span>
+              </div>
+              <button
+                className="w-ready-band-ack"
+                onClick={e => { e.stopPropagation(); dismissBand(band.orderId); }}
+                aria-label="Acknowledge"
+              >
+                ✓
+              </button>
+            </div>
+          ))}
         </div>
       )}
 
-      {/* ── Live orders view ── */}
-      {activeTab === 'orders' && SHOW_LIVE_FEED && (
-        <div className="w-col w-col-orders">
-            <div className="w-col-head">
-              <span className="w-col-title">Orders</span>
-              <span className={`w-col-count${orders.length > 0 ? ' has-items' : ''}`}>{orders.length}</span>
-            </div>
-            <div className="w-col-body">
-              {orders.length === 0 ? (
-                <p className="w-empty">No active orders</p>
-              ) : [...orders]
-                .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-                .map(order => {
-                const isReady     = order.status === 'ready';
-                const isPreparing = order.status === 'preparing';
-                const u = isReady ? 'ready' : urgency(order.created_at, nowMs);
-                const isPicking = payingOrderId === order.id;
-                const cancelReq = cancelReqs[order.id];
-                const isRequestingThis = requestingFor === order.id;
-                const hasPending  = cancelReq?.status === 'pending';
-                const hasDeclined = cancelReq?.status === 'declined';
-
-                return (
-                  <div key={order.id} className={`w-card ${u}`}>
-                    <div className="w-card-row" style={{ marginBottom: 6 }}>
-                      {isReady ? (
-                        <span className="w-ready-label">
-                          {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
-                        </span>
-                      ) : (
-                        <span className="w-card-table">{orderLabel(order)}</span>
-                      )}
-                      <span className={`w-badge ${order.status}`}>
-                        <span className="w-badge-dot" />
-                        {isReady ? 'Ready from the bar' : (isPreparing ? 'Preparing' : 'Pending from the bar')}
-                      </span>
-                    </div>
-                    <div className="w-progress">
-                      <div
-                        className={`w-progress-fill ${u}`}
-                        style={{ width: `${progressPct(order.created_at, nowMs)}%` }}
-                      />
-                    </div>
-                    <div className="w-items">
-                      {(order.order_items || []).map((item, idx) => (
-                        <div key={idx} className="w-item-row">
-                          <span>{item.quantity}× {item.item_name}</span>
-                          <span>{fmt(item.quantity * item.price)}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="w-item-total">
-                      {fmt(order.total)}
-                      <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 400, color: 'var(--w-faint)', fontVariantNumeric: 'tabular-nums' }}>
-                        {elapsedStr(order.created_at, nowMs)}
-                      </span>
-                    </div>
-
-                    <PaymentBadge order={order} />
-
-                    {payErrors[order.id] && (
-                      <p className="w-pay-error">{payErrors[order.id]}</p>
-                    )}
-
-                    {isPicking ? (
-                      <PaymentPicker
-                        onSelect={m => recordPayment(order.id, m)}
-                        onCancel={() => setPayingOrderId(null)}
-                        error={payErrors[order.id]}
-                      />
-                    ) : (
-                      <div className="w-actions">
-                        {!order.is_paid && (
-                          <button
-                            className="w-action-btn pay"
-                            onClick={() => setPayingOrderId(order.id)}
-                            disabled={hasPending}
-                          >
-                            Mark paid
-                          </button>
-                        )}
-                        <button
-                          className={`w-action-btn ${isReady ? 'primary' : 'secondary'}`}
-                          onClick={() => updateOrderStatus(order.id, 'served')}
-                        >
-                          Mark served
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="w-cancel-section">
-                      {hasPending ? (
-                        <div>
-                          <div className="w-cancel-status">
-                            <span className="w-cancel-status-dot" style={{ background: 'var(--w-amber)' }} />
-                            <span className="w-cancel-status-text" style={{ color: 'var(--w-amber)' }}>
-                              Cancellation requested — waiting for manager
-                            </span>
-                          </div>
-                          {cancelReq?.reason && (
-                            <p style={{ fontSize: '0.7rem', color: 'var(--w-faint)', marginTop: 3, paddingLeft: 12 }}>
-                              {cancelReq.reason}
-                            </p>
-                          )}
-                        </div>
-                      ) : hasDeclined && !isRequestingThis ? (
-                        <div className="w-cancel-status">
-                          <span className="w-cancel-status-dot" style={{ background: 'var(--w-urgent)' }} />
-                          <span className="w-cancel-status-text" style={{ color: 'var(--w-urgent)' }}>
-                            Cancellation declined
-                          </span>
-                          <button className="w-cancel-ok-btn" onClick={() => dismissDeclined(order.id)}>
-                            OK
-                          </button>
-                        </div>
-                      ) : isRequestingThis ? (
-                        <CancelPicker
-                          step={cancelStep}
-                          otherText={cancelOther}
-                          submitting={cancelSubmitting}
-                          error={cancelErr}
-                          onPickReason={r => handlePickReason(order.id, r)}
-                          onOtherChange={setCancelOther}
-                          onSubmitOther={() => submitCancelReq(order.id, cancelOther.trim())}
-                          onBack={() => { setCancelStep('pick'); setCancelErr(null); }}
-                          onClose={closeCancelPicker}
-                        />
-                      ) : (
-                        <button
-                          className="w-cancel-req-btn"
-                          onClick={() => openCancelPicker(order.id)}
-                        >
-                          Ask manager to cancel
-                        </button>
-                      )}
-                    </div>
-
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-      )}
-
-      {/* ── Tabs view ── */}
-      {activeTab === 'tabs' && (
+      {/* ── ORDER tab — tabs list ── */}
+      {activeTab === 'order' && (
         <div className="w-tabs-list">
           {sortedTabs.length === 0 ? (
-            <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>No open tabs</p>
+            <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>
+              No open tabs · tap + New order to start one
+            </p>
           ) : sortedTabs.map(tab => {
             const total  = tabRunningTotal(tab);
             const rounds = tabRoundCount(tab);
@@ -2021,6 +1912,203 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               </button>
             );
           })}
+        </div>
+      )}
+
+      {/* ── BAR tab — ready at top, waiting below ── */}
+      {activeTab === 'bar' && SHOW_LIVE_FEED && (() => {
+        const readyOrders   = orders.filter(o => o.status === 'ready');
+        const waitingOrders = orders.filter(o => o.status !== 'ready')
+          .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+        function renderBarCard(order: Order) {
+          const isReady   = order.status === 'ready';
+          const u         = isReady ? 'ready' : urgency(order.created_at, nowMs);
+          const cancelReq = cancelReqs[order.id];
+          const isRequestingThis = requestingFor === order.id;
+          const hasPending  = cancelReq?.status === 'pending';
+          const hasDeclined = cancelReq?.status === 'declined';
+          return (
+            <div key={order.id} className={`w-card ${u}`}>
+              <div className="w-card-row" style={{ marginBottom: 6 }}>
+                {isReady ? (
+                  <span className="w-ready-label">
+                    {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                  </span>
+                ) : (
+                  <span className="w-card-table">{orderLabel(order)}</span>
+                )}
+                <span className={`w-badge ${order.status}`}>
+                  <span className="w-badge-dot" />
+                  {isReady ? 'Ready from the bar' : (order.status === 'preparing' ? 'Preparing' : 'Pending from the bar')}
+                </span>
+              </div>
+              <div className="w-progress">
+                <div
+                  className={`w-progress-fill ${u}`}
+                  style={{ width: `${progressPct(order.created_at, nowMs)}%` }}
+                />
+              </div>
+              <div className="w-items">
+                {(order.order_items || []).map((item, idx) => (
+                  <div key={idx} className="w-item-row">
+                    <span>{item.quantity}× {item.item_name}</span>
+                    <span>{fmt(item.quantity * item.price)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="w-item-total">
+                {fmt(order.total)}
+                <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 400, color: 'var(--w-faint)', fontVariantNumeric: 'tabular-nums' }}>
+                  {elapsedStr(order.created_at, nowMs)}
+                </span>
+              </div>
+              {isReady && (
+                <div className="w-actions">
+                  <button
+                    className="w-action-btn primary"
+                    onClick={() => updateOrderStatus(order.id, 'served')}
+                  >
+                    Mark served
+                  </button>
+                </div>
+              )}
+              <div className="w-cancel-section">
+                {hasPending ? (
+                  <div>
+                    <div className="w-cancel-status">
+                      <span className="w-cancel-status-dot" style={{ background: 'var(--w-amber)' }} />
+                      <span className="w-cancel-status-text" style={{ color: 'var(--w-amber)' }}>
+                        Cancellation requested — waiting for manager
+                      </span>
+                    </div>
+                    {cancelReq?.reason && (
+                      <p style={{ fontSize: '0.7rem', color: 'var(--w-faint)', marginTop: 3, paddingLeft: 12 }}>
+                        {cancelReq.reason}
+                      </p>
+                    )}
+                  </div>
+                ) : hasDeclined && !isRequestingThis ? (
+                  <div className="w-cancel-status">
+                    <span className="w-cancel-status-dot" style={{ background: 'var(--w-urgent)' }} />
+                    <span className="w-cancel-status-text" style={{ color: 'var(--w-urgent)' }}>
+                      Cancellation declined
+                    </span>
+                    <button className="w-cancel-ok-btn" onClick={() => dismissDeclined(order.id)}>
+                      OK
+                    </button>
+                  </div>
+                ) : isRequestingThis ? (
+                  <CancelPicker
+                    step={cancelStep}
+                    otherText={cancelOther}
+                    submitting={cancelSubmitting}
+                    error={cancelErr}
+                    onPickReason={r => handlePickReason(order.id, r)}
+                    onOtherChange={setCancelOther}
+                    onSubmitOther={() => submitCancelReq(order.id, cancelOther.trim())}
+                    onBack={() => { setCancelStep('pick'); setCancelErr(null); }}
+                    onClose={closeCancelPicker}
+                  />
+                ) : !hasPending ? (
+                  <button
+                    className="w-cancel-req-btn"
+                    onClick={() => openCancelPicker(order.id)}
+                  >
+                    Ask manager to cancel
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="w-col w-col-orders">
+            {readyOrders.length === 0 && waitingOrders.length === 0 ? (
+              <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>Nothing at the bar right now</p>
+            ) : (
+              <>
+                {readyOrders.length > 0 && (
+                  <>
+                    <div className="w-col-head">
+                      <span className="w-col-title">Ready</span>
+                      <span className="w-col-count has-items">{readyOrders.length}</span>
+                    </div>
+                    <div className="w-col-body">
+                      {readyOrders.map(renderBarCard)}
+                    </div>
+                  </>
+                )}
+                {waitingOrders.length > 0 && (
+                  <>
+                    <div className="w-col-head" style={{ marginTop: readyOrders.length > 0 ? 16 : 0 }}>
+                      <span className="w-col-title">Waiting</span>
+                      <span className={`w-col-count${waitingOrders.length > 0 ? ' has-items' : ''}`}>{waitingOrders.length}</span>
+                    </div>
+                    <div className="w-col-body">
+                      {waitingOrders.map(renderBarCard)}
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* ── UNPAID tab ── */}
+      {activeTab === 'unpaid' && (
+        <div className="w-col w-col-orders">
+          <div className="w-col-head">
+            <span className="w-col-title">Unpaid</span>
+            <span className={`w-col-count${unpaidOrders.length > 0 ? ' has-items' : ''}`}>{unpaidOrders.length}</span>
+          </div>
+          <div className="w-col-body">
+            {unpaidOrders.length === 0 ? (
+              <p className="w-empty">No unpaid orders right now</p>
+            ) : unpaidOrders.map(order => {
+              const isPicking = payingOrderId === order.id;
+              return (
+                <div key={order.id} className="w-card normal">
+                  <div className="w-card-row" style={{ marginBottom: 6 }}>
+                    <span className="w-card-table">
+                      {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                    </span>
+                    <span className="w-history-time">{fmtTime(order.created_at)}</span>
+                  </div>
+                  <div className="w-items">
+                    {(order.order_items || []).map((item, idx) => (
+                      <div key={idx} className="w-item-row">
+                        <span>{item.quantity}× {item.item_name}</span>
+                        <span>{fmt(item.quantity * item.price)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="w-item-total">{fmt(order.total)}</div>
+                  {payErrors[order.id] && (
+                    <p className="w-pay-error">{payErrors[order.id]}</p>
+                  )}
+                  {isPicking ? (
+                    <PaymentPicker
+                      onSelect={m => recordPayment(order.id, m)}
+                      onCancel={() => setPayingOrderId(null)}
+                      error={payErrors[order.id]}
+                    />
+                  ) : (
+                    <div className="w-actions">
+                      <button
+                        className="w-action-btn pay"
+                        onClick={() => setPayingOrderId(order.id)}
+                      >
+                        Mark paid
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -2065,6 +2153,20 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 <div className="w-stat-sub">{todayUnpaidOrders.length} order{todayUnpaidOrders.length !== 1 ? 's' : ''}</div>
               )}
             </div>
+          </div>
+
+          <div className="w-stat-chip" style={{ marginTop: 8 }}>
+            <div className="w-stat-label">Bar balance tonight</div>
+            {barOwedLoading ? (
+              <div className="w-stat-value" style={{ fontSize: '0.9rem', color: 'var(--w-muted)' }}>Loading…</div>
+            ) : (
+              <>
+                <div className="w-stat-value">{barOwed ? fmt(Number(barOwed.total_owed)) : '₦0'}</div>
+                {barOwed && Number(barOwed.bottles) > 0 && (
+                  <div className="w-stat-sub">{barOwed.bottles} item{barOwed.bottles !== 1 ? 's' : ''} from bar</div>
+                )}
+              </>
+            )}
           </div>
 
           {todayOrders.length > 0 && <HourlyChart orders={todayOrders} />}
