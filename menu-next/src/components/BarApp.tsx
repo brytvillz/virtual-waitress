@@ -381,7 +381,7 @@ export default function BarApp() {
         .select('id, table_number, source, status, created_at, ordered_by, handled_by')
         .eq('status', 'pending')
         .eq('business_day', bizDayRef.current)
-        .order('created_at', { ascending: true }),
+        .order('created_at', { ascending: false }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
     ]);
@@ -435,7 +435,7 @@ export default function BarApp() {
         .neq('source', 'counter')
         .is('collected_at', null)
         .eq('business_day', bizDayRef.current)
-        .order('created_at', { ascending: true }),
+        .order('created_at', { ascending: false }),
       db.from('order_items_for_device')
         .select('id, order_id, item_name, quantity, item_status, station'),
     ]);

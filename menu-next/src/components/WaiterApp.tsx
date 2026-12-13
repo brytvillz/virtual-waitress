@@ -562,7 +562,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       .eq('restaurant_id', rid).in('status', ['pending', 'preparing', 'ready'])
       .neq('source', 'counter')
       .eq('business_day', windowRef.current.assigned_date)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: false });
     if (othersRef.current.size > 0)
       q = q.or(`table_number.is.null,table_number.not.in.(${[...othersRef.current].join(',')})`);
     const { data } = await q;
@@ -1230,7 +1230,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const todayUnpaidOrders = todayActiveOrders.filter(o => !o.is_paid);
   const todayUnpaidRevenue = todayUnpaidOrders.reduce((s, o) => s + o.total, 0);
 
-  const groupedHistory = shiftHistory.reduce<Record<string, Order[]>>((acc, order) => {
+  // MY SHIFT history list shows paid orders only — unpaid ones are on SERVED tab
+  const groupedHistory = shiftHistory.filter(o => o.is_paid).reduce<Record<string, Order[]>>((acc, order) => {
     const key = new Date(order.created_at).toLocaleDateString('en-NG', {
       weekday: 'long', year: 'numeric', month: 'short', day: 'numeric',
     });
@@ -1853,42 +1854,76 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
         </div>
       )}
 
-      {/* ── ORDER tab — tabs list ── */}
-      {activeTab === 'order' && (
-        <div className="w-tabs-list">
-          {sortedTabs.length === 0 ? (
-            <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>
-              No open tabs · tap + New order to start one
-            </p>
-          ) : sortedTabs.map(tab => {
-            const total  = tabRunningTotal(tab);
-            const rounds = tabRoundCount(tab);
-            const isOwn  = tab.opened_by === currentUserId;
-            return (
-              <button
-                key={tab.id}
-                className={`w-tab-card${isOwn ? ' mine' : ''}`}
-                onClick={() => openTabDetail(tab.id)}
-              >
-                <div className="w-tab-card-top">
-                  <span className="w-tab-num">Tab {tab.tab_number}</span>
-                  <span className="w-tab-elapsed">{elapsedMins(tab.opened_at, now)}</span>
-                </div>
-                {tab.note && <div className="w-tab-note-text">{tab.note}</div>}
-                {!isOwn && (
-                  <div className="w-tab-owner-label">
-                    By {staffMap[tab.opened_by] ?? 'Unknown waiter'}
-                  </div>
-                )}
-                <div className="w-tab-meta">
-                  <span>{rounds} round{rounds !== 1 ? 's' : ''}</span>
-                  <span className="w-tab-meta-total">{fmt(total)}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {/* ── ORDER tab — all live orders (pending, preparing, ready), newest first ── */}
+      {activeTab === 'order' && SHOW_LIVE_FEED && (() => {
+        return (
+          <div className="w-col w-col-orders">
+            {orders.length === 0 ? (
+              <p className="w-empty" style={{ textAlign: 'center', paddingTop: 48 }}>
+                Nothing live · tap + New order to start one
+              </p>
+            ) : (
+              <div className="w-col-body">
+                {orders.map(order => {
+                  const isReady = order.status === 'ready';
+                  const u = isReady ? 'ready' : urgency(order.created_at, nowMs);
+                  return (
+                    <div key={order.id} className={`w-card ${u}`}>
+                      {isReady ? (
+                        <div style={{ marginBottom: 10 }}>
+                          <div style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase' as const, color: 'var(--w-green)', marginBottom: 5 }}>
+                            Ready from the bar
+                          </div>
+                          <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--w-text)', lineHeight: 1.1 }}>
+                            {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-card-row" style={{ marginBottom: 6 }}>
+                            <span className="w-card-table">
+                              {order.tab_number ? `Tab ${order.tab_number}` : orderLabel(order)}
+                            </span>
+                            <span className={`w-badge ${order.status}`}>
+                              <span className="w-badge-dot" />
+                              {order.status === 'preparing' ? 'Preparing' : 'Sent to bar'}
+                            </span>
+                          </div>
+                          <div className="w-progress">
+                            <div className={`w-progress-fill ${u}`} style={{ width: `${progressPct(order.created_at, nowMs)}%` }} />
+                          </div>
+                        </>
+                      )}
+                      <div className="w-items">
+                        {(order.order_items || []).map((item, idx) => (
+                          <div key={idx} className="w-item-row">
+                            <span>{item.quantity}× {item.item_name}</span>
+                            <span>{fmt(item.quantity * item.price)}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="w-item-total">
+                        {fmt(order.total)}
+                        <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 400, color: 'var(--w-faint)', fontVariantNumeric: 'tabular-nums' }}>
+                          {elapsedStr(order.created_at, nowMs)}
+                        </span>
+                      </div>
+                      <div className="w-actions">
+                        <button
+                          className="w-action-btn primary"
+                          onClick={() => updateOrderStatus(order.id, 'served')}
+                        >
+                          Mark served
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── BAR tab — only what the bar has marked ready ── */}
       {activeTab === 'bar' && SHOW_LIVE_FEED && (() => {
@@ -2187,8 +2222,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
 
           {todayOrders.length > 0 && <HourlyChart orders={todayOrders} />}
 
-          {shiftHistory.length === 0 ? (
-            <p className="w-empty" style={{ textAlign: 'left', paddingTop: 0 }}>No orders in the last 7 days</p>
+          {Object.keys(groupedHistory).length === 0 ? (
+            <p className="w-empty" style={{ textAlign: 'left', paddingTop: 0 }}>No paid orders in the last 7 days</p>
           ) : Object.entries(groupedHistory).map(([date, dayOrders]) => {
             const dayTotal = dayOrders.reduce((s, o) => s + o.total, 0);
             return (
