@@ -279,7 +279,7 @@ export default function StaffDetailPage() {
               {/* Access code — only shown for active staff with a code */}
               {!member?.removed_at && !member?.suspended_at && member?.access_code && (
                 <div className="text-right">
-                  <p className="text-ad-muted text-[11px] uppercase tracking-wider mb-1">Access code</p>
+                  <p className="text-ad-muted text-xs mb-1">Access code</p>
                   <span className="bg-ad-surface-2 border border-[var(--ad-border-hi)] text-foreground font-mono text-sm px-3 py-1.5 rounded-lg inline-block">
                     {member.access_code}
                   </span>
@@ -359,7 +359,7 @@ export default function StaffDetailPage() {
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[500px]">
                   <thead>
-                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
+                    <tr className="text-ad-faint text-[14px] border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Time</th>
                       <th className="text-left pb-3 font-medium">Table / Tab</th>
                       <th className="text-left pb-3 font-medium">Items</th>
@@ -422,7 +422,7 @@ function StatCard({ label, value, sub, accent }: {
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-ad-muted text-xs font-medium mb-2 pl-1">{label}</p>
       <p className="text-foreground text-xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <p className="text-ad-faint text-xs pl-1">{sub}</p>
     </div>

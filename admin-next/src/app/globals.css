@@ -8,9 +8,9 @@
   --ad-border:     rgba(255,255,255,0.06);
   --ad-border-hi:  rgba(255,255,255,0.10);
   --ad-hover:      rgba(255,255,255,0.04);
-  --ad-muted:      #877F8D;
-  --ad-muted-hi:   #c4bec9;
-  --ad-faint:      #4a4a4a;
+  --ad-muted:      #b3adb8;  /* was #877F8D — 4.56:1 → 8.03:1 on #191919 */
+  --ad-muted-hi:   #c4bec9;  /* unchanged — 9.67:1 on #191919 */
+  --ad-faint:      #a8a2ad;  /* was #4a4a4a — 1.98:1 → 7.06:1 on #191919 */
 }
 
 [data-theme="light"] {
@@ -21,9 +21,9 @@
   --ad-border:     rgba(0,0,0,0.08);
   --ad-border-hi:  rgba(0,0,0,0.12);
   --ad-hover:      rgba(0,0,0,0.04);
-  --ad-muted:      #6b6570;
-  --ad-muted-hi:   #8a848f;
-  --ad-faint:      #9a9098;
+  --ad-muted:      #4b4550;  /* was #6b6570 — 4.88:1 → 8.01:1 on #f0eeec */
+  --ad-muted-hi:   #3c3641;  /* was #8a848f — 3.14:1 → 10.10:1; now darker than muted (correct direction) */
+  --ad-faint:      #534d58;  /* was #9a9098 — 2.66:1 → 7.06:1 on #f0eeec */
 }
 
 @theme inline {
@@ -73,6 +73,14 @@ body {
     height: 100%;
   }
 }
+
+/* Raise minimum text sizes for older users (Ichiban accessibility pass).
+   text-xs: 12px → 15px  — satisfies "secondary/helper ≥ 15px"
+   text-sm: 14px → 16px  — satisfies "body ≥ 16px"
+   text-[10px]/text-[11px] hardcoded sizes are genuine fine print (theme card
+   decorative labels, chevron symbols) and are intentionally left untouched. */
+.text-xs { font-size: 0.9375rem; line-height: 1.375rem; }
+.text-sm { font-size: 1rem;      line-height: 1.5rem; }
 
 /* Horizontal range selector — hide scrollbar, keep scroll behaviour. */
 .range-scroller::-webkit-scrollbar { display: none; }

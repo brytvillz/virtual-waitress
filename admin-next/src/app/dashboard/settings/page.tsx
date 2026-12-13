@@ -516,7 +516,7 @@ export default function SettingsPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Menu Theme</span>
+            <span className="text-ad-muted text-xs font-medium">Menu Theme</span>
             <span className="text-ad-faint text-xs -mt-0.5">Controls colours and style on your customer-facing menu</span>
             <div className="grid grid-cols-3 gap-3 mt-1">
               {THEMES.map(theme => {
@@ -635,7 +635,7 @@ export default function SettingsPage() {
 
           {pairingCode && pairingExpiry && new Date(pairingExpiry) > new Date() && (
             <div className="bg-ad-surface border border-brand/20 rounded-xl p-4 mb-5">
-              <p className="text-ad-muted text-xs mb-2 uppercase tracking-wider font-medium">Pairing code — valid for 10 minutes</p>
+              <p className="text-ad-muted text-xs mb-2 font-medium">Pairing code — valid for 10 minutes</p>
               <div className="flex items-center justify-center gap-2">
                 <p className="text-foreground text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
                 <button
@@ -1014,7 +1014,7 @@ export default function SettingsPage() {
               )}
               {preview && nonZero.length > 0 && (
                 <div className="mb-4 bg-ad-surface border border-[var(--ad-border)] rounded-xl px-4 py-3">
-                  <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2">What will be deleted</p>
+                  <p className="text-ad-muted text-xs font-medium mb-2">What will be deleted</p>
                   <div className="space-y-1">
                     {nonZero.map(r => (
                       <div key={r.tbl} className="flex justify-between text-sm">
@@ -1099,7 +1099,7 @@ const inputCls = 'bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl p
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">{label}</span>
+      <span className="text-ad-muted text-xs font-medium">{label}</span>
       {hint && <span className="text-ad-faint text-xs -mt-0.5">{hint}</span>}
       {children}
     </label>

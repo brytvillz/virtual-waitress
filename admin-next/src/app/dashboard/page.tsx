@@ -627,7 +627,7 @@ export default function AnalyticsPage() {
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[540px]">
                   <thead>
-                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
+                    <tr className="text-ad-faint text-[14px] border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Time</th>
                       <th className="text-left pb-3 font-medium">Item</th>
                       <th className="text-left pb-3 font-medium">By</th>
@@ -675,7 +675,7 @@ export default function AnalyticsPage() {
               <div className="overflow-x-auto -mx-1">
                 <table className="w-full text-sm min-w-[560px]">
                   <thead>
-                    <tr className="text-ad-faint text-xs uppercase tracking-wider border-b border-[var(--ad-border)]">
+                    <tr className="text-ad-faint text-[14px] border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Order</th>
                       <th className="text-left pb-3 font-medium">Items</th>
                       <th className="text-left pb-3 font-medium">Payment</th>
@@ -718,7 +718,7 @@ function KpiCard({ label, value, sub, accent }: {
       {accent && (
         <div className="absolute top-0 left-0 w-1 h-full bg-brand rounded-l-2xl" />
       )}
-      <p className="text-ad-muted text-xs font-medium uppercase tracking-wider mb-2 pl-1">{label}</p>
+      <p className="text-ad-muted text-xs font-medium mb-2 pl-1">{label}</p>
       <p className="text-foreground text-xl md:text-2xl font-bold tracking-tight mb-1 pl-1">{value}</p>
       <div className="flex items-center gap-1.5 pl-1">
         <span className="text-ad-faint text-xs">{sub}</span>

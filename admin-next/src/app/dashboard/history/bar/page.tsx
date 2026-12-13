@@ -128,7 +128,7 @@ export default function BarHistoryPage() {
                                 {/* Waiter collections this day */}
                                 {drillLedger.length > 0 && (
                                   <div>
-                                    <p className="text-ad-muted text-xs font-medium mb-1 uppercase tracking-wider">Waiter collections</p>
+                                    <p className="text-ad-muted text-xs font-medium mb-1">Waiter collections</p>
                                     <table className="w-full text-xs">
                                       <tbody>
                                         {drillLedger.map((w, idx) => (
@@ -145,7 +145,7 @@ export default function BarHistoryPage() {
                                 {/* Counter items this day */}
                                 {drillCounterDet.length > 0 && (
                                   <div>
-                                    <p className="text-ad-muted text-xs font-medium mb-1 uppercase tracking-wider">Counter items</p>
+                                    <p className="text-ad-muted text-xs font-medium mb-1">Counter items</p>
                                     <table className="w-full text-xs">
                                       <tbody>
                                         {drillCounterDet.map((item, idx) => (

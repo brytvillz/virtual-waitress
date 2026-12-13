@@ -241,7 +241,7 @@ export default function TablesPage() {
 
             <form onSubmit={handleAdd} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Table Number *</span>
+                <span className="text-ad-muted text-xs font-medium">Table Number *</span>
                 <input
                   type="number"
                   required
@@ -255,7 +255,7 @@ export default function TablesPage() {
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Label</span>
+                <span className="text-ad-muted text-xs font-medium">Label</span>
                 <span className="text-ad-faint text-xs -mt-1">Optional — defaults to &quot;Table N&quot;</span>
                 <input
                   type="text"

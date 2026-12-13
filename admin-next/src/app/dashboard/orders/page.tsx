@@ -732,7 +732,7 @@ export default function OrdersPage() {
                                 {(tab.orders || []).map((order, idx) => (
                                   <div key={order.id} className={`rounded-xl border border-[var(--ad-border)] bg-white/[0.02] px-4 py-3 ${order.status === 'cancelled' ? 'opacity-50' : ''}`}>
                                     <div className="flex items-center justify-between mb-2">
-                                      <span className="text-ad-muted text-xs font-semibold uppercase tracking-wide">Round {idx + 1}</span>
+                                      <span className="text-ad-muted text-xs font-semibold">Round {idx + 1}</span>
                                       <span className="text-ad-muted text-xs">
                                         {new Date(order.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                         {order.status === 'cancelled' ? ' · cancelled' : ''}
@@ -922,7 +922,7 @@ export default function OrdersPage() {
                 className="flex items-center gap-2 w-full text-left mb-3 group"
                 onClick={() => setCompletedOpen(o => !o)}
               >
-                <h2 className="text-ad-muted text-xs font-semibold uppercase tracking-wider group-hover:text-ad-muted transition-colors">
+                <h2 className="text-ad-muted text-xs font-semibold group-hover:text-ad-muted transition-colors">
                   Completed today ({completed.length})
                 </h2>
                 <span className="text-ad-faint text-[10px] group-hover:text-ad-muted transition-colors">{completedOpen ? '▲' : '▼'}</span>
@@ -948,7 +948,7 @@ export default function OrdersPage() {
                 className="flex items-center gap-2 w-full text-left mb-3 group"
                 onClick={() => setCancelledOpen(o => !o)}
               >
-                <h2 className="text-ad-muted text-xs font-semibold uppercase tracking-wider group-hover:text-ad-muted transition-colors">
+                <h2 className="text-ad-muted text-xs font-semibold group-hover:text-ad-muted transition-colors">
                   Cancelled today ({cancelled.length})
                 </h2>
                 <span className="text-ad-faint text-[10px] group-hover:text-ad-muted transition-colors">{cancelledOpen ? '▲' : '▼'}</span>

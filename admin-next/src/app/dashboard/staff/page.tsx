@@ -745,7 +745,7 @@ export default function StaffPage() {
           {/* Past staff */}
           {removedWaiters.length > 0 && (
             <div className="mt-4">
-              <p className="text-ad-muted text-[11px] font-semibold uppercase tracking-wider mb-2 px-1">Past staff</p>
+              <p className="text-ad-muted text-xs font-semibold mb-2 px-1">Past staff</p>
               {removedWaiters.map(member => (
                 <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-[var(--ad-border)] transition-colors">
                   <div className="w-8 h-8 rounded-full bg-[var(--ad-hover)] flex items-center justify-center shrink-0">
@@ -780,7 +780,7 @@ export default function StaffPage() {
 
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Waiter Name *</span>
+                <span className="text-ad-muted text-xs font-medium">Waiter Name *</span>
                 <input
                   type="text"
                   required
