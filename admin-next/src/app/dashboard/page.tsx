@@ -644,7 +644,7 @@ export default function AnalyticsPage() {
                         <td className="py-3 text-foreground">
                           {v.quantity}× {v.item_name}
                           {v.voided_while_served && (
-                            <span className="ml-2 text-[0.65rem] font-semibold uppercase tracking-wide text-red-400 bg-red-400/10 px-1.5 py-0.5 rounded">
+                            <span className="ml-2 text-[12px] font-semibold text-red-400 bg-red-400/10 px-1.5 py-0.5 rounded">
                               after serving
                             </span>
                           )}

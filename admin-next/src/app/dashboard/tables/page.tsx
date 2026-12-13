@@ -199,7 +199,7 @@ export default function TablesPage() {
                     {table.table_number}
                   </span>
                   {isAssigned && (
-                    <span className="bg-brand/15 text-brand text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="bg-brand/15 text-brand text-[12px] font-semibold px-2 py-0.5 rounded-full">
                       {assignment.waiter_name.split(' ')[0]}
                     </span>
                   )}

@@ -57,7 +57,7 @@ function CategoryBadge({ name }: { name: string }) {
 
 function StationBadge({ station }: { station: 'bar' | 'kitchen' | null }) {
   return (
-    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${
+    <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[12px] font-semibold shrink-0 ${
       station === 'kitchen'
         ? 'bg-brand/10 text-brand'
         : 'bg-[#1FA463]/10 text-[#1FA463]'
@@ -498,7 +498,7 @@ export default function MenuPage() {
                           <p className="text-foreground text-sm font-medium leading-snug flex-1">
                             {item.name}
                             {!item.available && (
-                              <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#ff6b6b]/10 text-[#ff6b6b] align-middle">
+                              <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[12px] font-semibold bg-[#ff6b6b]/10 text-[#ff6b6b] align-middle">
                                 Sold out
                               </span>
                             )}

@@ -188,7 +188,7 @@ export default function DashboardShell({
                 {restaurant?.name ?? 'Virtual Waitress'}
               </p>
             )}
-            <p className="text-ad-faint text-[10px] uppercase tracking-wider font-medium capitalize">
+            <p className="text-ad-faint text-[12px] font-medium capitalize">
               {trialStatus?.type === 'pro'
                 ? 'Pro plan'
                 : (trialStatus?.type === 'trial-early' || trialStatus?.type === 'trial-warning')

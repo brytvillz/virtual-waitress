@@ -126,7 +126,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
 
           {/* Image */}
           <div className="flex flex-col gap-2">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Photo</span>
+            <span className="text-[#9a9098] text-xs font-medium">Photo</span>
             {preview && (
               <img
                 src={preview}
@@ -162,7 +162,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Item Name *</span>
+            <span className="text-[#9a9098] text-xs font-medium">Item Name *</span>
             <input
               type="text"
               required
@@ -174,7 +174,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Price (₦) *</span>
+            <span className="text-[#9a9098] text-xs font-medium">Price (₦) *</span>
             <input
               type="number"
               required
@@ -216,7 +216,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           )}
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Description</span>
+            <span className="text-[#9a9098] text-xs font-medium">Description</span>
             <textarea
               value={description}
               onChange={e => setDescription(e.target.value)}
@@ -227,7 +227,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Ada Message</span>
+            <span className="text-[#9a9098] text-xs font-medium">Ada Message</span>
             <span className="text-[#4a4a4a] text-xs -mt-1">What Ada says to customers about this item</span>
             <textarea
               value={adaMessage}
@@ -240,7 +240,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
 
           {/* Station picker */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Station</span>
+            <span className="text-[#9a9098] text-xs font-medium">Station</span>
             <span className="text-[#4a4a4a] text-xs -mt-0.5">Where this item is prepared</span>
             <div className="flex gap-2">
               {([['bar', 'Bar'], ['kitchen', 'Kitchen'], [null, 'All stations']] as const).map(([val, label]) => (

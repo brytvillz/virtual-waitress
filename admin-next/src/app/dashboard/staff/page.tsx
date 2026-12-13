@@ -545,7 +545,7 @@ export default function StaffPage() {
                         <p className="text-[#ff6b6b] text-xs mt-1">{editNameError}</p>
                       )}
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider ${isSuspended ? 'bg-white/[0.04] text-ad-faint' : 'bg-brand/10 text-brand'}`}>
+                        <span className={`inline-block text-[12px] font-semibold px-2 py-0.5 rounded-full ${isSuspended ? 'bg-white/[0.04] text-ad-faint' : 'bg-brand/10 text-brand'}`}>
                           waiter
                         </span>
                         {isSuspended && (
@@ -735,7 +735,7 @@ export default function StaffPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-foreground text-sm font-semibold">{member.name || 'Unnamed'}</p>
-                <span className="inline-block mt-0.5 bg-white/[0.06] text-ad-muted text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="inline-block mt-0.5 bg-white/[0.06] text-ad-muted text-[12px] font-semibold px-2 py-0.5 rounded-full">
                   manager
                 </span>
               </div>
@@ -761,7 +761,7 @@ export default function StaffPage() {
                         : ''}
                     </p>
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ad-hover)] text-[#444] uppercase tracking-wider shrink-0">
+                  <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ad-hover)] text-[#444] shrink-0">
                     waiter
                   </span>
                 </Link>

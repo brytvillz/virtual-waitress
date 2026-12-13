@@ -338,7 +338,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
 
           {/* Photo */}
           <div className="flex flex-col gap-2">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Photo</span>
+            <span className="text-[#9a9098] text-xs font-medium">Photo</span>
             {croppedPreview && (
               <img
                 src={croppedPreview}
@@ -374,7 +374,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Name *</span>
+            <span className="text-[#9a9098] text-xs font-medium">Name *</span>
             <input
               type="text"
               required
@@ -386,7 +386,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Emoji</span>
+            <span className="text-[#9a9098] text-xs font-medium">Emoji</span>
             <input
               type="text"
               value={emoji}
@@ -399,7 +399,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Ada Message</span>
+                <span className="text-[#9a9098] text-xs font-medium">Ada Message</span>
                 <p className="text-[#4a4a4a] text-xs mt-0.5">Message shown to customers when they open this category</p>
               </div>
               <button

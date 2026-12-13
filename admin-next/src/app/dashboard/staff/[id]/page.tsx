@@ -266,10 +266,10 @@ export default function StaffDetailPage() {
                     {member?.name}
                   </h1>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
-                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase tracking-wider bg-white/[0.06] text-ad-muted">
+                    <span className="inline-block text-[12px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] text-ad-muted">
                       {member?.role}
                     </span>
-                    <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full border uppercase tracking-wider ${statusClass}`}>
+                    <span className={`inline-block text-[12px] font-semibold px-2 py-0.5 rounded-full border ${statusClass}`}>
                       {statusLabel}
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export default function StaffDetailPage() {
                         <td className="py-3 text-foreground">
                           <span>{orderLabel(order)}</span>
                           {order.is_test && (
-                            <span className="ml-2 inline-block text-[10px] font-semibold uppercase tracking-wide text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
+                            <span className="ml-2 inline-block text-[12px] font-semibold text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
                               Test
                             </span>
                           )}

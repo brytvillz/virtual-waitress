@@ -1203,7 +1203,7 @@ function OrderCard({
           <span className="text-ad-muted text-sm font-medium w-16 shrink-0 flex items-center gap-1.5">
             {orderLabel(order)}
             {order.is_test && (
-              <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
+              <span className="inline-block text-[12px] font-semibold text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
                 Test
               </span>
             )}
@@ -1271,7 +1271,7 @@ function OrderCard({
             <p className="text-foreground text-sm font-semibold flex items-center gap-2">
               {orderLabel(order)}
               {order.is_test && (
-                <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
+                <span className="inline-block text-[12px] font-semibold text-ad-muted bg-white/[0.06] border border-[var(--ad-border-hi)] px-1.5 py-0.5 rounded">
                   Test
                 </span>
               )}
