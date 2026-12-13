@@ -284,9 +284,8 @@ export default function BarApp() {
   const [counterSaving, setCounterSaving] = useState(false);
   const [counterError, setCounterError] = useState<string | null>(null);
   const [undoEntry, setUndoEntry]       = useState<{ id: string; label: string; items: BarItem[]; deadline: number } | null>(null);
+  const [undoError, setUndoError]       = useState<string | null>(null);
   const [recentReady, setRecentReady]   = useState<{ id: string; label: string; items: BarItem[]; readiedAt: number }[]>([]);
-  const [counterReadyOrders, setCounterReadyOrders] = useState<BarOrder[]>([]);
-  const [servingCounter, setServingCounter] = useState<Record<string, boolean>>({});
   const [readyError, setReadyError] = useState<Record<string, string>>({});
   // ledger
   const [ledgerOpen, setLedgerOpen]         = useState(false);
@@ -456,30 +455,6 @@ export default function BarApp() {
     setReadyOrders(enriched);
   }, []);
 
-  const loadCounterReady = useCallback(async () => {
-    const [{ data: rawOrders }, { data: rawItems }] = await Promise.all([
-      db.from('orders')
-        .select('id, table_number, source, status, created_at, ordered_by')
-        .eq('status', 'ready')
-        .eq('source', 'counter')
-        .eq('business_day', bizDayRef.current)
-        .order('created_at', { ascending: true }),
-      db.from('order_items_for_device')
-        .select('id, order_id, item_name, quantity, item_status, station'),
-    ]);
-    const itemsByOrder: Record<string, BarItem[]> = {};
-    for (const item of rawItems ?? []) {
-      if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
-      itemsByOrder[item.order_id].push(item);
-    }
-    const enriched: BarOrder[] = (rawOrders ?? [])
-      .map(o => ({
-        ...o,
-        items: (itemsByOrder[o.id] ?? []).filter(i => i.item_status !== 'void'),
-      }))
-      .filter(o => o.items.length > 0);
-    setCounterReadyOrders(enriched);
-  }, []);
 
   async function refreshLedgerRows() {
     if (!restaurantId) return;
@@ -509,7 +484,6 @@ export default function BarApp() {
   function startLive() {
     loadOrders();
     loadReadyOrders();
-    loadCounterReady();
     loadRecentReady();
     refreshLedgerRows();
 
@@ -517,7 +491,6 @@ export default function BarApp() {
       if (restaurantIdRef.current) await loadBusinessDay(restaurantIdRef.current);
       loadOrders();
       loadReadyOrders();
-      loadCounterReady();
     }, 30000);
 
     const onVisible = () => {
@@ -525,7 +498,6 @@ export default function BarApp() {
         if (restaurantIdRef.current) loadBusinessDay(restaurantIdRef.current);
         loadOrders();
         loadReadyOrders();
-        loadCounterReady();
       }
     };
     document.addEventListener('visibilitychange', onVisible);
@@ -548,22 +520,17 @@ export default function BarApp() {
         if (status === 'cancelled') {
           setOrders(prev => prev.filter(o => o.id !== id));
           setReadyOrders(prev => prev.filter(o => o.id !== id));
-          setCounterReadyOrders(prev => prev.filter(o => o.id !== id));
         } else if (status === 'served') {
           // Remove from pending board; reload ready-for-collection — served orders with
           // collected_at IS NULL must stay on the barman's board until he records collection.
           setOrders(prev => prev.filter(o => o.id !== id));
-          setCounterReadyOrders(prev => prev.filter(o => o.id !== id));
           loadReadyOrders();
         } else if (status === 'ready') {
-          // order moved to ready — remove from pending board, reload ready queue and counter-ready
           setOrders(prev => prev.filter(o => o.id !== id));
           loadReadyOrders();
-          loadCounterReady();
         } else {
           loadOrders();
           loadReadyOrders();
-          loadCounterReady();
         }
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'order_items' }, () => {
@@ -683,23 +650,18 @@ export default function BarApp() {
     }
   }
 
-  async function handleCounterDone(orderId: string) {
-    setServingCounter(prev => ({ ...prev, [orderId]: true }));
-    try {
-      await db.from('orders').update({ status: 'served' }).eq('id', orderId);
-      setCounterReadyOrders(prev => prev.filter(o => o.id !== orderId));
-    } finally {
-      setServingCounter(prev => { const n = { ...prev }; delete n[orderId]; return n; });
-    }
-  }
-
   async function handleUndo() {
     if (!undoEntry) return;
     const { id } = undoEntry;
     if (undoTimerRef.current) { clearTimeout(undoTimerRef.current); undoTimerRef.current = null; }
+    const { error } = await db.from('orders').update({ status: 'pending' }).eq('id', id);
+    if (error) {
+      setUndoError('Undo failed: ' + (error.message ?? 'Unknown error'));
+      return;
+    }
+    setUndoError(null);
     setUndoEntry(null);
     setRecentReady(prev => prev.filter(r => r.id !== id));
-    await db.from('orders').update({ status: 'pending' }).eq('id', id);
   }
 
   async function handleCollect(order: ReadyOrder) {
@@ -875,7 +837,7 @@ export default function BarApp() {
         ordered_by: null,
         entered_by_device: deviceId,
         total,
-        status: 'pending',
+        status: 'served',
       };
       if (tableNum !== null) orderPayload.table_number = tableNum;
       const { data: order, error: orderErr } = await db
@@ -901,6 +863,7 @@ export default function BarApp() {
       setCounterOpen(false);
       setCart({});
       setCounterTable('');
+      refreshLedgerRows();
     } catch (err: unknown) {
       setCounterError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
     } finally {
@@ -1096,42 +1059,8 @@ export default function BarApp() {
           )}
         </div>
 
-        {/* ── Counter — ready for pickup ────────────────────────────────────── */}
-        {counterReadyOrders.length > 0 && (
-          <>
-            <div style={{ ...S.sectionHd, color: 'var(--w-accent)' }}>Counter — ready for pickup ({counterReadyOrders.length})</div>
-            {counterReadyOrders.map(order => (
-              <div key={order.id} style={{ ...S.card, border: '1px solid rgba(31,164,99,0.25)' }}>
-                <div style={S.cardTop}>
-                  <div>
-                    <div style={S.tableLabel}>Counter</div>
-                    <div style={S.sourceLabel}>Bar's own sale</div>
-                  </div>
-                  <div style={{ ...S.timeLabel, color: 'var(--w-accent)' }}>{elapsed(order.created_at, now)}</div>
-                </div>
-                <hr style={S.divider} />
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {order.items.map(item => (
-                    <div key={item.id} style={S.itemRow}>
-                      <span style={S.qty}>{item.quantity}×</span>
-                      <span>{item.item_name}</span>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  style={{ ...S.readyBtn, background: 'var(--w-accent)', color: 'var(--w-on-green)', opacity: servingCounter[order.id] ? 0.6 : 1 }}
-                  onClick={() => handleCounterDone(order.id)}
-                  disabled={!!servingCounter[order.id]}
-                >
-                  {servingCounter[order.id] ? 'Marking done…' : 'Done — served'}
-                </button>
-              </div>
-            ))}
-          </>
-        )}
-
         {/* ── Pending orders ───────────────────────────────────────────────── */}
-        {orders.length === 0 && readyOrders.length === 0 && counterReadyOrders.length === 0 ? (
+        {orders.length === 0 && readyOrders.length === 0 ? (
           <div style={S.empty}>No pending orders</div>
         ) : (
           orders.map(order => {
@@ -1207,7 +1136,12 @@ export default function BarApp() {
       {/* Undo strip */}
       {undoEntry && (
         <div style={S.undoStrip}>
-          <span style={S.undoText}>{undoEntry.label} marked ready</span>
+          <div>
+            <span style={S.undoText}>{undoEntry.label} marked ready</span>
+            {undoError && (
+              <div style={{ fontSize: 12, color: 'var(--w-urgent)', marginTop: 3 }}>{undoError}</div>
+            )}
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <span style={S.undoCountdown}>{Math.max(0, Math.ceil((undoEntry.deadline - now) / 1000))}s</span>
             <button style={S.undoBtn} onClick={handleUndo}>Undo</button>
