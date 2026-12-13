@@ -1381,7 +1381,7 @@ export default function BarApp() {
                                       return (
                                         <div key={g.ordId}>
                                           <div style={{ color: 'var(--w-muted)', fontSize: 12, fontWeight: 700, padding: '10px 16px 4px', letterSpacing: '0.04em' }}>
-                                            {timeStr}{g.tabNumber != null ? ` · T${g.tabNumber}` : ''}
+                                            {timeStr} · {g.tabNumber != null ? `T${g.tabNumber}` : 'Quick order'}
                                           </div>
                                           {g.items.map((d, i) => (
                                             <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < g.items.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
@@ -1455,7 +1455,7 @@ export default function BarApp() {
                           ) : (
                             counterDetail.map((d, i) => (
                               <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < counterDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
-                                <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : '—'}</div>
+                                <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}</div>
                                 <div style={S.ledgerDetailName}>{d.drink_name}</div>
                                 <div style={S.ledgerDetailQty}>{d.qty}×</div>
                                 <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>

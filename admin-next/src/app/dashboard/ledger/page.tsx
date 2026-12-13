@@ -224,7 +224,7 @@ export default function LedgerPage() {
                             }}
                           >
                             <div style={{ color: '#6B6570', fontSize: 13, fontWeight: 700 }}>
-                              {d.tab_number != null ? `T${d.tab_number}` : '—'}
+                              {d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}
                             </div>
                             <div style={{ color: '#c4bec9', fontSize: 14, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' }}>{d.drink_name}</div>
                             <div style={{ color: '#F0EDE8', fontSize: 14, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
@@ -323,7 +323,7 @@ export default function LedgerPage() {
                                   }}
                                 >
                                   <div style={{ color: '#6B6570', fontSize: 13, fontWeight: 700 }}>
-                                    {d.tab_number != null ? `T${d.tab_number}` : '—'}
+                                    {d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}
                                   </div>
                                   <div style={{ color: '#c4bec9', fontSize: 14, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' }}>{d.drink_name}</div>
                                   <div style={{ color: '#F0EDE8', fontSize: 14, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>

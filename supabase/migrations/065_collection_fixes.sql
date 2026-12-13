@@ -1,4 +1,4 @@
--- 058_collection_fixes.sql
+-- 065_collection_fixes.sql
 --
 -- 1. mark_order_collected: allow collection when status is 'served' as well as
 --    'ready'. A waiter may tap "Mark served" on their screen before the barman
@@ -111,6 +111,8 @@ GRANT  EXECUTE ON FUNCTION public.mark_order_collected(uuid, uuid) TO authentica
 -- variables. 'ord_id' avoids clash with order_items.order_id in the JOIN; both
 -- are qualified in the SELECT body (o.id, oi.order_id) so there is no ambiguity.
 
+DROP FUNCTION IF EXISTS public.waiter_collection_detail(uuid, uuid, date);
+
 CREATE OR REPLACE FUNCTION public.waiter_collection_detail(
   p_restaurant_id uuid,
   p_waiter_id     uuid,
@@ -155,7 +157,7 @@ BEGIN
     SELECT
       o.id                                     AS ord_id,
       o.collected_at                           AS collected_at,
-      o.table_number                           AS tab_number,
+      o.tab_number                             AS tab_number,
       oi.item_name                             AS drink_name,
       oi.quantity                              AS qty,
       oi.price                                 AS unit_price,
@@ -167,9 +169,9 @@ BEGIN
       AND o.collected_at               IS NOT NULL
       AND o.collected_by               = p_waiter_id
       AND o.is_test                    = false
-      AND oi.station                   = 'bar'
+      AND oi.station                   IS DISTINCT FROM 'kitchen'
       AND oi.item_status               IS DISTINCT FROM 'voided'
-    ORDER BY o.collected_at, o.table_number NULLS LAST, oi.item_name, oi.price;
+    ORDER BY o.collected_at, o.tab_number NULLS LAST, oi.item_name, oi.price;
 END;
 $$;
 

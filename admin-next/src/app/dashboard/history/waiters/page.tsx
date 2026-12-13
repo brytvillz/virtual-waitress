@@ -155,7 +155,7 @@ export default function WaitersHistoryPage() {
                                       <tbody>
                                         {items.map((item, idx) => (
                                           <tr key={idx} className="border-b border-[var(--ad-border)] last:border-0">
-                                            <td className="py-1 text-ad-muted">{item.tab_number != null ? `Table ${item.tab_number}` : '—'}</td>
+                                            <td className="py-1 text-ad-muted">{item.tab_number != null ? `Table ${item.tab_number}` : 'Quick order'}</td>
                                             <td className="py-1 text-foreground">{item.qty}× {item.drink_name}</td>
                                             <td className="py-1 text-right text-foreground">{fmt(item.line_total)}</td>
                                           </tr>
