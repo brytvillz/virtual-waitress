@@ -845,7 +845,10 @@ export default function BarApp() {
         .insert(orderPayload)
         .select('id')
         .single();
-      if (orderErr || !order) throw orderErr ?? new Error('order insert failed');
+      if (orderErr || !order) {
+        setCounterError('Counter save failed (order): ' + (orderErr?.message ?? 'unknown error'));
+        return;
+      }
       const { error: itemsErr } = await db.from('order_items').insert(
         cartEntries.map(([itemId, c]) => {
           const mi = menuItems.find(m => m.id === itemId);
@@ -859,13 +862,16 @@ export default function BarApp() {
           };
         })
       );
-      if (itemsErr) throw itemsErr;
+      if (itemsErr) {
+        setCounterError('Counter save failed (items): ' + itemsErr.message);
+        return;
+      }
       setCounterOpen(false);
       setCart({});
       setCounterTable('');
       refreshLedgerRows();
     } catch (err: unknown) {
-      setCounterError(err instanceof Error ? err.message : 'Something went wrong. Try again.');
+      setCounterError('Counter save failed: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       counterSavingRef.current = false;
       setCounterSaving(false);
