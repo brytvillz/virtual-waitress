@@ -392,6 +392,10 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [servedOrders, setServedOrders] = useState<Order[]>([]);
   const [barOwed, setBarOwed] = useState<{ bottles: number; total_owed: number } | null>(null);
   const [barOwedLoading, setBarOwedLoading] = useState(false);
+  const [barRangeFrom, setBarRangeFrom] = useState(() => { const d = new Date(); d.setDate(d.getDate() - 6); return d.toLocaleDateString('sv-SE'); });
+  const [barRangeTo,   setBarRangeTo]   = useState(() => new Date().toLocaleDateString('sv-SE'));
+  const [barRangeRows, setBarRangeRows] = useState<{ business_day: string; bottles: number; total_owed: number }[]>([]);
+  const [barRangeLoading, setBarRangeLoading] = useState(false);
   const [toasts,     setToasts]     = useState<Toast[]>([]);
   const [tick,       setTick]       = useState(0);
   const [allowCallWaiter, setAllowCallWaiter] = useState(false);
@@ -694,6 +698,19 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       setBarOwed(Array.isArray(data) && data[0] ? data[0] : { bottles: 0, total_owed: 0 });
     } catch { /* ignore */ }
     finally { setBarOwedLoading(false); }
+  }
+
+  async function fetchBarOwedRange(rid: string, from: string, to: string) {
+    setBarRangeLoading(true);
+    try {
+      const { data } = await db.rpc('my_bar_owed_range', {
+        p_restaurant_id: rid,
+        p_from: from,
+        p_to:   to,
+      });
+      setBarRangeRows(Array.isArray(data) ? data : []);
+    } catch { /* ignore */ }
+    finally { setBarRangeLoading(false); }
   }
 
   async function loadProfile(rid: string) {
@@ -1179,7 +1196,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function handleTabChange(tab: 'order' | 'bar' | 'unpaid' | 'shift') {
     setActiveTab(tab);
     const rid = ridRef.current; if (!rid) return;
-    if (tab === 'shift')  { fetchShiftHistory(rid); fetchBarOwed(rid); }
+    if (tab === 'shift')  { fetchShiftHistory(rid); fetchBarOwed(rid); fetchBarOwedRange(rid, barRangeFrom, barRangeTo); }
     if (tab === 'order')  fetchTabs(rid);
     if (tab === 'unpaid') fetchServed(rid);
   }
@@ -2216,6 +2233,63 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                 {barOwed && Number(barOwed.bottles) > 0 && (
                   <div className="w-stat-sub">{barOwed.bottles} item{barOwed.bottles !== 1 ? 's' : ''} from bar</div>
                 )}
+              </>
+            )}
+          </div>
+
+          {/* Bar balance — date range */}
+          <div style={{ marginTop: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--w-muted)', fontWeight: 500 }}>Bar balance</span>
+              <input
+                type="date"
+                value={barRangeFrom}
+                max={barRangeTo}
+                onChange={e => {
+                  setBarRangeFrom(e.target.value);
+                  const rid = ridRef.current; if (rid) fetchBarOwedRange(rid, e.target.value, barRangeTo);
+                }}
+                style={{ background: 'var(--w-surface)', border: '1px solid var(--w-border)', borderRadius: 8, padding: '4px 8px', color: 'var(--w-fg)', fontSize: '0.75rem', outline: 'none' }}
+              />
+              <span style={{ fontSize: '0.75rem', color: 'var(--w-muted)' }}>–</span>
+              <input
+                type="date"
+                value={barRangeTo}
+                min={barRangeFrom}
+                max={new Date().toLocaleDateString('sv-SE')}
+                onChange={e => {
+                  setBarRangeTo(e.target.value);
+                  const rid = ridRef.current; if (rid) fetchBarOwedRange(rid, barRangeFrom, e.target.value);
+                }}
+                style={{ background: 'var(--w-surface)', border: '1px solid var(--w-border)', borderRadius: 8, padding: '4px 8px', color: 'var(--w-fg)', fontSize: '0.75rem', outline: 'none' }}
+              />
+            </div>
+            {barRangeLoading ? (
+              <p style={{ fontSize: '0.8rem', color: 'var(--w-muted)', margin: 0 }}>Loading…</p>
+            ) : barRangeRows.length === 0 ? (
+              <p style={{ fontSize: '0.8rem', color: 'var(--w-muted)', margin: 0 }}>No bar collections in this period</p>
+            ) : (
+              <>
+                {/* Summary total */}
+                <div className="w-stat-chip" style={{ marginBottom: 8 }}>
+                  <div className="w-stat-label">Total owed</div>
+                  <div className="w-stat-value">{fmt(barRangeRows.reduce((s, r) => s + Number(r.total_owed), 0))}</div>
+                  <div className="w-stat-sub">{barRangeRows.reduce((s, r) => s + Number(r.bottles), 0)} item{barRangeRows.reduce((s, r) => s + Number(r.bottles), 0) !== 1 ? 's' : ''}</div>
+                </div>
+                {/* Per-day rows */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  {barRangeRows.map(r => (
+                    <div key={r.business_day} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--w-border)' }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--w-muted)' }}>
+                        {new Date(r.business_day + 'T00:00:00').toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short' })}
+                      </span>
+                      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--w-muted)' }}>{r.bottles} item{Number(r.bottles) !== 1 ? 's' : ''}</span>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--w-fg)' }}>{fmt(Number(r.total_owed))}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </>
             )}
           </div>
