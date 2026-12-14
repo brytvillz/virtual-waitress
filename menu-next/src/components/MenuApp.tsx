@@ -39,6 +39,7 @@ interface MenuItem {
 interface MenuCategory { id: string; name: string; emoji: string; image_url: string | null; items: MenuItem[] }
 interface RestaurantData {
   name: string; tagline: string; whatsapp: string; accentColor: string;
+  address?: string; phone?: string;
   menu_theme: string;
   customer_ordering_enabled: boolean;
   allow_call_waiter: boolean;
@@ -150,7 +151,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const loadMenuData = useCallback(async (rid: string): Promise<MenuData> => {
     const [{ data: restaurant, error: rErr }, { data: categories, error: cErr }, { data: items, error: iErr }] =
       await Promise.all([
-        db.from('restaurants').select('id, slug, name, tagline, whatsapp, accent_color, menu_theme, customer_ordering_enabled, allow_call_waiter, ada_name, ada_emoji, ada_welcome, ada_idle, timezone').eq('id', rid).single(),
+        db.from('restaurants').select('id, slug, name, tagline, whatsapp, address, phone, accent_color, menu_theme, customer_ordering_enabled, allow_call_waiter, ada_name, ada_emoji, ada_welcome, ada_idle, timezone').eq('id', rid).single(),
         db.from('menu_categories').select('*').eq('restaurant_id', rid).order('sort_order'),
         db.from('menu_items').select('*').eq('restaurant_id', rid).order('sort_order'),
       ]);
@@ -169,6 +170,8 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         tagline:         restaurant!.tagline as string,
         whatsapp:        restaurant!.whatsapp as string,
         accentColor:     restaurant!.accent_color as string,
+        address:         (restaurant!.address as string) || undefined,
+        phone:           (restaurant!.phone as string)   || undefined,
         menu_theme:      (restaurant!.menu_theme as string)      || 'nightlife-dark',
         customer_ordering_enabled: (restaurant!.customer_ordering_enabled as boolean) ?? true,
         allow_call_waiter:         (restaurant!.allow_call_waiter as boolean)         ?? false,
@@ -607,6 +610,11 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             <div className="mag-header-venue">
               <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
               {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
+              {(restaurant?.address || restaurant?.phone) && (
+                <p className="restaurant-info">
+                  {[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}
+                </p>
+              )}
             </div>
             {table && restaurant && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
           </div>

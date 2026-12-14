@@ -26,6 +26,8 @@ type RestaurantSettings = {
   name: string;
   tagline: string;
   whatsapp: string;
+  address: string;
+  phone: string;
   accent_color: string;
   max_tables_per_waiter: number;
   menu_theme: string;
@@ -42,16 +44,6 @@ const ALERT_DB_KEY: Record<keyof AlertSettings, string> = {
   sound:             'alert_sound',
   allow_call_waiter: 'allow_call_waiter',
 };
-
-const THEMES = [
-  { id: 'nightlife-dark',   name: 'Nightlife Dark',   desc: 'Default',           bg: '#0A0208', accent: '#C41E3A', text: '#F0EDE8' },
-  { id: 'cafe-light',       name: 'Café Light',        desc: 'Warm & cozy',       bg: '#F5F0E8', accent: '#2D6A4F', text: '#2C1A0E' },
-  { id: 'street-energy',    name: 'Street Energy',     desc: 'Urban & bold',      bg: '#070D1A', accent: '#FF6B1A', text: '#F0F4FF' },
-  { id: 'heritage-gold',    name: 'Heritage Gold',     desc: 'Nigerian heritage',  bg: '#0B1508', accent: '#C9920A', text: '#F5E6C8' },
-  { id: 'pure-luxury',      name: 'Pure Luxury',       desc: 'Fine dining',       bg: '#080808', accent: '#C9A84C', text: '#F0E8D8' },
-  { id: 'tropical-bright',  name: 'Tropical Bright',   desc: 'Fresh & joyful',    bg: '#F0FDF4', accent: '#16A34A', text: '#14532D' },
-  { id: 'custom',           name: 'Custom',            desc: 'Your brand colour',  bg: '#0A0208', accent: 'custom',  text: '#F0EDE8' },
-] as const;
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -76,9 +68,20 @@ export default function SettingsPage() {
   const ownedRestaurants = useOwnedRestaurants();
   const router = useRouter();
 
+  // Section routing
+  const [section, setSection] = useState('restaurant');
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get('section') || 'restaurant';
+    setSection(s);
+  }, []);
+  function goSection(s: string) {
+    setSection(s);
+    router.replace(`/dashboard/settings?section=${s}`, { scroll: false });
+  }
+
   // Restaurant settings state
   const [settings, setSettings] = useState<RestaurantSettings>({
-    name: '', tagline: '', whatsapp: '',
+    name: '', tagline: '', whatsapp: '', address: '', phone: '',
     accent_color: '#C41E3A', max_tables_per_waiter: 3, menu_theme: 'nightlife-dark',
   });
   const [restStatus, setRestStatus] = useState<SaveStatus>('idle');
@@ -146,7 +149,7 @@ export default function SettingsPage() {
     const [{ data }, authResult, devResult, pcResult] = await Promise.all([
       supabase
         .from('restaurants')
-        .select('name, tagline, whatsapp, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, owner_id')
+        .select('name, tagline, whatsapp, address, phone, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, owner_id')
         .eq('id', restaurantId)
         .single(),
       supabase.auth.getUser(),
@@ -176,6 +179,8 @@ export default function SettingsPage() {
         name: data.name ?? '',
         tagline: data.tagline ?? '',
         whatsapp: data.whatsapp ?? '',
+        address: (data as { address?: string }).address ?? '',
+        phone: (data as { phone?: string }).phone ?? '',
         accent_color: data.accent_color ?? '#C41E3A',
         max_tables_per_waiter: data.max_tables_per_waiter ?? 3,
         menu_theme: data.menu_theme ?? 'nightlife-dark',
@@ -219,6 +224,8 @@ export default function SettingsPage() {
       name: settings.name,
       tagline: settings.tagline,
       whatsapp: settings.whatsapp,
+      address: settings.address || null,
+      phone: settings.phone || null,
       max_tables_per_waiter: settings.max_tables_per_waiter,
     }).eq('id', restaurant.id);
 
@@ -447,12 +454,37 @@ export default function SettingsPage() {
 
   return (
     <div className="p-8 max-w-2xl mx-auto">
-      <div className="mb-8">
+      <div className="mb-5">
         <h1 className="text-foreground text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-ad-muted text-sm mt-1">{restaurant.name} · Venue profile and account</p>
+        <p className="text-ad-muted text-sm mt-1">{restaurant.name}</p>
       </div>
 
+      {/* ── Section tabs ── */}
+      <nav className="flex -mx-4 md:-mx-8 px-4 md:px-8 mb-6 border-b border-[var(--ad-border)] overflow-x-auto">
+        {([
+          { key: 'restaurant', label: 'Business',  show: true,             urgent: false },
+          { key: 'alerts',     label: 'Alerts',    show: canManageAlerts,  urgent: false },
+          { key: 'screens',    label: 'Screens',   show: canManageAlerts,  urgent: false },
+          { key: 'account',    label: 'Account',   show: true,             urgent: false },
+          { key: 'delete',     label: 'Danger',    show: true,             urgent: true  },
+        ] as const).filter(t => t.show).map(t => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => goSection(t.key)}
+            className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px ${
+              section === t.key
+                ? (t.urgent ? 'border-ad-urgent text-ad-urgent' : 'border-brand text-foreground')
+                : 'border-transparent text-ad-muted hover:text-foreground'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
       {/* ── Restaurant settings ── */}
+      {section === 'restaurant' && (
       <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
         <h2 className="text-foreground text-sm font-semibold mb-5">Your business</h2>
 
@@ -488,6 +520,26 @@ export default function SettingsPage() {
             />
           </Field>
 
+          <Field label="Address" hint="Shown on your customer menu (optional)">
+            <input
+              type="text"
+              value={settings.address}
+              onChange={e => setSettings(s => ({ ...s, address: e.target.value }))}
+              placeholder="12 Nkemdirim Road, Nnewi"
+              className={inputCls}
+            />
+          </Field>
+
+          <Field label="Phone number" hint="Shown on your customer menu (optional)">
+            <input
+              type="text"
+              value={settings.phone}
+              onChange={e => setSettings(s => ({ ...s, phone: e.target.value }))}
+              placeholder="+2348012345678"
+              className={inputCls}
+            />
+          </Field>
+
           {SHOW_TABLES && (
             <Field label="Max Tables Per Waiter" hint="Soft cap — you'll be asked to confirm if exceeded">
               <input
@@ -513,9 +565,10 @@ export default function SettingsPage() {
           </div>
         </form>
       </section>
+      )}
 
       {/* ── Alerts ── */}
-      {canManageAlerts && (
+      {section === 'alerts' && canManageAlerts && (
         <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
           <div className="flex items-start justify-between mb-5">
             <div>
@@ -549,7 +602,7 @@ export default function SettingsPage() {
       )}
 
       {/* ── Station Screens ── */}
-      {canManageAlerts && (
+      {section === 'screens' && canManageAlerts && (
         <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
           <div className="flex items-start justify-between mb-5">
             <div>
@@ -697,6 +750,7 @@ export default function SettingsPage() {
       )}
 
       {/* ── My Account ── */}
+      {section === 'account' && (
       <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6">
         <h2 className="text-foreground text-sm font-semibold mb-1">My account</h2>
         {userEmail && (
@@ -796,8 +850,10 @@ export default function SettingsPage() {
           </div>
         </form>
       </section>
+      )}
 
       {/* ── Danger Zone ── */}
+      {section === 'delete' && (
       <section className="bg-ad-surface border border-ad-urgent/20 rounded-2xl p-6 mt-6">
         <h2 className="text-ad-urgent text-sm font-semibold mb-1">Delete</h2>
         <p className="text-ad-muted text-xs mb-5">
@@ -834,6 +890,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── Delete confirmation modal ── */}
       {deleteOpen && (
