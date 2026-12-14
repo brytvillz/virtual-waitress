@@ -24,10 +24,6 @@ interface DetailRow {
   line_total: number;
 }
 
-function todayDate(): string {
-  return new Date().toLocaleDateString('sv-SE');
-}
-
 function fmtNaira(n: number): string {
   return '₦' + Number(n).toLocaleString('en-NG');
 }
@@ -35,7 +31,8 @@ function fmtNaira(n: number): string {
 export default function LedgerPage() {
   const restaurant = useRestaurant();
 
-  const [day, setDay]                       = useState(todayDate);
+  const [day,        setDay]        = useState<string>('');
+  const [venueToday, setVenueToday] = useState<string>('');
   const [counterSales, setCounterSales]     = useState<CounterSales | null>(null);
   const [rows, setRows]                     = useState<LedgerRow[]>([]);
   const [loading, setLoading]               = useState(false);
@@ -66,6 +63,27 @@ export default function LedgerPage() {
 
   useEffect(() => {
     if (!restaurant?.id) return;
+    const supabase = createClient();
+    supabase.rpc('business_day_window', { p_restaurant_id: restaurant.id }).then(({ data }) => {
+      const win = Array.isArray(data) ? data[0] : data;
+      const tz = restaurant.timezone ?? undefined;
+      let d: string;
+      if (win?.starts_at) {
+        d = tz
+          ? new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(win.starts_at))
+          : win.starts_at.slice(0, 10);
+      } else {
+        d = tz
+          ? new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date())
+          : new Date().toLocaleDateString('sv-SE');
+      }
+      setDay(d);
+      setVenueToday(d);
+    });
+  }, [restaurant?.id, restaurant?.timezone]);
+
+  useEffect(() => {
+    if (!restaurant?.id || !day) return;
     load(restaurant.id, day);
   }, [restaurant?.id, day, load]);
 
@@ -115,7 +133,7 @@ export default function LedgerPage() {
         <label style={{ color: 'var(--ad-faint)', fontSize: 15, fontWeight: 600 }}>Business day</label>
         <input
           type="date"
-          max={todayDate()}
+          max={venueToday || undefined}
           value={day}
           onChange={e => { if (e.target.value) setDay(e.target.value); }}
           style={{

@@ -25,20 +25,6 @@ function fmtDate(iso: string) {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function firstOfLastMonth(): string {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth() - 1, 1).toLocaleDateString('sv-SE');
-}
-function lastOfLastMonth(): string {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), 0).toLocaleDateString('sv-SE');
-}
-function firstOfThisMonth(): string {
-  const d = new Date();
-  return new Date(d.getFullYear(), d.getMonth(), 1).toLocaleDateString('sv-SE');
-}
-function isoToday(): string { return new Date().toLocaleDateString('sv-SE'); }
-
 function downloadCsv(rows: PerfRow[], from: string, to: string) {
   const header = ['Waiter', 'Orders', 'Items', 'Sales (₦)', 'Paid (₦)', 'Unpaid (₦)'];
   const lines = rows.map(r => [
@@ -62,8 +48,9 @@ function downloadCsv(rows: PerfRow[], from: string, to: string) {
 export default function StaffPayPage() {
   const restaurant = useRestaurant();
 
-  const [from, setFrom] = useState(() => firstOfLastMonth());
-  const [to,   setTo]   = useState(() => lastOfLastMonth());
+  const [from, setFrom] = useState('');
+  const [to,   setTo]   = useState('');
+  const [venueToday, setVenueToday] = useState('');
 
   const [rows,    setRows]    = useState<PerfRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -84,7 +71,30 @@ export default function StaffPayPage() {
   }, []);
 
   useEffect(() => {
-    if (restaurant?.id) load(restaurant.id, from, to);
+    if (!restaurant?.id) return;
+    const supabase = createClient();
+    supabase.rpc('business_day_window', { p_restaurant_id: restaurant.id }).then(({ data }) => {
+      const win = Array.isArray(data) ? data[0] : data;
+      const tz = restaurant.timezone ?? undefined;
+      let today: string;
+      if (win?.starts_at) {
+        today = tz
+          ? new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(win.starts_at))
+          : win.starts_at.slice(0, 10);
+      } else {
+        today = tz
+          ? new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date())
+          : new Date().toLocaleDateString('sv-SE');
+      }
+      setVenueToday(today);
+      const d = new Date(today + 'T12:00:00Z');
+      setFrom(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 10));
+      setTo(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)).toISOString().slice(0, 10));
+    });
+  }, [restaurant?.id, restaurant?.timezone]);
+
+  useEffect(() => {
+    if (restaurant?.id && from && to) load(restaurant.id, from, to);
   }, [restaurant?.id, from, to, load]);
 
   async function openDrill(waiterId: string) {
@@ -108,15 +118,20 @@ export default function StaffPayPage() {
   const totalSales  = rows.reduce((s, r) => s + Number(r.gross_total), 0);
   const totalPaid   = rows.reduce((s, r) => s + Number(r.paid_total),  0);
 
+  const venueDate        = venueToday ? new Date(venueToday + 'T12:00:00Z') : null;
+  const vFirstLastMonth  = venueDate ? new Date(Date.UTC(venueDate.getUTCFullYear(), venueDate.getUTCMonth() - 1, 1)).toISOString().slice(0, 10) : '';
+  const vLastLastMonth   = venueDate ? new Date(Date.UTC(venueDate.getUTCFullYear(), venueDate.getUTCMonth(), 0)).toISOString().slice(0, 10) : '';
+  const vFirstThisMonth  = venueDate ? new Date(Date.UTC(venueDate.getUTCFullYear(), venueDate.getUTCMonth(), 1)).toISOString().slice(0, 10) : '';
+
   return (
     <div>
       {/* Date range controls */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="flex gap-2">
           <button
-            onClick={() => { setFrom(firstOfLastMonth()); setTo(lastOfLastMonth()); }}
+            onClick={() => { setFrom(vFirstLastMonth); setTo(vLastLastMonth); }}
             className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
-              from === firstOfLastMonth() && to === lastOfLastMonth()
+              from === vFirstLastMonth && to === vLastLastMonth
                 ? 'bg-brand/15 border-brand/40 text-brand'
                 : 'border-[var(--ad-border)] text-ad-muted hover:border-brand/30'
             }`}
@@ -124,9 +139,9 @@ export default function StaffPayPage() {
             Last month
           </button>
           <button
-            onClick={() => { setFrom(firstOfThisMonth()); setTo(isoToday()); }}
+            onClick={() => { setFrom(vFirstThisMonth); setTo(venueToday); }}
             className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
-              from === firstOfThisMonth() && to === isoToday()
+              from === vFirstThisMonth && to === venueToday
                 ? 'bg-brand/15 border-brand/40 text-brand'
                 : 'border-[var(--ad-border)] text-ad-muted hover:border-brand/30'
             }`}
@@ -147,7 +162,7 @@ export default function StaffPayPage() {
           type="date"
           value={to}
           min={from}
-          max={isoToday()}
+          max={venueToday || undefined}
           onChange={e => setTo(e.target.value)}
           className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
         />
