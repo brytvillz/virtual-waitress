@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useCancelCount } from '@/components/DashboardShell';
 import { orderLabel } from '@/lib/orderLabel';
 import { SHOW_TABLES } from '@/lib/features';
+import { venueTimeAgo, fmtVenueTime } from '@/lib/venueTime';
 
 type OrderItem = { item_name: string; quantity: number; price: number };
 
@@ -84,17 +85,6 @@ const CANCEL_REASONS = [
 
 function fmt(n: number) {
   return '₦' + n.toLocaleString('en-NG');
-}
-
-function timeAgo(iso: string) {
-  const diff = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (diff < 60)  return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-}
-
-function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
 function startOfToday() {
@@ -634,6 +624,7 @@ export default function OrdersPage() {
     onCancelBackStep:    () => { setCancelStep('pick'); setCancelRpcError(null); },
     onSetTest:           (isTest: boolean) => callSetOrderTest(order.id, isTest),
     markingTestThis:     markingTestId === order.id,
+    tz:                  restaurant?.timezone,
   });
 
   return (
@@ -747,7 +738,7 @@ export default function OrdersPage() {
                                     <div className="flex items-center justify-between mb-2">
                                       <span className="text-ad-muted text-xs font-semibold">Round {idx + 1}</span>
                                       <span className="text-ad-muted text-xs">
-                                        {new Date(order.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                        {fmtVenueTime(order.created_at, restaurant?.timezone)}
                                         {order.status === 'cancelled' ? ' · cancelled' : ''}
                                       </span>
                                     </div>
@@ -895,6 +886,7 @@ export default function OrdersPage() {
                       error={decisionError[req.id] || null}
                       onApprove={() => approveRequest(req)}
                       onDecline={() => declineRequest(req)}
+                      tz={restaurant?.timezone}
                     />
                   ))}
                 </div>
@@ -1002,6 +994,7 @@ function CancellationRequestCard({
   error,
   onApprove,
   onDecline,
+  tz,
 }: {
   req: CancellationRequest;
   order: Order | undefined;
@@ -1010,6 +1003,7 @@ function CancellationRequestCard({
   error: string | null;
   onApprove: () => void;
   onDecline: () => void;
+  tz?: string | null;
 }) {
   const waiterName = req.requested_by ? (staffMap[req.requested_by] ?? 'Unknown') : '—';
   const totalStr   = order ? fmt(order.total) : '';
@@ -1024,7 +1018,7 @@ function CancellationRequestCard({
           <p className="text-foreground text-sm font-semibold">
             {order ? orderLabel(order) : '—'} — cancellation requested
           </p>
-          <p className="text-ad-muted text-xs mt-0.5">{timeAgo(req.created_at)} · by {waiterName}</p>
+          <p className="text-ad-muted text-xs mt-0.5">{venueTimeAgo(req.created_at, tz)} · by {waiterName}</p>
         </div>
         {totalStr && (
           <span className="text-ad-muted text-sm font-semibold shrink-0">{totalStr}</span>
@@ -1060,13 +1054,13 @@ function CancellationRequestCard({
 
 // ── Payment badge ────────────────────────────────────────────────────────────
 
-function PaymentBadge({ order, staffMap }: { order: Order; staffMap: Record<string, string> }) {
+function PaymentBadge({ order, staffMap, tz }: { order: Order; staffMap: Record<string, string>; tz?: string | null }) {
   if (order.status === 'cancelled') return null;
 
   if (order.is_paid) {
     const payerName  = order.paid_by ? (staffMap[order.paid_by] ?? 'Owner') : '—';
     const methodStr  = order.payment_method ? PAYMENT_LABELS[order.payment_method] : '';
-    const timeStr    = order.paid_at ? fmtTime(order.paid_at) : '';
+    const timeStr    = order.paid_at ? fmtVenueTime(order.paid_at, tz) : '';
     return (
       <div className="flex items-center gap-1.5 flex-wrap">
         <span className="w-1.5 h-1.5 rounded-full bg-ad-paid shrink-0" />
@@ -1090,6 +1084,7 @@ function PaymentBadge({ order, staffMap }: { order: Order; staffMap: Record<stri
 type CardProps = {
   order: Order;
   staffMap: Record<string, string>;
+  tz?: string | null;
   onAdvance?: () => void;
   advancing?: boolean;
   tick?: number;
@@ -1155,6 +1150,7 @@ function OrderCard({
   onCancelBackStep,
   onSetTest,
   markingTestThis,
+  tz,
 }: CardProps) {
   const meta       = STATUS_META[order.status] ?? STATUS_META.pending;
   const next       = NEXT_STATUS[order.status];
@@ -1168,7 +1164,7 @@ function OrderCard({
 
   const paymentRow = !isCancelled && (
     <div className="flex items-center justify-between gap-3 flex-wrap">
-      <PaymentBadge order={order} staffMap={staffMap} />
+      <PaymentBadge order={order} staffMap={staffMap} tz={tz} />
       <div className="flex items-center gap-2 shrink-0">
         {!order.is_paid && !isPayingThis && (
           <button
@@ -1224,7 +1220,7 @@ function OrderCard({
           <span className="text-ad-muted text-xs flex-1 truncate">
             {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
           </span>
-          <span className="text-ad-muted text-xs shrink-0">{timeAgo(order.created_at)} · {waiter}</span>
+          <span className="text-ad-muted text-xs shrink-0">{venueTimeAgo(order.created_at, tz)} · {waiter}</span>
           <span className="text-ad-muted text-sm font-semibold shrink-0">{fmt(order.total)}</span>
         </div>
         {isCancelled && (cancelReason || paidBeforeCancel) && (
@@ -1289,7 +1285,7 @@ function OrderCard({
                 </span>
               )}
             </p>
-            <p className="text-ad-muted text-xs mt-0.5">{timeAgo(order.created_at)} · {waiter}</p>
+            <p className="text-ad-muted text-xs mt-0.5">{venueTimeAgo(order.created_at, tz)} · {waiter}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
