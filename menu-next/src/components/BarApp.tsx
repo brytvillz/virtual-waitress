@@ -246,8 +246,12 @@ const S = {
   ledgerTotal:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 8px', borderTop: '1px solid var(--w-border-hi)', marginTop: 8 },
   ledgerTotalLabel:   { color: 'var(--w-muted)', fontSize: 15, fontWeight: 600 },
   ledgerTotalAmount:  { color: 'var(--w-text)', fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const },
-  // board section — full-width card, always visible, tap to open overlay
-  ledgerBoardSection: { gridColumn: '1 / -1' as const, background: 'var(--w-bar-accent-dim)', border: '1px solid var(--w-bar-accent-border)', borderRadius: 16, padding: '20px', cursor: 'pointer', touchAction: 'manipulation' as const, WebkitTapHighlightColor: 'transparent' },
+  // top controls strip
+  controlsStrip:      { display: 'flex', gap: 10, padding: '12px 16px', background: 'var(--w-bar)', borderBottom: '1px solid var(--w-border)', flexShrink: 0 },
+  controlBtn:         { flex: 1, background: 'var(--w-surface)', border: '1px solid var(--w-border-hi)', borderRadius: 14, padding: '12px 16px', cursor: 'pointer', touchAction: 'manipulation' as const, WebkitTapHighlightColor: 'transparent', textAlign: 'left' as const },
+  controlLabel:       { fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: 'var(--w-muted)', marginBottom: 3 },
+  controlAmount:      { fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, color: 'var(--w-text)', lineHeight: 1.1 },
+  controlMeta:        { fontSize: 11, color: 'var(--w-faint)', marginTop: 2 },
 };
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -987,6 +991,26 @@ export default function BarApp() {
         </div>
       </div>
 
+      {/* Controls strip */}
+      <div style={S.controlsStrip}>
+        <button style={S.controlBtn} onClick={openLedger}>
+          <div style={S.controlLabel}>Waiters owing</div>
+          <div style={S.controlAmount}>{fmtNaira(totalLedgerOwed)}</div>
+          {ledgerRows.length > 0 && (
+            <div style={S.controlMeta}>{ledgerRows.length} waiter{ledgerRows.length !== 1 ? 's' : ''}</div>
+          )}
+        </button>
+        <button style={{ ...S.controlBtn, borderColor: counterSales && counterSales.total > 0 ? 'var(--w-bar-accent-border)' : 'var(--w-border-hi)' }} onClick={openLedger}>
+          <div style={S.controlLabel}>Counter sales</div>
+          <div style={{ ...S.controlAmount, color: counterSales && counterSales.total > 0 ? 'var(--w-bar-accent)' : 'var(--w-text)' }}>
+            {counterSales ? fmtNaira(counterSales.total) : '₦0'}
+          </div>
+          {counterSales && counterSales.bottles > 0 && (
+            <div style={S.controlMeta}>{counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''}</div>
+          )}
+        </button>
+      </div>
+
       {/* Order board */}
       <div style={{ ...S.board, paddingBottom: undoEntry ? 72 : 16 }}>
 
@@ -1036,34 +1060,6 @@ export default function BarApp() {
             {orders.length > 0 && <div style={S.sectionHd}>Pending ({orders.length})</div>}
           </>
         )}
-
-        {/* ── Waiters owing you — always-visible board section ─────────────── */}
-        <div style={S.ledgerBoardSection} onClick={openLedger}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'var(--w-bar-accent)' }}>
-              Waiters owing you
-            </span>
-            <span style={{ fontSize: 13, color: 'var(--w-faint)' }}>View all ▶</span>
-          </div>
-          {ledgerRows.length === 0 ? (
-            <div style={{ color: 'var(--w-faint)', fontSize: 15, padding: '4px 0' }}>
-              Nothing collected yet tonight
-            </div>
-          ) : (
-            <>
-              {ledgerRows.map(row => (
-                <div key={row.collected_by_id} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--w-bar-accent-hairline)' }}>
-                  <span style={{ fontSize: 20, fontWeight: 800, color: 'var(--w-text)' }}>{row.waiter_name}</span>
-                  <span style={{ fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--w-accent)' }}>{fmtNaira(Number(row.total_owed))}</span>
-                </div>
-              ))}
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', paddingTop: 12 }}>
-                <span style={{ fontSize: 13, color: 'var(--w-muted)', fontWeight: 600 }}>Total owed</span>
-                <span style={{ fontSize: 24, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const, color: 'var(--w-text)' }}>{fmtNaira(totalLedgerOwed)}</span>
-              </div>
-            </>
-          )}
-        </div>
 
         {/* ── Pending orders ───────────────────────────────────────────────── */}
         {orders.length === 0 && readyOrders.length === 0 ? (
@@ -1459,15 +1455,39 @@ export default function BarApp() {
                           ) : counterDetail.length === 0 ? (
                             <div style={{ color: 'var(--w-faint)', fontSize: 14, textAlign: 'center', padding: '20px 0' }}>No items found</div>
                           ) : (
-                            counterDetail.map((d, i) => (
-                              <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < counterDetail.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
-                                <div style={S.ledgerDetailTab}>{d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}</div>
-                                <div style={S.ledgerDetailName}>{d.drink_name}</div>
-                                <div style={S.ledgerDetailQty}>{d.qty}×</div>
-                                <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
-                                <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
-                              </div>
-                            ))
+                            (() => {
+                              type CGroup = { ordId: string; saleAt: string | null; tabNumber: number | null; items: DetailRow[] };
+                              const groups: CGroup[] = [];
+                              for (const d of counterDetail) {
+                                const last = groups[groups.length - 1];
+                                if (last && last.ordId === d.ord_id) { last.items.push(d); }
+                                else { groups.push({ ordId: d.ord_id, saleAt: d.collected_at, tabNumber: d.tab_number, items: [d] }); }
+                              }
+                              return groups.map(g => {
+                                const timeStr = g.saleAt
+                                  ? new Date(g.saleAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' })
+                                  : '—';
+                                const groupTotal = g.items.reduce((s, i) => s + Number(i.line_total), 0);
+                                return (
+                                  <div key={g.ordId}>
+                                    <div style={{ color: 'var(--w-muted)', fontSize: 12, fontWeight: 700, padding: '10px 16px 4px', letterSpacing: '0.04em' }}>
+                                      {timeStr} · {g.tabNumber != null ? `T${g.tabNumber}` : 'Quick sale'}
+                                    </div>
+                                    {g.items.map((d, i) => (
+                                      <div key={i} style={{ ...S.ledgerDetailRow, borderBottom: i < g.items.length - 1 ? '1px solid var(--w-border)' : 'none' }}>
+                                        <div style={S.ledgerDetailName}>{d.drink_name}</div>
+                                        <div style={S.ledgerDetailQty}>{d.qty}×</div>
+                                        <div style={S.ledgerDetailPrice}>{fmtNaira(d.unit_price)}</div>
+                                        <div style={S.ledgerDetailTotal}>{fmtNaira(Number(d.line_total))}</div>
+                                      </div>
+                                    ))}
+                                    <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '6px 16px 10px', borderBottom: '1px solid var(--w-border)' }}>
+                                      <span style={{ color: 'var(--w-muted)', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>{fmtNaira(groupTotal)}</span>
+                                    </div>
+                                  </div>
+                                );
+                              });
+                            })()
                           )}
                         </div>
                       )}

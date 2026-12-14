@@ -262,6 +262,16 @@ body {
   text-overflow: ellipsis;
 }
 
+.restaurant-info {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+
 .table-badge {
   background: var(--accent);
   color: #0D0D0D;
@@ -4019,7 +4029,7 @@ body {
   border: 1px solid var(--w-border);
   border-radius: 10px;
   padding: 10px 14px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--w-text);
   font-family: var(--w-font);
   box-sizing: border-box;

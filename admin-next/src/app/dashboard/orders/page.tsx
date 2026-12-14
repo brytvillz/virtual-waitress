@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useCancelCount } from '@/components/DashboardShell';
 import { orderLabel } from '@/lib/orderLabel';
@@ -120,6 +121,7 @@ const ORDER_SELECT = 'id, status, source, total, table_number, tab_id, tab_numbe
 
 export default function OrdersPage() {
   const restaurant = useRestaurant();
+  const router = useRouter();
   const [orders, setOrders]                   = useState<Order[]>([]);
   const [staff, setStaff]                     = useState<Staff[]>([]);
   const [loading, setLoading]                 = useState(true);
@@ -134,6 +136,17 @@ export default function OrdersPage() {
   // Tabs state
   const [openTabs, setOpenTabs]               = useState<TabRow[]>([]);
   const [viewMode, setViewMode]               = useState<'orders' | 'tabs'>('orders');
+
+  // Sync viewMode with ?view= on mount
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('view');
+    if (v === 'tabs' || v === 'orders') setViewMode(v);
+  }, []);
+
+  function setView(mode: 'orders' | 'tabs') {
+    setViewMode(mode);
+    router.replace(`/dashboard/orders?view=${mode}`, { scroll: false });
+  }
   const [viewTabId, setViewTabId]             = useState<string | null>(null);
   const [settleTabId, setSettleTabId]         = useState<string | null>(null);
   const [settleError, setSettleError]         = useState<string | null>(null);
@@ -645,13 +658,13 @@ export default function OrdersPage() {
         <div className="flex items-center gap-2">
           <div className="flex rounded-xl overflow-hidden border border-[var(--ad-border-hi)]">
             <button
-              onClick={() => setViewMode('orders')}
+              onClick={() => setView('orders')}
               className={`px-4 py-2 text-xs font-semibold transition-colors ${viewMode === 'orders' ? 'bg-brand text-white' : 'bg-transparent text-ad-muted hover:text-ad-muted'}`}
             >
               Orders
             </button>
             <button
-              onClick={() => setViewMode('tabs')}
+              onClick={() => setView('tabs')}
               className={`px-4 py-2 text-xs font-semibold transition-colors flex items-center gap-1.5 ${viewMode === 'tabs' ? 'bg-brand text-white' : 'bg-transparent text-ad-muted hover:text-ad-muted'}`}
             >
               Tabs
@@ -1211,7 +1224,7 @@ function OrderCard({
           <span className="text-ad-muted text-xs flex-1 truncate">
             {order.order_items?.map(i => `${i.item_name} ×${i.quantity}`).join(', ') || '—'}
           </span>
-          <span className="text-ad-muted text-xs shrink-0">{timeAgo(order.created_at)}</span>
+          <span className="text-ad-muted text-xs shrink-0">{timeAgo(order.created_at)} · {waiter}</span>
           <span className="text-ad-muted text-sm font-semibold shrink-0">{fmt(order.total)}</span>
         </div>
         {isCancelled && (cancelReason || paidBeforeCancel) && (
