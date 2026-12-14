@@ -125,12 +125,12 @@ export default function OrdersPage() {
 
   // Tabs state
   const [openTabs, setOpenTabs]               = useState<TabRow[]>([]);
-  const [viewMode, setViewMode]               = useState<'orders' | 'tabs'>('orders');
+  const [viewMode, setViewMode]               = useState<'orders' | 'tabs' | 'paid' | 'unpaid'>('orders');
 
   // Sync viewMode with ?view= on mount
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get('view');
-    if (v === 'tabs' || v === 'orders') setViewMode(v);
+    if (v === 'tabs' || v === 'orders' || v === 'paid' || v === 'unpaid') setViewMode(v as typeof viewMode);
   }, []);
 
   function setView(mode: 'orders' | 'tabs') {
@@ -592,6 +592,8 @@ export default function OrdersPage() {
   const active    = orders.filter(o => o.status === 'pending' || o.status === 'preparing');
   const completed = orders.filter(o => o.status === 'served');
   const cancelled = orders.filter(o => o.status === 'cancelled');
+  const paid      = completed.filter(o => o.is_paid);
+  const unpaid    = completed.filter(o => !o.is_paid);
 
   const sharedCardProps = (order: Order) => ({
     order,
@@ -850,7 +852,39 @@ export default function OrdersPage() {
             </div>
           )}
 
-          {/* Hide orders section when in tabs mode */}
+          {/* ── Paid filter view ──────────────────────────────────────────── */}
+          {viewMode === 'paid' && (
+            <div className="mt-2">
+              {paid.length === 0 ? (
+                <p className="text-ad-faint text-sm text-center py-8">No paid orders today.</p>
+              ) : (
+                <>
+                  <h2 className="text-ad-muted text-xs font-semibold mb-3">Paid today ({paid.length})</h2>
+                  <div className="flex flex-col gap-2">
+                    {paid.map(order => <OrderCard key={order.id} {...sharedCardProps(order)} compact />)}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* ── Unpaid filter view ────────────────────────────────────────── */}
+          {viewMode === 'unpaid' && (
+            <div className="mt-2">
+              {unpaid.length === 0 ? (
+                <p className="text-ad-faint text-sm text-center py-8">No unpaid orders today.</p>
+              ) : (
+                <>
+                  <h2 className="text-ad-muted text-xs font-semibold mb-3">Unpaid today ({unpaid.length})</h2>
+                  <div className="flex flex-col gap-2">
+                    {unpaid.map(order => <OrderCard key={order.id} {...sharedCardProps(order)} compact />)}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* Hide orders section when in tabs or filter mode */}
           {viewMode === 'orders' && (<>
 
           {/* ── Pending Cancellation Requests ──────────────────────────────── */}
