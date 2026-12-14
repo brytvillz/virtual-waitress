@@ -155,13 +155,13 @@ export default function LoginPage() {
 
         {/* ── Password step ── */}
         {step === 'password' && (
-          <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
-            <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Sign in</h1>
-            <p className="text-[#877F8D] text-sm mb-7">Manage your business from one place.</p>
+          <div className="bg-ad-card border border-white/[0.07] rounded-2xl p-8">
+            <h1 className="text-foreground text-xl font-bold mb-1">Sign in</h1>
+            <p className="text-ad-muted text-sm mb-7">Manage your business from one place.</p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Email</span>
+                <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Email</span>
                 <input
                   type="email"
                   required
@@ -169,14 +169,14 @@ export default function LoginPage() {
                   onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
               </label>
 
               <div className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Password</span>
-                  <a href="/reset-password" className="text-[#877F8D] hover:text-brand text-xs transition-colors">Forgot password?</a>
+                  <span className="text-ad-muted text-xs font-medium uppercase tracking-wider">Password</span>
+                  <a href="/reset-password" className="text-ad-muted hover:text-brand text-xs transition-colors">Forgot password?</a>
                 </div>
                 <div className="relative">
                   <input
@@ -186,12 +186,12 @@ export default function LoginPage() {
                     onChange={e => setPassword(e.target.value)}
                     placeholder="••••••••"
                     autoComplete="current-password"
-                    className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                    className="w-full bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(v => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     <EyeIcon open={showPassword} />
@@ -200,7 +200,7 @@ export default function LoginPage() {
               </div>
 
               {error && (
-                <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
                   {error}
                 </p>
               )}
@@ -218,10 +218,10 @@ export default function LoginPage() {
 
         {/* ── OTP step (unconfirmed email) ── */}
         {step === 'otp' && (
-          <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
-            <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Confirm your email</h1>
-            <p className="text-[#877F8D] text-sm mb-1">{resendHint}</p>
-            <p className="text-[#F0EDE8] text-sm font-semibold mb-7 break-all">{email}</p>
+          <div className="bg-ad-card border border-white/[0.07] rounded-2xl p-8">
+            <h1 className="text-foreground text-xl font-bold mb-1">Confirm your email</h1>
+            <p className="text-ad-muted text-sm mb-1">{resendHint}</p>
+            <p className="text-foreground text-sm font-semibold mb-7 break-all">{email}</p>
 
             <div className="flex gap-1.5 sm:gap-2 justify-center mb-2">
               {otp.map((digit, i) => (
@@ -235,7 +235,7 @@ export default function LoginPage() {
                   onChange={e => handleOtpInput(i, e.target.value)}
                   onKeyDown={e => handleOtpKey(i, e)}
                   onFocus={e => e.target.select()}
-                  className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
+                  className="w-8 h-11 sm:w-10 sm:h-12 bg-ad-input border border-white/[0.08] rounded-xl text-center text-foreground text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
                 />
               ))}
             </div>
@@ -249,7 +249,7 @@ export default function LoginPage() {
             </button>
 
             {otpError && (
-              <p className="text-[#ff6b6b] text-sm text-center mt-2 mb-1">{otpError}</p>
+              <p className="text-ad-urgent text-sm text-center mt-2 mb-1">{otpError}</p>
             )}
 
             <button
@@ -263,14 +263,14 @@ export default function LoginPage() {
             <button
               onClick={handleResend}
               disabled={resendCd > 0}
-              className="w-full mt-3 border border-white/[0.08] hover:border-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed text-[#F0EDE8] text-sm font-medium rounded-xl py-3 transition-colors"
+              className="w-full mt-3 border border-white/[0.08] hover:border-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed text-foreground text-sm font-medium rounded-xl py-3 transition-colors"
             >
               {resendCd > 0 ? `Resend in ${resendCd}s` : 'Resend code'}
             </button>
 
             <button
               onClick={() => { setStep('password'); setOtp(Array(8).fill('')); setOtpError(''); }}
-              className="w-full mt-4 text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors py-2"
+              className="w-full mt-4 text-ad-faint hover:text-ad-muted text-xs transition-colors py-2"
             >
               Back to sign in
             </button>
@@ -279,26 +279,26 @@ export default function LoginPage() {
 
         {/* ── Done state ── */}
         {step === 'done' && (
-          <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8 flex flex-col items-center text-center">
+          <div className="bg-ad-card border border-white/[0.07] rounded-2xl p-8 flex flex-col items-center text-center">
             <svg width="48" height="48" viewBox="0 0 52 52" fill="none">
-              <circle cx="26" cy="26" r="25" stroke="#10b981" strokeWidth="2" fill="rgba(16,185,129,0.1)"/>
-              <path d="M15 26l8 8 14-14" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <circle cx="26" cy="26" r="25" stroke="var(--ad-paid)" strokeWidth="2" fill="rgba(16,185,129,0.1)"/>
+              <path d="M15 26l8 8 14-14" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-            <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
-            <p className="text-[#877F8D] text-sm">
+            <h2 className="text-foreground text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
+            <p className="text-ad-muted text-sm">
               Signing you in
               <span className="inline-flex gap-0.5 ml-0.5">
                 {[0, 1, 2].map(i => (
-                  <span key={i} className="animate-bounce text-[#877F8D]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
+                  <span key={i} className="animate-bounce text-ad-muted" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
                 ))}
               </span>
             </p>
           </div>
         )}
 
-        <p className="text-center text-[#4a4a4a] text-xs mt-6">
+        <p className="text-center text-ad-faint text-xs mt-6">
           Don&apos;t have an account?{' '}
-          <a href="/signup" className="text-[#9a9098] hover:text-[#F0EDE8] transition-colors">
+          <a href="/signup" className="text-ad-muted hover:text-foreground transition-colors">
             Sign up
           </a>
         </p>

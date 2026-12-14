@@ -47,8 +47,8 @@ function EyeIcon({ open }: { open: boolean }) {
 function CheckCircle() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      <circle cx="26" cy="26" r="25" stroke="#10b981" strokeWidth="2" fill="rgba(16,185,129,0.1)"/>
-      <path d="M15 26l8 8 14-14" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <circle cx="26" cy="26" r="25" stroke="var(--ad-paid)" strokeWidth="2" fill="rgba(16,185,129,0.1)"/>
+      <path d="M15 26l8 8 14-14" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   );
 }
@@ -59,9 +59,9 @@ function FeatureItem({ children }: { children: React.ReactNode }) {
     <div className="flex items-start gap-3">
       <svg className="mt-0.5 shrink-0" width="15" height="15" viewBox="0 0 15 15" fill="none">
         <circle cx="7.5" cy="7.5" r="7.5" fill="rgba(31,164,99,0.15)"/>
-        <path d="M4.5 7.5l2 2 4-4" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M4.5 7.5l2 2 4-4" stroke="var(--ad-paid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
       </svg>
-      <span className="text-[#9a9098] text-sm leading-snug">{children}</span>
+      <span className="text-ad-muted text-sm leading-snug">{children}</span>
     </div>
   );
 }
@@ -256,7 +256,7 @@ export default function SignupPage() {
         </a>
 
         <blockquote className="relative mb-12">
-          <p className="text-[#F0EDE8] text-2xl font-bold leading-tight tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
+          <p className="text-foreground text-2xl font-bold leading-tight tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
             &ldquo;From paper menus to live digital ordering &mdash; in one afternoon.&rdquo;
           </p>
         </blockquote>
@@ -281,14 +281,14 @@ export default function SignupPage() {
           {/* ── Step 1: Account form ── */}
           {step === 1 && (
             <>
-              <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight mb-1">Set up your business</h1>
-              <p className="text-[#877F8D] text-sm mb-8">Create your free account and go live today.</p>
+              <h1 className="text-foreground text-2xl font-bold tracking-tight mb-1">Set up your business</h1>
+              <p className="text-ad-muted text-sm mb-8">Create your free account and go live today.</p>
 
               <form onSubmit={handleSignup} noValidate className="flex flex-col gap-5">
 
                 {/* Access code */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">
+                  <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">
                     Access code
                   </label>
                   <input
@@ -300,16 +300,16 @@ export default function SignupPage() {
                     spellCheck={false}
                     maxLength={40}
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors font-mono tracking-widest uppercase"
+                    className="bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors font-mono tracking-widest uppercase"
                   />
-                  <p className="text-[#4a4a4a] text-xs leading-snug">
+                  <p className="text-ad-faint text-xs leading-snug">
                     Virtual Waitress is in a limited pilot. Message us on WhatsApp ({WA_CONTACT}) if you need a code.
                   </p>
                 </div>
 
                 {/* Restaurant name */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">
+                  <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">
                     Business name
                   </label>
                   <input
@@ -320,13 +320,13 @@ export default function SignupPage() {
                     autoComplete="organization"
                     maxLength={80}
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                    className="bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                   />
                 </div>
 
                 {/* Email */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Email</label>
+                  <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">Email</label>
                   <input
                     type="email"
                     value={email}
@@ -334,13 +334,13 @@ export default function SignupPage() {
                     placeholder="you@yourvenue.com"
                     autoComplete="email"
                     required
-                    className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                    className="bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                   />
                 </div>
 
                 {/* Password */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Password</label>
+                  <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">Password</label>
                   <div className="relative">
                     <input
                       type={showPass ? 'text' : 'password'}
@@ -349,12 +349,12 @@ export default function SignupPage() {
                       placeholder="Min 8 chars, uppercase &amp; number"
                       autoComplete="new-password"
                       required
-                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                      className="w-full bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass(v => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1"
                       aria-label={showPass ? 'Hide password' : 'Show password'}
                     >
                       <EyeIcon open={showPass} />
@@ -366,7 +366,7 @@ export default function SignupPage() {
                       const pass = rule.test(password);
                       const fail = password.length > 0 && !pass;
                       return (
-                        <div key={rule.id} className={`flex items-center gap-1.5 text-xs transition-colors ${pass ? 'text-[#10b981]' : fail ? 'text-[#ff6b6b]' : 'text-[#4a4a4a]'}`}>
+                        <div key={rule.id} className={`flex items-center gap-1.5 text-xs transition-colors ${pass ? 'text-ad-paid' : fail ? 'text-ad-urgent' : 'text-ad-faint'}`}>
                           <span className="text-[10px]">{pass ? '✓' : fail ? '✕' : '○'}</span>
                           {rule.label}
                         </div>
@@ -377,7 +377,7 @@ export default function SignupPage() {
 
                 {/* Confirm password */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Confirm password</label>
+                  <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">Confirm password</label>
                   <div className="relative">
                     <input
                       type={showConfirm ? 'text' : 'password'}
@@ -386,12 +386,12 @@ export default function SignupPage() {
                       placeholder="Repeat your password"
                       autoComplete="new-password"
                       required
-                      className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                      className="w-full bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(v => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1"
                       aria-label={showConfirm ? 'Hide password' : 'Show password'}
                     >
                       <EyeIcon open={showConfirm} />
@@ -401,7 +401,7 @@ export default function SignupPage() {
 
                 {/* Error */}
                 {step1Error && (
-                  <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/[0.08] border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                  <p className="text-ad-urgent text-sm bg-ad-urgent/[0.08] border border-ad-urgent/20 rounded-xl px-4 py-3">
                     {step1Error}
                   </p>
                 )}
@@ -418,7 +418,7 @@ export default function SignupPage() {
                     <div className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded-[5px] border flex items-center justify-center transition-colors ${
                       agreed
                         ? 'bg-brand border-brand'
-                        : 'bg-[#1f1f1f] border-white/[0.12]'
+                        : 'bg-ad-input border-white/[0.12]'
                     }`}>
                       {agreed && (
                         <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
@@ -427,7 +427,7 @@ export default function SignupPage() {
                       )}
                     </div>
                   </div>
-                  <span className="text-[#877F8D] text-sm leading-snug">
+                  <span className="text-ad-muted text-sm leading-snug">
                     I agree to the{' '}
                     <a href="https://virtualwaitress.com/terms" target="_blank" rel="noopener" className="text-brand hover:underline">Terms of Service</a>
                     {' '}and{' '}
@@ -445,7 +445,7 @@ export default function SignupPage() {
                 </button>
               </form>
 
-              <p className="text-center text-[#877F8D] text-sm mt-6">
+              <p className="text-center text-ad-muted text-sm mt-6">
                 Already have an account?{' '}
                 <a href="/login" className="text-brand hover:underline transition-colors">Sign in</a>
               </p>
@@ -455,9 +455,9 @@ export default function SignupPage() {
           {/* ── Step 2: OTP verification ── */}
           {step === 2 && (
             <>
-              <h1 className="text-[#F0EDE8] text-2xl font-bold tracking-tight mb-1">Check your email</h1>
-              <p className="text-[#877F8D] text-sm mb-1">We sent an 8-digit code to:</p>
-              <p className="text-[#F0EDE8] text-sm font-semibold mb-8 break-all">{email}</p>
+              <h1 className="text-foreground text-2xl font-bold tracking-tight mb-1">Check your email</h1>
+              <p className="text-ad-muted text-sm mb-1">We sent an 8-digit code to:</p>
+              <p className="text-foreground text-sm font-semibold mb-8 break-all">{email}</p>
 
               {/* OTP boxes */}
               <div className="flex gap-1.5 sm:gap-2 justify-center mb-2">
@@ -472,7 +472,7 @@ export default function SignupPage() {
                     onChange={e => handleOtpInput(i, e.target.value)}
                     onKeyDown={e => handleOtpKey(i, e)}
                     onFocus={e => e.target.select()}
-                    className="w-8 h-11 sm:w-10 sm:h-12 bg-[#1f1f1f] border border-white/[0.08] rounded-xl text-center text-[#F0EDE8] text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
+                    className="w-8 h-11 sm:w-10 sm:h-12 bg-ad-input border border-white/[0.08] rounded-xl text-center text-foreground text-base sm:text-lg font-bold outline-none focus:border-brand/60 transition-colors caret-transparent"
                   />
                 ))}
               </div>
@@ -486,7 +486,7 @@ export default function SignupPage() {
               </button>
 
               {otpError && (
-                <p className="text-[#ff6b6b] text-sm text-center mt-2 mb-1">{otpError}</p>
+                <p className="text-ad-urgent text-sm text-center mt-2 mb-1">{otpError}</p>
               )}
 
               <button
@@ -500,16 +500,16 @@ export default function SignupPage() {
               <button
                 onClick={handleResend}
                 disabled={resendCd > 0}
-                className="w-full mt-3 border border-white/[0.08] hover:border-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed text-[#F0EDE8] text-sm font-medium rounded-xl py-3 transition-colors"
+                className="w-full mt-3 border border-white/[0.08] hover:border-white/[0.14] disabled:opacity-40 disabled:cursor-not-allowed text-foreground text-sm font-medium rounded-xl py-3 transition-colors"
               >
                 {resendCd > 0 ? `Resend in ${resendCd}s` : 'Resend code'}
               </button>
 
-              <p className="text-[#4a4a4a] text-xs text-center mt-3">{resendHint}</p>
+              <p className="text-ad-faint text-xs text-center mt-3">{resendHint}</p>
 
               <button
                 onClick={() => { setStep(1); setOtp(Array(8).fill('')); setOtpError(''); }}
-                className="w-full mt-4 text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors py-2"
+                className="w-full mt-4 text-ad-faint hover:text-ad-muted text-xs transition-colors py-2"
               >
                 Not your email? Go back
               </button>
@@ -520,12 +520,12 @@ export default function SignupPage() {
           {step === 'done' && (
             <div className="flex flex-col items-center text-center py-8">
               <CheckCircle />
-              <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
-              <p className="text-[#877F8D] text-sm">
+              <h2 className="text-foreground text-xl font-bold tracking-tight mt-5 mb-2">Verified</h2>
+              <p className="text-ad-muted text-sm">
                 Signing you in
                 <span className="inline-flex gap-0.5 ml-0.5">
                   {[0, 1, 2].map(i => (
-                    <span key={i} className="animate-bounce text-[#877F8D]" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
+                    <span key={i} className="animate-bounce text-ad-muted" style={{ animationDelay: `${i * 0.15}s` }}>.</span>
                   ))}
                 </span>
               </p>

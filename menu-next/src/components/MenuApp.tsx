@@ -27,8 +27,8 @@ const THEME_ADA: Record<string, string> = {
 };
 
 // Themes where the restaurant's own accent_color should override the CSS variable.
-// Predefined themes have their own designed accent — let the CSS define it.
-const ACCENT_OVERRIDE_THEMES = new Set(['nightlife-dark', 'custom']);
+// 'nightlife-dark' is now the default slate/cyan palette — CSS defines the accent.
+const ACCENT_OVERRIDE_THEMES = new Set(['custom']);
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -207,7 +207,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     const theme = r.menu_theme || 'nightlife-dark';
     document.documentElement.setAttribute('data-theme', theme);
     if (ACCENT_OVERRIDE_THEMES.has(theme)) {
-      document.documentElement.style.setProperty('--accent', r.accentColor || '#C41E3A');
+      document.documentElement.style.setProperty('--accent', r.accentColor || '#4fc3e8');
     } else {
       document.documentElement.style.removeProperty('--accent');
     }

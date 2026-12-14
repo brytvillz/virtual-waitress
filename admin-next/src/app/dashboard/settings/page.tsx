@@ -67,8 +67,8 @@ type Device = {
 function StatusMsg({ status, errorText }: { status: SaveStatus; errorText: string }) {
   if (status === 'idle') return null;
   if (status === 'saving') return <span className="text-ad-muted text-sm">Saving…</span>;
-  if (status === 'error') return <span className="text-[#ff6b6b] text-sm">{errorText}</span>;
-  return <span className="text-emerald-400 text-sm">Saved!</span>;
+  if (status === 'error') return <span className="text-ad-urgent text-sm">{errorText}</span>;
+  return <span className="text-ad-paid text-sm">Saved!</span>;
 }
 
 export default function SettingsPage() {
@@ -219,9 +219,7 @@ export default function SettingsPage() {
       name: settings.name,
       tagline: settings.tagline,
       whatsapp: settings.whatsapp,
-      accent_color: settings.accent_color,
       max_tables_per_waiter: settings.max_tables_per_waiter,
-      menu_theme: settings.menu_theme,
     }).eq('id', restaurant.id);
 
     if (error) {
@@ -490,18 +488,6 @@ export default function SettingsPage() {
             />
           </Field>
 
-          <Field label="Accent colour" hint="Used on your customer-facing menu">
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                value={settings.accent_color}
-                onChange={e => setSettings(s => ({ ...s, accent_color: e.target.value }))}
-                className="w-10 h-10 rounded-lg border border-[var(--ad-border-hi)] bg-transparent cursor-pointer"
-              />
-              <span className="text-ad-muted text-sm font-mono">{settings.accent_color}</span>
-            </div>
-          </Field>
-
           {SHOW_TABLES && (
             <Field label="Max Tables Per Waiter" hint="Soft cap — you'll be asked to confirm if exceeded">
               <input
@@ -514,59 +500,6 @@ export default function SettingsPage() {
               />
             </Field>
           )}
-
-          <div className="flex flex-col gap-2">
-            <span className="text-ad-muted text-xs font-medium">Menu style</span>
-            <span className="text-ad-faint text-xs -mt-0.5">Controls colours and style on your customer-facing menu</span>
-            <div className="grid grid-cols-3 gap-3 mt-1">
-              {THEMES.map(theme => {
-                const active = settings.menu_theme === theme.id;
-                const accentDisplay = theme.accent === 'custom' ? settings.accent_color : theme.accent;
-                return (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    onClick={() => setSettings(s => ({ ...s, menu_theme: theme.id }))}
-                    className={`relative flex flex-col rounded-xl overflow-hidden border-2 transition-all text-left ${
-                      active
-                        ? 'border-brand ring-2 ring-brand/25 scale-[1.03]'
-                        : 'border-[var(--ad-border)] hover:border-white/20'
-                    }`}
-                  >
-                    {/* colour preview */}
-                    <div style={{ background: theme.bg }} className="h-14 w-full relative flex items-center justify-center">
-                      <div
-                        style={{ background: accentDisplay }}
-                        className="absolute bottom-0 left-0 right-0 h-[6px]"
-                      />
-                      <span style={{ color: theme.text }} className="text-sm font-black opacity-70 select-none">Aa</span>
-                      {theme.id === 'custom' && (
-                        <div
-                          style={{ background: accentDisplay }}
-                          className="absolute top-2 left-2 w-4 h-4 rounded-full border border-white/20"
-                        />
-                      )}
-                    </div>
-                    {/* label */}
-                    <div className="bg-ad-surface px-2.5 py-2">
-                      <div className="text-foreground text-[11px] font-semibold leading-tight">{theme.name}</div>
-                      <div className="text-ad-faint text-[10px] mt-0.5">
-                        {theme.id === 'custom' ? 'Uses your accent colour' : theme.desc}
-                      </div>
-                    </div>
-                    {/* check badge */}
-                    {active && (
-                      <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand flex items-center justify-center shadow-lg">
-                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                          <path d="M2 5l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                        </svg>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           <div className="flex items-center gap-4 pt-1">
             <button
@@ -706,7 +639,7 @@ export default function SettingsPage() {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? 'bg-emerald-500' : 'bg-[#444]'}`} />
+                        <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? 'bg-ad-paid' : 'bg-ad-faint'}`} />
                         <span className={`text-sm font-medium truncate ${isActive ? 'text-ad-muted-hi' : 'text-ad-faint'}`}>{device.name}</span>
                         <span className="text-ad-faint text-xs capitalize">{device.station_type}</span>
                       </div>
@@ -717,7 +650,7 @@ export default function SettingsPage() {
                       )}
                     </div>
                     {!isActive && (
-                      <span className="flex-shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#ff6b6b]/10 text-[#ff6b6b] border border-[#ff6b6b]/20">
+                      <span className="flex-shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md bg-ad-urgent/10 text-ad-urgent border border-ad-urgent/20">
                         Disconnected
                       </span>
                     )}
@@ -725,7 +658,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={() => setConfirmRevoke(device.id)}
-                        className="flex-shrink-0 border border-[#ff6b6b]/30 text-[#ff6b6b] text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/10 transition-colors"
+                        className="flex-shrink-0 border border-ad-urgent/30 text-ad-urgent text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-ad-urgent/10 transition-colors"
                       >
                         Disconnect
                       </button>
@@ -737,7 +670,7 @@ export default function SettingsPage() {
                           type="button"
                           onClick={() => { setConfirmRevoke(null); handleRevoke(device.id); }}
                           disabled={!!revoking[device.id]}
-                          className="border border-[#ff6b6b]/50 bg-[#ff6b6b]/10 text-[#ff6b6b] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/20 disabled:opacity-50 transition-colors"
+                          className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors"
                         >
                           {revoking[device.id] ? 'Disconnecting…' : 'Yes, disconnect'}
                         </button>
@@ -845,8 +778,8 @@ export default function SettingsPage() {
           {accountMsg && (
             <p className={`text-sm px-4 py-3 rounded-xl border ${
               accountIsError
-                ? 'text-[#ff6b6b] bg-[#ff6b6b]/10 border-[#ff6b6b]/20'
-                : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                ? 'text-ad-urgent bg-ad-urgent/10 border-ad-urgent/20'
+                : 'text-ad-paid bg-ad-paid/10 border-ad-paid/20'
             }`}>
               {accountMsg}
             </p>
@@ -865,8 +798,8 @@ export default function SettingsPage() {
       </section>
 
       {/* ── Danger Zone ── */}
-      <section className="bg-ad-surface border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
-        <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Delete</h2>
+      <section className="bg-ad-surface border border-ad-urgent/20 rounded-2xl p-6 mt-6">
+        <h2 className="text-ad-urgent text-sm font-semibold mb-1">Delete</h2>
         <p className="text-ad-muted text-xs mb-5">
           Permanent actions. These cannot be undone.
         </p>
@@ -880,7 +813,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={openDeleteVenueModal}
-                className="shrink-0 border border-[#ff6b6b]/40 text-[#ff6b6b] text-sm font-medium px-4 py-2 rounded-xl hover:bg-[#ff6b6b]/10 transition-colors"
+                className="shrink-0 border border-ad-urgent/40 text-ad-urgent text-sm font-medium px-4 py-2 rounded-xl hover:bg-ad-urgent/10 transition-colors"
               >
                 Delete venue
               </button>
@@ -894,7 +827,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => { setDeleteOpen(true); setDeleteInput(''); setDeleteError(''); }}
-              className="shrink-0 border border-[#ff6b6b]/40 text-[#ff6b6b] text-sm font-medium px-4 py-2 rounded-xl hover:bg-[#ff6b6b]/10 transition-colors"
+              className="shrink-0 border border-ad-urgent/40 text-ad-urgent text-sm font-medium px-4 py-2 rounded-xl hover:bg-ad-urgent/10 transition-colors"
             >
               Delete account
             </button>
@@ -917,7 +850,7 @@ export default function SettingsPage() {
               <li>Your login account</li>
             </ul>
             <p className="text-ad-muted text-sm mb-3">
-              Type <span className="text-[#ff6b6b] font-mono font-bold">DELETE</span> to confirm:
+              Type <span className="text-ad-urgent font-mono font-bold">DELETE</span> to confirm:
             </p>
             <input
               type="text"
@@ -925,10 +858,10 @@ export default function SettingsPage() {
               onChange={e => setDeleteInput(e.target.value)}
               placeholder="DELETE"
               autoFocus
-              className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4 font-mono"
+              className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-ad-urgent/40 transition-colors w-full mb-4 font-mono"
             />
             {deleteError && (
-              <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+              <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
                 {deleteError}
               </p>
             )}
@@ -945,7 +878,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleDeleteAccount}
                 disabled={deleteInput !== 'DELETE' || deleteLoading}
-                className="flex-1 py-3 rounded-xl bg-[#ff6b6b] hover:bg-[#e05555] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
+                className="flex-1 py-3 rounded-xl bg-ad-urgent hover:bg-ad-urgent-hi disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
               >
                 {deleteLoading ? 'Deleting…' : 'Delete everything'}
               </button>
@@ -984,7 +917,7 @@ export default function SettingsPage() {
               )}
               {deleteVenuePreviewErr && (
                 <div className="mb-4">
-                  <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3 mb-2">
+                  <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3 mb-2">
                     {deleteVenuePreviewErr}
                   </p>
                   <button
@@ -1006,7 +939,7 @@ export default function SettingsPage() {
                     This venue is protected and cannot be deleted.
                   </div>
                 ) : (
-                  <div className="mb-3 px-4 py-3 rounded-xl border border-[#ff6b6b]/30 bg-[#ff6b6b]/10 text-sm text-foreground">
+                  <div className="mb-3 px-4 py-3 rounded-xl border border-ad-urgent/30 bg-ad-urgent/10 text-sm text-foreground">
                     <span className="font-semibold">No real orders.</span>{' '}
                     Confirming will permanently delete this venue and everything in it.
                   </div>
@@ -1038,7 +971,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={deleteVenueAcked}
                     onChange={e => setDeleteVenueAcked(e.target.checked)}
-                    className="mt-0.5 shrink-0 accent-[#ff6b6b]"
+                    className="mt-0.5 shrink-0 accent-ad-urgent"
                   />
                   <span className="text-ad-muted-hi text-sm leading-relaxed">
                     I understand this will permanently delete {ackParts.join(', ')}.
@@ -1050,20 +983,20 @@ export default function SettingsPage() {
               {preview && ackSatisfied && (
                 <>
                   <p className="text-ad-muted text-sm mb-3">
-                    Type <span className="text-[#ff6b6b] font-mono font-bold">{restaurant.name}</span> to confirm:
+                    Type <span className="text-ad-urgent font-mono font-bold">{restaurant.name}</span> to confirm:
                   </p>
                   <input
                     type="text"
                     value={deleteVenueInput}
                     onChange={e => setDeleteVenueInput(e.target.value)}
                     placeholder={restaurant.name}
-                    className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-[#ff6b6b]/40 transition-colors w-full mb-4"
+                    className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-ad-urgent/40 transition-colors w-full mb-4"
                   />
                 </>
               )}
 
               {deleteVenueError && (
-                <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
                   {deleteVenueError}
                 </p>
               )}
@@ -1081,7 +1014,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleDeleteVenue}
                   disabled={!preview || !ackSatisfied || deleteVenueInput !== restaurant.name || deleteVenueLoading}
-                  className="flex-1 py-3 rounded-xl bg-[#ff6b6b] hover:bg-[#e05555] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
+                  className="flex-1 py-3 rounded-xl bg-ad-urgent hover:bg-ad-urgent-hi disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
                 >
                   {deleteVenueLoading ? 'Deleting…' : 'Delete venue'}
                 </button>

@@ -385,9 +385,9 @@ export default function StaffPage() {
         const waiterUrl = `${APP_ORIGIN}/${restaurant.slug}/waiter`;
         const shareMsg = `Hi ${newWaiter.name}! Here are your login details for ${restaurant.name}:\n\n🔗 Link: ${waiterUrl}\n🔑 Code: ${newWaiter.access_code}\n\nOpen the link on your phone and enter the code to start receiving orders.`;
         return (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 mb-6">
+          <div className="bg-ad-paid/10 border border-ad-paid/20 rounded-2xl p-5 mb-6">
             <div className="flex items-start justify-between gap-4 mb-4">
-              <p className="text-emerald-400 text-sm font-semibold">Waiter created — {newWaiter.name}</p>
+              <p className="text-ad-paid text-sm font-semibold">Waiter created — {newWaiter.name}</p>
               <button onClick={() => setNewWaiter(null)} className="text-ad-faint hover:text-ad-muted transition-colors shrink-0 p-1">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -415,9 +415,9 @@ export default function StaffPage() {
         const waiterUrl = `${APP_ORIGIN}/${restaurant.slug}/waiter`;
         const shareMsg = `Hi ${reactivatedWaiter.name}! You've been reactivated on ${restaurant.name}.\n\n🔗 Link: ${waiterUrl}\n🔑 Code: ${reactivatedWaiter.access_code}\n\nOpen the link on your phone and enter the code to start receiving orders.`;
         return (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-5 mb-6">
+          <div className="bg-ad-paid/10 border border-ad-paid/20 rounded-2xl p-5 mb-6">
             <div className="flex items-start justify-between gap-4 mb-4">
-              <p className="text-emerald-400 text-sm font-semibold">Reactivated — {reactivatedWaiter.name}</p>
+              <p className="text-ad-paid text-sm font-semibold">Reactivated — {reactivatedWaiter.name}</p>
               <button onClick={() => setReactivatedWaiter(null)} className="text-ad-faint hover:text-ad-muted transition-colors shrink-0 p-1">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -442,13 +442,13 @@ export default function StaffPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading staff…
         </div>
       ) : staff.length === 0 ? (
         <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-12 text-center">
           <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ad-faint)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
           <h2 className="text-foreground text-lg font-semibold mb-2">No staff yet</h2>
           <p className="text-ad-muted text-sm mb-6">Add waiters and share their login code.</p>
@@ -542,14 +542,14 @@ export default function StaffPage() {
                         </div>
                       )}
                       {editNameError && editingNameId === member.id && (
-                        <p className="text-[#ff6b6b] text-xs mt-1">{editNameError}</p>
+                        <p className="text-ad-urgent text-xs mt-1">{editNameError}</p>
                       )}
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className={`inline-block text-[12px] font-semibold px-2 py-0.5 rounded-full ${isSuspended ? 'bg-white/[0.04] text-ad-faint' : 'bg-brand/10 text-brand'}`}>
                           waiter
                         </span>
                         {isSuspended && (
-                          <span className="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-[#ff6b6b]/10 text-[#ff6b6b] border border-[#ff6b6b]/20">
+                          <span className="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-ad-urgent/10 text-ad-urgent border border-ad-urgent/20">
                             Suspended
                           </span>
                         )}
@@ -602,7 +602,7 @@ export default function StaffPage() {
                     <div className="flex items-center gap-2 ml-auto">
                       <button
                         onClick={() => { setConfirmSuspend(member.id); setSuspendWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[#ff6b6b]/20 text-[#ff6b6b] hover:bg-[#ff6b6b]/10 transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-ad-urgent/20 text-ad-urgent hover:bg-ad-urgent/10 transition-colors"
                       >
                         Suspend
                       </button>
@@ -621,7 +621,7 @@ export default function StaffPage() {
                       <button
                         onClick={() => handleSuspend(member)}
                         disabled={!!suspending[member.id]}
-                        className="border border-[#ff6b6b]/50 bg-[#ff6b6b]/10 text-[#ff6b6b] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/20 disabled:opacity-50 transition-colors"
+                        className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors"
                       >
                         {suspending[member.id] ? 'Suspending…' : 'Yes, suspend'}
                       </button>
@@ -638,7 +638,7 @@ export default function StaffPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => { setConfirmReactivate(member.id); setReactivateWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 transition-colors"
+                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-ad-paid/30 text-ad-paid hover:bg-ad-paid/10 transition-colors"
                       >
                         Reactivate…
                       </button>
@@ -657,7 +657,7 @@ export default function StaffPage() {
                       <button
                         onClick={() => handleReactivate(member)}
                         disabled={!!reactivating[member.id]}
-                        className="border border-emerald-500/50 bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-emerald-500/20 disabled:opacity-50 transition-colors"
+                        className="border border-ad-paid/50 bg-ad-paid/10 text-ad-paid text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-paid/20 disabled:opacity-50 transition-colors"
                       >
                         {reactivating[member.id] ? 'Reactivating…' : 'Yes, reactivate'}
                       </button>
@@ -685,7 +685,7 @@ export default function StaffPage() {
                           <button
                             onClick={() => handleRemove(member)}
                             disabled={!!removing[member.id]}
-                            className="border border-[#ff6b6b]/50 bg-[#ff6b6b]/10 text-[#ff6b6b] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/20 disabled:opacity-50 transition-colors"
+                            className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors"
                           >
                             {removing[member.id] ? 'Deleting…' : 'Yes, delete permanently'}
                           </button>
@@ -749,19 +749,19 @@ export default function StaffPage() {
               {removedWaiters.map(member => (
                 <Link key={member.id} href={`/dashboard/staff/${member.id}`} className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl px-4 py-3 flex items-center gap-3 mb-2 hover:border-[var(--ad-border)] transition-colors">
                   <div className="w-8 h-8 rounded-full bg-[var(--ad-hover)] flex items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-[#444]">
+                    <span className="text-xs font-bold text-ad-faint">
                       {(member.name || '?')[0].toUpperCase()}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-ad-faint text-sm font-medium">{member.name || 'Unnamed'}</p>
-                    <p className="text-[#444] text-xs">
+                    <p className="text-ad-faint text-xs">
                       Removed {member.removed_at
                         ? new Date(member.removed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                         : ''}
                     </p>
                   </div>
-                  <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ad-hover)] text-[#444] shrink-0">
+                  <span className="text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[var(--ad-hover)] text-ad-faint shrink-0">
                     waiter
                   </span>
                 </Link>
@@ -793,7 +793,7 @@ export default function StaffPage() {
               </label>
 
               {addError && (
-                <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
                   {addError}
                 </p>
               )}

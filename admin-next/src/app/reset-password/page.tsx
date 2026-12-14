@@ -118,8 +118,8 @@ export default function ResetPasswordPage() {
   if (screen === 'checking') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f0f]">
-        <div className="flex items-center gap-3 text-[#877F8D] text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+        <div className="flex items-center gap-3 text-ad-muted text-sm">
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Verifying your reset link…
         </div>
       </div>
@@ -147,17 +147,17 @@ export default function ResetPasswordPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-white.svg" alt="Virtual Waitress" className="h-9 w-auto" />
           </div>
-          <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
-            <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">Reset password</h1>
-            <p className="text-[#877F8D] text-sm mb-7">Enter your email and we&apos;ll send you a reset link.</p>
+          <div className="bg-ad-card border border-white/[0.07] rounded-2xl p-8">
+            <h1 className="text-foreground text-xl font-bold mb-1">Reset password</h1>
+            <p className="text-ad-muted text-sm mb-7">Enter your email and we&apos;ll send you a reset link.</p>
             <form onSubmit={handleRequest} className="flex flex-col gap-4">
               <input
                 type="email" required placeholder="you@example.com"
                 value={reqEmail} onChange={e => setReqEmail(e.target.value)}
                 autoComplete="email"
-                className="bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                className="bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
               />
-              {reqError && <p className="text-[#ff6b6b] text-sm">{reqError}</p>}
+              {reqError && <p className="text-ad-urgent text-sm">{reqError}</p>}
               <button type="submit" disabled={reqLoading}
                 className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl py-3 transition-colors">
                 {reqLoading ? 'Sending…' : 'Send reset link'}
@@ -165,7 +165,7 @@ export default function ResetPasswordPage() {
             </form>
           </div>
           <p className="text-center mt-5">
-            <a href="/login" className="text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors">Back to Login</a>
+            <a href="/login" className="text-ad-faint hover:text-ad-muted text-xs transition-colors">Back to Login</a>
           </p>
         </div>
       </div>
@@ -176,17 +176,17 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f0f] px-4">
         <div className="w-full max-w-sm text-center">
-          <div className="w-12 h-12 rounded-full bg-[#10b981]/10 border border-[#10b981]/30 flex items-center justify-center mx-auto mb-5">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-12 h-12 rounded-full bg-ad-paid/10 border border-ad-paid/30 flex items-center justify-center mx-auto mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
             </svg>
           </div>
-          <h1 className="text-[#F0EDE8] text-xl font-bold mb-2">Check your email</h1>
-          <p className="text-[#877F8D] text-sm leading-relaxed">
-            We sent a reset link to <span className="text-[#F0EDE8]">{reqEmail}</span>.<br />
+          <h1 className="text-foreground text-xl font-bold mb-2">Check your email</h1>
+          <p className="text-ad-muted text-sm leading-relaxed">
+            We sent a reset link to <span className="text-foreground">{reqEmail}</span>.<br />
             Click the link in the email to set a new password.
           </p>
-          <p className="text-[#4a4a4a] text-xs mt-6">Didn&apos;t get it? Check your spam folder.</p>
+          <p className="text-ad-faint text-xs mt-6">Didn&apos;t get it? Check your spam folder.</p>
         </div>
       </div>
     );
@@ -197,13 +197,13 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f0f] px-4">
         <div className="w-full max-w-sm text-center">
-          <div className="w-12 h-12 rounded-full bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 flex items-center justify-center mx-auto mb-5">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" strokeWidth="2" strokeLinecap="round">
+          <div className="w-12 h-12 rounded-full bg-ad-urgent/10 border border-ad-urgent/20 flex items-center justify-center mx-auto mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ad-urgent)" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
             </svg>
           </div>
-          <h1 className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-2">Link expired</h1>
-          <p className="text-[#877F8D] text-sm mb-8 leading-relaxed">
+          <h1 className="text-foreground text-xl font-bold tracking-tight mb-2">Link expired</h1>
+          <p className="text-ad-muted text-sm mb-8 leading-relaxed">
             This password reset link has expired or has already been used.<br />
             Request a new one below.
           </p>
@@ -216,7 +216,7 @@ export default function ResetPasswordPage() {
             </button>
             <a
               href="/login"
-              className="inline-block bg-[#161616] border border-white/[0.08] text-[#F0EDE8] text-sm font-medium rounded-xl px-6 py-3 hover:border-white/[0.14] transition-colors"
+              className="inline-block bg-ad-card border border-white/[0.08] text-foreground text-sm font-medium rounded-xl px-6 py-3 hover:border-white/[0.14] transition-colors"
             >
               Back to Login
             </a>
@@ -231,13 +231,13 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f0f0f] px-4">
         <div className="text-center">
-          <div className="w-12 h-12 rounded-full bg-[#10b981]/10 border border-[#10b981]/30 flex items-center justify-center mx-auto mb-5">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-12 h-12 rounded-full bg-ad-paid/10 border border-ad-paid/30 flex items-center justify-center mx-auto mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6L9 17l-5-5"/>
             </svg>
           </div>
-          <h2 className="text-[#F0EDE8] text-xl font-bold tracking-tight mb-2">Password updated</h2>
-          <p className="text-[#877F8D] text-sm">Redirecting you to the dashboard…</p>
+          <h2 className="text-foreground text-xl font-bold tracking-tight mb-2">Password updated</h2>
+          <p className="text-ad-muted text-sm">Redirecting you to the dashboard…</p>
         </div>
       </div>
     );
@@ -253,18 +253,18 @@ export default function ResetPasswordPage() {
           <div className="w-9 h-9 rounded-[10px] bg-brand flex items-center justify-center">
             <span className="text-white text-[10px] font-black tracking-wide">VW</span>
           </div>
-          <span className="text-[#F0EDE8] text-base font-semibold tracking-tight">Virtual Waitress</span>
+          <span className="text-foreground text-base font-semibold tracking-tight">Virtual Waitress</span>
         </div>
 
-        <div className="bg-[#161616] border border-white/[0.07] rounded-2xl p-8">
-          <h1 className="text-[#F0EDE8] text-xl font-bold mb-1">New password</h1>
-          <p className="text-[#877F8D] text-sm mb-7">Choose a strong password for your account.</p>
+        <div className="bg-ad-card border border-white/[0.07] rounded-2xl p-8">
+          <h1 className="text-foreground text-xl font-bold mb-1">New password</h1>
+          <p className="text-ad-muted text-sm mb-7">Choose a strong password for your account.</p>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
 
             {/* Password */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">New password</label>
+              <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">New password</label>
               <div className="relative">
                 <input
                   type={showPass ? 'text' : 'password'}
@@ -273,12 +273,12 @@ export default function ResetPasswordPage() {
                   placeholder="Min 8 chars, uppercase &amp; number"
                   autoComplete="new-password"
                   required
-                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="w-full bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1"
                 >
                   <EyeIcon open={showPass} />
                 </button>
@@ -289,7 +289,7 @@ export default function ResetPasswordPage() {
                   const pass = rule.test(password);
                   const fail = password.length > 0 && !pass;
                   return (
-                    <div key={rule.id} className={`flex items-center gap-1.5 text-xs transition-colors ${pass ? 'text-[#10b981]' : fail ? 'text-[#ff6b6b]' : 'text-[#4a4a4a]'}`}>
+                    <div key={rule.id} className={`flex items-center gap-1.5 text-xs transition-colors ${pass ? 'text-ad-paid' : fail ? 'text-ad-urgent' : 'text-ad-faint'}`}>
                       <span className="text-[10px]">{pass ? '✓' : fail ? '✕' : '○'}</span>
                       {rule.label}
                     </div>
@@ -300,7 +300,7 @@ export default function ResetPasswordPage() {
 
             {/* Confirm */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[#9a9098] text-xs font-medium uppercase tracking-wider">Confirm password</label>
+              <label className="text-ad-muted text-xs font-medium uppercase tracking-wider">Confirm password</label>
               <div className="relative">
                 <input
                   type={showConfirm ? 'text' : 'password'}
@@ -309,12 +309,12 @@ export default function ResetPasswordPage() {
                   placeholder="Repeat your password"
                   autoComplete="new-password"
                   required
-                  className="w-full bg-[#1f1f1f] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+                  className="w-full bg-ad-input border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1"
                 >
                   <EyeIcon open={showConfirm} />
                 </button>
@@ -322,7 +322,7 @@ export default function ResetPasswordPage() {
             </div>
 
             {error && (
-              <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/[0.08] border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+              <p className="text-ad-urgent text-sm bg-ad-urgent/[0.08] border border-ad-urgent/20 rounded-xl px-4 py-3">
                 {error}
               </p>
             )}
@@ -338,7 +338,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <p className="text-center mt-5">
-          <a href="/login" className="text-[#4a4a4a] hover:text-[#877F8D] text-xs transition-colors">
+          <a href="/login" className="text-ad-faint hover:text-ad-muted text-xs transition-colors">
             Back to Login
           </a>
         </p>
