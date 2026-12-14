@@ -467,7 +467,7 @@ export default function AnalyticsPage() {
             />
             {/* All-time orders — excludes cancelled; revenue = paid only */}
             <KpiCard
-              label="All-time orders"
+              label="Total orders"
               value={totalOrders.toLocaleString()}
               sub={fmt(totalRevenue) + ' paid'}
             />
@@ -480,7 +480,7 @@ export default function AnalyticsPage() {
             <div className="lg:col-span-3 bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h2 className="text-foreground text-sm font-semibold">Revenue</h2>
+                  <h2 className="text-foreground text-sm font-semibold">Sales</h2>
                   <p className="text-ad-faint text-xs mt-0.5 capitalize">{rangeLabel(range, todayBd)} · Naira · paid only</p>
                 </div>
                 <span className="text-foreground text-lg font-bold">{fmt(paidRevenue)}</span>
@@ -630,7 +630,7 @@ export default function AnalyticsPage() {
                     <tr className="text-ad-faint text-[14px] border-b border-[var(--ad-border)]">
                       <th className="text-left pb-3 font-medium pl-1">Time</th>
                       <th className="text-left pb-3 font-medium">Item</th>
-                      <th className="text-left pb-3 font-medium">By</th>
+                      <th className="text-left pb-3 font-medium">Waiter</th>
                       <th className="text-left pb-3 font-medium">Reason</th>
                       <th className="text-right pb-3 font-medium pr-1">Value</th>
                     </tr>
@@ -668,7 +668,7 @@ export default function AnalyticsPage() {
 
           {/* Recent orders */}
           <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-5">
-            <h2 className="text-foreground text-sm font-semibold mb-4">Recent Orders</h2>
+            <h2 className="text-foreground text-sm font-semibold mb-4">Recent orders</h2>
             {recentOrders.length === 0 ? (
               <p className="text-ad-faint text-sm">No orders yet.</p>
             ) : (

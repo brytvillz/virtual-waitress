@@ -81,13 +81,14 @@ export default function PaymentsHistoryPage() {
 
           {/* Breakdown table */}
           <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden">
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--ad-border)] bg-ad-surface">
                   <th className="text-left px-4 py-3 text-ad-muted font-medium">Method</th>
                   <th className="text-right px-4 py-3 text-ad-muted font-medium">Orders</th>
                   <th className="text-right px-4 py-3 text-ad-muted font-medium">Total</th>
-                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Share</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Of total</th>
                 </tr>
               </thead>
               <tbody>
@@ -124,6 +125,7 @@ export default function PaymentsHistoryPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
           </div>
         </>
       )}

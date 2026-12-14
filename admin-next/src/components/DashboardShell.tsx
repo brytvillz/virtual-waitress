@@ -46,11 +46,11 @@ const OwnedRestaurantsContext = createContext<NonNullable<Restaurant>[]>([]);
 export function useOwnedRestaurants() { return useContext(OwnedRestaurantsContext); }
 
 const NAV = [
-  { href: '/dashboard',           label: 'Analytics', icon: IconChart },
+  { href: '/dashboard',           label: 'Today',     icon: IconChart },
   { href: '/dashboard/orders',    label: 'Orders',    icon: IconOrders },
   { href: '/dashboard/menu',      label: 'Menu',      icon: IconMenu },
   { href: '/dashboard/staff',     label: 'Staff',     icon: IconStaff },
-  { href: '/dashboard/ledger',    label: 'Ledger',    icon: IconLedger },
+  { href: '/dashboard/ledger',    label: 'Waiters owing you', icon: IconLedger },
   { href: '/dashboard/history',   label: 'History',   icon: IconHistory },
   { href: '/dashboard/settings',  label: 'Settings',  icon: IconSettings },
 ];

@@ -111,11 +111,12 @@ export default function WaitersHistoryPage() {
         <>
           {/* Summary table */}
           <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden mb-2">
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--ad-border)] bg-ad-surface">
                   <th className="text-left px-4 py-3 text-ad-muted font-medium">Waiter</th>
-                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Bottles</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Items</th>
                   <th className="text-right px-4 py-3 text-ad-muted font-medium">Owed</th>
                   <th className="w-8 px-2" />
                 </tr>
@@ -182,6 +183,7 @@ export default function WaitersHistoryPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
           </div>
           <p className="text-ad-faint text-xs">Tap a row to see the per-day breakdown.</p>
         </>

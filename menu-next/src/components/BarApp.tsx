@@ -913,8 +913,8 @@ export default function BarApp() {
       <div className="waiter-root" style={S.pairPage}>
         <div style={S.pairBox}>
           <div>
-            <h1 style={S.pairTitle}>Bar Screen</h1>
-            <p style={S.pairSub}>Enter the pairing code from your manager</p>
+            <h1 style={S.pairTitle}>Bar screen</h1>
+            <p style={S.pairSub}>Enter the screen code from your manager</p>
           </div>
 
           {revokedOut && (
@@ -968,7 +968,7 @@ export default function BarApp() {
         <div style={S.headerLeft}>
           <div style={{ ...S.connDot, background: connected ? '#22c55e' : '#555' }} />
           <span style={S.headerLabel}>
-            {restaurantName ? `${restaurantName} · ${deviceName || stationType || 'Bar Screen'}` : 'Bar Screen'}
+            {restaurantName ? `${restaurantName} · ${deviceName || stationType || 'Bar screen'}` : 'Bar screen'}
           </span>
         </div>
         <div style={S.headerRight}>

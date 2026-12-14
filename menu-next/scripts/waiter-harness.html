@@ -179,6 +179,117 @@
     </div>
   </div>
 
+
+<!-- ══════════════════════════════════════════════════════════════
+     SECTION D: Full new-order overlay — constrained to 320px
+     Position overridden to relative so the overlay fits the box.
+     Shows a selected item (3-part qty bar = 156px) — worst case.
+     ══════════════════════════════════════════════════════════════ -->
+  <div class="harness-section">
+    <div class="harness-label">D: .w-no-overlay at 320px (position:relative override) — selected item</div>
+    <div class="w-no-overlay" style="position:relative;width:320px;height:600px;inset:auto;border:1px solid var(--w-border);">
+      <div class="w-no-header">
+        <button class="w-back-btn">←</button>
+        <span class="w-no-header-title">New order · Tab 5</span>
+        <button class="w-basket-btn"></button>
+      </div>
+      <div class="w-no-search-wrap">
+        <input class="w-no-search" type="search" placeholder="Search menu…">
+      </div>
+      <div class="w-no-cats">
+        <button class="w-no-cat-btn active">All</button>
+        <button class="w-no-cat-btn">Mains</button>
+        <button class="w-no-cat-btn">Drinks</button>
+        <button class="w-no-cat-btn">Sides</button>
+        <button class="w-no-cat-btn">Desserts</button>
+      </div>
+      <div class="w-no-items" style="flex:1;overflow-y:auto;">
+        <!-- Unselected item — single + button (56px) -->
+        <div class="w-no-item">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Jollof Rice with Chicken and Fried Plantain</span>
+            <span class="w-no-item-price">₦2,500</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn plus">+</button>
+          </div>
+        </div>
+        <!-- Selected item (qty 2) — minus + val + plus = 156px -->
+        <div class="w-no-item">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Egusi Soup with Semovita and Assorted Meat</span>
+            <span class="w-no-item-price">₦3,200</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus">−</button>
+            <span class="w-no-qty-val">2</span>
+            <button class="w-no-qty-btn plus">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="w-no-bar">
+        <div class="w-no-bar-info">
+          <div class="w-no-bar-count">2 items</div>
+          <div class="w-no-bar-total">₦6,400</div>
+        </div>
+        <button class="w-no-send-btn">Send order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       SECTION E: same overlay at 360px
+       ══════════════════════════════════════════════════════════════ -->
+  <div class="harness-section">
+    <div class="harness-label">E: .w-no-overlay at 360px</div>
+    <div class="w-no-overlay" style="position:relative;width:360px;height:600px;inset:auto;border:1px solid var(--w-border);">
+      <div class="w-no-header">
+        <button class="w-back-btn">←</button>
+        <span class="w-no-header-title">New order · Tab 5</span>
+        <button class="w-basket-btn"></button>
+      </div>
+      <div class="w-no-search-wrap">
+        <input class="w-no-search" type="search" placeholder="Search menu…">
+      </div>
+      <div class="w-no-cats">
+        <button class="w-no-cat-btn active">All</button>
+        <button class="w-no-cat-btn">Mains</button>
+        <button class="w-no-cat-btn">Drinks</button>
+        <button class="w-no-cat-btn">Sides</button>
+        <button class="w-no-cat-btn">Desserts</button>
+      </div>
+      <div class="w-no-items" style="flex:1;overflow-y:auto;">
+        <div class="w-no-item">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Jollof Rice with Chicken and Fried Plantain</span>
+            <span class="w-no-item-price">₦2,500</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn plus">+</button>
+          </div>
+        </div>
+        <div class="w-no-item">
+          <div class="w-no-item-info">
+            <span class="w-no-item-name">Egusi Soup with Semovita and Assorted Meat</span>
+            <span class="w-no-item-price">₦3,200</span>
+          </div>
+          <div class="w-no-item-qty">
+            <button class="w-no-qty-btn minus">−</button>
+            <span class="w-no-qty-val">2</span>
+            <button class="w-no-qty-btn plus">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="w-no-bar">
+        <div class="w-no-bar-info">
+          <div class="w-no-bar-count">2 items</div>
+          <div class="w-no-bar-total">₦6,400</div>
+        </div>
+        <button class="w-no-send-btn">Send order</button>
+      </div>
+    </div>
+  </div>
+
 </div><!-- .waiter-root (dark) -->
 
 

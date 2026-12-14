@@ -240,7 +240,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
 
           {/* Station picker */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Station</span>
+            <span className="text-[#9a9098] text-xs font-medium">Comes from</span>
             <span className="text-[#4a4a4a] text-xs -mt-0.5">Where this item is prepared</span>
             <div className="flex gap-2">
               {([['bar', 'Bar'], ['kitchen', 'Kitchen'], [null, 'All stations']] as const).map(([val, label]) => (

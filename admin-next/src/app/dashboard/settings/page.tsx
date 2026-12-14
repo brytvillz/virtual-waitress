@@ -415,7 +415,7 @@ export default function SettingsPage() {
       if (error.code === '42501') {
         setCodeError('You do not have permission to do this.');
       } else if ((error.message ?? '').includes('active_code_exists')) {
-        setCodeError('There is already an active pairing code for this venue.');
+        setCodeError('There is already an active screen code for this venue.');
       } else {
         setCodeError('Could not generate a code. Please try again.');
       }
@@ -440,7 +440,7 @@ export default function SettingsPage() {
     if (!error) {
       setDevices(prev => prev.map(d => d.id === deviceId ? { ...d, revoked_at: now } : d));
     } else {
-      setRevokeError(error.code === '42501' ? 'You do not have permission to do this.' : 'Failed to revoke — please try again.');
+      setRevokeError(error.code === '42501' ? 'You do not have permission to do this.' : 'Failed to disconnect — please try again.');
     }
     setRevoking(prev => { const n = { ...prev }; delete n[deviceId]; return n; });
   }
@@ -480,7 +480,7 @@ export default function SettingsPage() {
             />
           </Field>
 
-          <Field label="WhatsApp Number" hint="For order notifications (include country code)">
+          <Field label="WhatsApp number" hint="For order notifications (include country code)">
             <input
               type="text"
               value={settings.whatsapp}
@@ -490,7 +490,7 @@ export default function SettingsPage() {
             />
           </Field>
 
-          <Field label="Accent Colour" hint="Used on your customer-facing menu">
+          <Field label="Accent colour" hint="Used on your customer-facing menu">
             <div className="flex items-center gap-3">
               <input
                 type="color"
@@ -516,7 +516,7 @@ export default function SettingsPage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <span className="text-ad-muted text-xs font-medium">Menu Theme</span>
+            <span className="text-ad-muted text-xs font-medium">Menu style</span>
             <span className="text-ad-faint text-xs -mt-0.5">Controls colours and style on your customer-facing menu</span>
             <div className="grid grid-cols-3 gap-3 mt-1">
               {THEMES.map(theme => {
@@ -594,13 +594,13 @@ export default function SettingsPage() {
 
           <div className="flex flex-col gap-5">
             <AlertToggle
-              label="Staff Phones"
+              label="Send alerts to staff phones"
               hint="Sends a push notification to all logged-in staff browsers"
               checked={alerts.staff_phones}
               onChange={v => handleAlertToggle('staff_phones', v)}
             />
             <AlertToggle
-              label="Sound Alert"
+              label="Play a sound for new orders"
               hint="Plays a chime in the admin dashboard when a new order arrives"
               checked={alerts.sound}
               onChange={v => handleAlertToggle('sound', v)}
@@ -620,7 +620,7 @@ export default function SettingsPage() {
         <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
           <div className="flex items-start justify-between mb-5">
             <div>
-              <h2 className="text-foreground text-sm font-semibold">Station Screens</h2>
+              <h2 className="text-foreground text-sm font-semibold">Bar screens</h2>
               <p className="text-ad-faint text-xs mt-0.5">Paired bar and kitchen screens</p>
             </div>
             <button
@@ -629,13 +629,13 @@ export default function SettingsPage() {
               disabled={generatingCode}
               className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
             >
-              {generatingCode ? 'Generating…' : 'New pairing code'}
+              {generatingCode ? 'Generating…' : 'New screen code'}
             </button>
           </div>
 
           {pairingCode && pairingExpiry && new Date(pairingExpiry) > new Date() && (
             <div className="bg-ad-surface border border-brand/20 rounded-xl p-4 mb-5">
-              <p className="text-ad-muted text-xs mb-2 font-medium">Pairing code — valid for 10 minutes</p>
+              <p className="text-ad-muted text-xs mb-2 font-medium">Screen code — valid for 10 minutes</p>
               <div className="flex items-center justify-center gap-2">
                 <p className="text-foreground text-4xl font-black tracking-[0.25em] font-mono text-center py-2">{pairingCode}</p>
                 <button
@@ -643,7 +643,7 @@ export default function SettingsPage() {
                   onClick={() => { navigator.clipboard.writeText(pairingCode); setCopiedCode(true); setTimeout(() => setCopiedCode(false), 2000); }}
                   className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg text-ad-muted hover:text-foreground hover:bg-[var(--ad-hover)] transition-colors flex-shrink-0"
                   title="Copy code"
-                  aria-label="Copy pairing code"
+                  aria-label="Copy screen code"
                 >
                   {copiedCode ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -693,7 +693,7 @@ export default function SettingsPage() {
           )}
 
           {devices.length === 0 ? (
-            <p className="text-ad-faint text-sm">No screens paired yet.</p>
+            <p className="text-ad-faint text-sm">No screens connected yet.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {devices.map(device => {
@@ -718,7 +718,7 @@ export default function SettingsPage() {
                     </div>
                     {!isActive && (
                       <span className="flex-shrink-0 text-xs font-semibold px-2.5 py-1 rounded-md bg-[#ff6b6b]/10 text-[#ff6b6b] border border-[#ff6b6b]/20">
-                        Revoked
+                        Disconnected
                       </span>
                     )}
                     {isActive && !confirming && (
@@ -727,19 +727,19 @@ export default function SettingsPage() {
                         onClick={() => setConfirmRevoke(device.id)}
                         className="flex-shrink-0 border border-[#ff6b6b]/30 text-[#ff6b6b] text-xs font-medium px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/10 transition-colors"
                       >
-                        Revoke
+                        Disconnect
                       </button>
                     )}
                     {isActive && confirming && (
                       <div className="flex items-center gap-2 flex-shrink-0">
-                        <span className="text-ad-muted-hi text-xs whitespace-nowrap">Revoke {device.name}?</span>
+                        <span className="text-ad-muted-hi text-xs whitespace-nowrap">Disconnect {device.name}?</span>
                         <button
                           type="button"
                           onClick={() => { setConfirmRevoke(null); handleRevoke(device.id); }}
                           disabled={!!revoking[device.id]}
                           className="border border-[#ff6b6b]/50 bg-[#ff6b6b]/10 text-[#ff6b6b] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#ff6b6b]/20 disabled:opacity-50 transition-colors"
                         >
-                          {revoking[device.id] ? 'Revoking…' : 'Yes, revoke'}
+                          {revoking[device.id] ? 'Disconnecting…' : 'Yes, disconnect'}
                         </button>
                         <button
                           type="button"
@@ -765,14 +765,14 @@ export default function SettingsPage() {
 
       {/* ── My Account ── */}
       <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6">
-        <h2 className="text-foreground text-sm font-semibold mb-1">My Account</h2>
+        <h2 className="text-foreground text-sm font-semibold mb-1">My account</h2>
         {userEmail && (
           <p className="text-ad-muted text-xs mb-5">Signed in as: {userEmail}</p>
         )}
 
         <form onSubmit={handleSaveAccount} className="flex flex-col gap-4">
 
-          <Field label="New Email" hint="Leave blank to keep current email">
+          <Field label="New email" hint="Leave blank to keep current email">
             <input
               type="email"
               value={newEmail}
@@ -866,7 +866,7 @@ export default function SettingsPage() {
 
       {/* ── Danger Zone ── */}
       <section className="bg-ad-surface border border-[#ff6b6b]/20 rounded-2xl p-6 mt-6">
-        <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Danger Zone</h2>
+        <h2 className="text-[#ff6b6b] text-sm font-semibold mb-1">Delete</h2>
         <p className="text-ad-muted text-xs mb-5">
           Permanent actions. These cannot be undone.
         </p>

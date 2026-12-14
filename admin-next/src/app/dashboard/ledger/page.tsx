@@ -102,7 +102,7 @@ export default function LedgerPage() {
 
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ color: '#F0EDE8', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: 0 }}>
+        <h1 style={{ color: 'var(--foreground)', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', margin: 0 }}>
           Bar Ledger
         </h1>
         <p style={{ color: 'var(--ad-muted)', fontSize: 15, marginTop: 6 }}>
@@ -119,11 +119,11 @@ export default function LedgerPage() {
           value={day}
           onChange={e => { if (e.target.value) setDay(e.target.value); }}
           style={{
-            background: '#1a1a1a',
-            border: '1px solid #2a2a2a',
+            background: 'var(--ad-surface)',
+            border: '1px solid var(--ad-border-hi)',
             borderRadius: 8,
             padding: '8px 12px',
-            color: '#F0EDE8',
+            color: 'var(--foreground)',
             fontSize: 15,
             outline: 'none',
             cursor: 'pointer',
@@ -135,8 +135,8 @@ export default function LedgerPage() {
         <div style={{ color: 'var(--ad-muted)', fontSize: 15, padding: '48px 0', textAlign: 'center' }}>Loading…</div>
       ) : !hasAnything ? (
         <div style={{
-          background: '#111',
-          border: '1px solid #1f1f1f',
+          background: 'var(--ad-surface)',
+          border: '1px solid var(--ad-border)',
           borderRadius: 14,
           padding: '48px 24px',
           textAlign: 'center',
@@ -161,9 +161,9 @@ export default function LedgerPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    background: '#111',
-                    border: '1px solid #1f1f1f',
-                    borderBottom: counterExpanded ? 'none' : '1px solid #1f1f1f',
+                    background: 'var(--ad-surface)',
+                    border: '1px solid var(--ad-border)',
+                    borderBottom: counterExpanded ? 'none' : '1px solid var(--ad-border)',
                     borderRadius: counterExpanded ? '12px 12px 0 0' : 12,
                     padding: '20px 24px',
                     cursor: 'pointer',
@@ -178,20 +178,20 @@ export default function LedgerPage() {
                   }}
                 >
                   <div>
-                    <div style={{ color: '#F0EDE8', fontSize: 18, fontWeight: 700 }}>Counter</div>
+                    <div style={{ color: 'var(--foreground)', fontSize: 18, fontWeight: 700 }}>Counter</div>
                     <div style={{ color: 'var(--ad-muted)', fontSize: 15, marginTop: 4 }}>
                       {counterSales.bottles} item{counterSales.bottles !== 1 ? 's' : ''} sold over the counter · {counterExpanded ? 'collapse' : 'click to expand'}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-                    <div style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
+                    <div style={{ color: 'var(--foreground)', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
                       {fmtNaira(counterSales.total)}
                     </div>
                     <span style={{ color: 'var(--ad-faint)', fontSize: 14 }}>{counterExpanded ? '▲' : '▼'}</span>
                   </div>
                 </div>
                 {counterExpanded && (
-                  <div style={{ background: '#0e0e0e', border: '1px solid #1f1f1f', borderTop: 'none', borderRadius: '0 0 12px 12px', overflow: 'hidden' }}>
+                  <div style={{ background: 'var(--ad-surface-2)', border: '1px solid var(--ad-border)', borderTop: 'none', borderRadius: '0 0 12px 12px', overflow: 'hidden' }}>
                     {counterDetailLoading ? (
                       <div style={{ color: 'var(--ad-muted)', fontSize: 15, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
                     ) : counterDetail.length === 0 ? (
@@ -202,7 +202,7 @@ export default function LedgerPage() {
                           display: 'grid',
                           gridTemplateColumns: '56px 1fr 40px 100px 100px',
                           padding: '8px 16px',
-                          borderBottom: '1px solid #1f1f1f',
+                          borderBottom: '1px solid var(--ad-border)',
                           gap: 8,
                         }}>
                           {(['Tab', 'Item', 'Qty', 'Unit', 'Total'] as const).map(h => (
@@ -218,7 +218,7 @@ export default function LedgerPage() {
                               display: 'grid',
                               gridTemplateColumns: '56px 1fr 40px 100px 100px',
                               padding: '10px 16px',
-                              borderBottom: i < counterDetail.length - 1 ? '1px solid #161616' : 'none',
+                              borderBottom: i < counterDetail.length - 1 ? '1px solid var(--ad-border)' : 'none',
                               gap: 8,
                               alignItems: 'center',
                             }}
@@ -227,9 +227,9 @@ export default function LedgerPage() {
                               {d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}
                             </div>
                             <div style={{ color: 'var(--ad-muted-hi)', fontSize: 15, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' }}>{d.drink_name}</div>
-                            <div style={{ color: '#F0EDE8', fontSize: 15, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
+                            <div style={{ color: 'var(--foreground)', fontSize: 15, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
                             <div style={{ color: 'var(--ad-muted)', fontSize: 14, textAlign: 'right' as const }}>{fmtNaira(d.unit_price)}</div>
-                            <div style={{ color: '#F0EDE8', fontSize: 15, fontWeight: 700, textAlign: 'right' as const }}>{fmtNaira(Number(d.line_total))}</div>
+                            <div style={{ color: 'var(--foreground)', fontSize: 15, fontWeight: 700, textAlign: 'right' as const }}>{fmtNaira(Number(d.line_total))}</div>
                           </div>
                         ))}
                       </>
@@ -262,7 +262,7 @@ export default function LedgerPage() {
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           padding: '16px 0',
-                          borderBottom: '1px solid #1a1a1a',
+                          borderBottom: '1px solid var(--ad-border)',
                           cursor: 'pointer',
                           gap: 16,
                         }}
@@ -276,7 +276,7 @@ export default function LedgerPage() {
                         }}
                       >
                         <div>
-                          <div style={{ color: '#F0EDE8', fontSize: 17, fontWeight: 700 }}>{row.waiter_name}</div>
+                          <div style={{ color: 'var(--foreground)', fontSize: 17, fontWeight: 700 }}>{row.waiter_name}</div>
                           <div style={{ color: 'var(--ad-muted)', fontSize: 15, marginTop: 2 }}>
                             {row.bottles} item{row.bottles !== 1 ? 's' : ''} · {isExpanded ? 'collapse' : 'click to expand'}
                           </div>
@@ -290,7 +290,7 @@ export default function LedgerPage() {
                       </div>
 
                       {isExpanded && (
-                        <div style={{ background: '#0e0e0e', border: '1px solid #1a1a1a', borderRadius: 10, margin: '4px 0 8px', overflow: 'hidden' }}>
+                        <div style={{ background: 'var(--ad-surface-2)', border: '1px solid var(--ad-border)', borderRadius: 10, margin: '4px 0 8px', overflow: 'hidden' }}>
                           {detailLoading ? (
                             <div style={{ color: 'var(--ad-muted)', fontSize: 15, textAlign: 'center', padding: '20px 0' }}>Loading…</div>
                           ) : detail.length === 0 ? (
@@ -301,7 +301,7 @@ export default function LedgerPage() {
                                 display: 'grid',
                                 gridTemplateColumns: '56px 1fr 40px 100px 100px',
                                 padding: '8px 16px',
-                                borderBottom: '1px solid #1f1f1f',
+                                borderBottom: '1px solid var(--ad-border)',
                                 gap: 8,
                               }}>
                                 {(['Tab', 'Item', 'Qty', 'Unit', 'Total'] as const).map(h => (
@@ -317,7 +317,7 @@ export default function LedgerPage() {
                                     display: 'grid',
                                     gridTemplateColumns: '56px 1fr 40px 100px 100px',
                                     padding: '10px 16px',
-                                    borderBottom: i < detail.length - 1 ? '1px solid #161616' : 'none',
+                                    borderBottom: i < detail.length - 1 ? '1px solid var(--ad-border)' : 'none',
                                     gap: 8,
                                     alignItems: 'center',
                                   }}
@@ -326,9 +326,9 @@ export default function LedgerPage() {
                                     {d.tab_number != null ? `T${d.tab_number}` : 'Quick order'}
                                   </div>
                                   <div style={{ color: 'var(--ad-muted-hi)', fontSize: 15, overflow: 'hidden', whiteSpace: 'nowrap' as const, textOverflow: 'ellipsis' }}>{d.drink_name}</div>
-                                  <div style={{ color: '#F0EDE8', fontSize: 15, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
+                                  <div style={{ color: 'var(--foreground)', fontSize: 15, fontWeight: 700, textAlign: 'center' as const }}>{d.qty}</div>
                                   <div style={{ color: 'var(--ad-muted)', fontSize: 14, textAlign: 'right' as const }}>{fmtNaira(d.unit_price)}</div>
-                                  <div style={{ color: '#F0EDE8', fontSize: 15, fontWeight: 700, textAlign: 'right' as const }}>{fmtNaira(Number(d.line_total))}</div>
+                                  <div style={{ color: 'var(--foreground)', fontSize: 15, fontWeight: 700, textAlign: 'right' as const }}>{fmtNaira(Number(d.line_total))}</div>
                                 </div>
                               ))}
                             </>
@@ -345,11 +345,11 @@ export default function LedgerPage() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   padding: '20px 0 8px',
-                  borderTop: '2px solid #2a2a2a',
+                  borderTop: '2px solid var(--ad-border-hi)',
                   marginTop: 4,
                 }}>
                   <span style={{ color: 'var(--ad-faint)', fontSize: 15, fontWeight: 600 }}>Total owed to bar</span>
-                  <span style={{ color: '#F0EDE8', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
+                  <span style={{ color: 'var(--foreground)', fontSize: 22, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
                     {fmtNaira(totalOwed)}
                   </span>
                 </div>

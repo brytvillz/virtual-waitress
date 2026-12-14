@@ -94,11 +94,12 @@ export default function BarHistoryPage() {
       ) : (
         <>
           <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden mb-2">
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[var(--ad-border)] bg-ad-surface">
                   <th className="text-left px-4 py-3 text-ad-muted font-medium">Date</th>
-                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Bottles</th>
+                  <th className="text-right px-4 py-3 text-ad-muted font-medium">Items</th>
                   <th className="text-right px-4 py-3 text-ad-muted font-medium">Counter total</th>
                   <th className="w-8 px-2" />
                 </tr>
@@ -180,6 +181,7 @@ export default function BarHistoryPage() {
                 </tr>
               </tfoot>
             </table>
+            </div>
           </div>
           <p className="text-ad-faint text-xs">Tap a day to see waiter collections and counter items.</p>
         </>
