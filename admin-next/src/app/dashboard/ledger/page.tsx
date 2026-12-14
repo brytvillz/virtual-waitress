@@ -282,7 +282,7 @@ export default function LedgerPage() {
                           </div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-                          <div style={{ color: '#1FA463', fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
+                          <div style={{ color: 'var(--ad-paid)', fontSize: 20, fontWeight: 800, fontVariantNumeric: 'tabular-nums' as const }}>
                             {fmtNaira(Number(row.total_owed))}
                           </div>
                           <span style={{ color: 'var(--ad-faint)', fontSize: 14 }}>{isExpanded ? '▲' : '▼'}</span>

@@ -118,7 +118,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
       <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-md p-6 my-4">
-        <h2 className="text-[#F0EDE8] text-lg font-semibold mb-5">
+        <h2 className="text-foreground text-lg font-semibold mb-5">
           {item ? 'Edit Item' : 'New Item'}
         </h2>
 
@@ -126,7 +126,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
 
           {/* Image */}
           <div className="flex flex-col gap-2">
-            <span className="text-[#9a9098] text-xs font-medium">Photo</span>
+            <span className="text-ad-muted text-xs font-medium">Photo</span>
             {preview && (
               <img
                 src={preview}
@@ -138,7 +138,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="px-3 py-2 rounded-xl border border-white/[0.08] text-[#9a9098] text-xs font-medium hover:bg-white/[0.04] transition-colors"
+                className="px-3 py-2 rounded-xl border border-white/[0.08] text-ad-muted text-xs font-medium hover:bg-white/[0.04] transition-colors"
               >
                 {preview ? 'Change photo' : 'Add photo'}
               </button>
@@ -146,7 +146,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="px-3 py-2 rounded-xl border border-[#ff6b6b]/20 text-[#ff6b6b] text-xs font-medium hover:bg-[#ff6b6b]/10 transition-colors"
+                  className="px-3 py-2 rounded-xl border border-ad-urgent/20 text-ad-urgent text-xs font-medium hover:bg-ad-urgent/10 transition-colors"
                 >
                   Remove
                 </button>
@@ -162,19 +162,19 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Item Name *</span>
+            <span className="text-ad-muted text-xs font-medium">Item Name *</span>
             <input
               type="text"
               required
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="e.g. Egusi Soup"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Price (₦) *</span>
+            <span className="text-ad-muted text-xs font-medium">Price (₦) *</span>
             <input
               type="number"
               required
@@ -182,7 +182,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
               value={price}
               onChange={e => setPrice(e.target.value)}
               placeholder="1500"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
             />
           </label>
 
@@ -206,7 +206,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
                 </>
               )}
             </button>
-            <span className="text-[#4a4a4a] text-xs">Fills description + Ada message</span>
+            <span className="text-ad-faint text-xs">Fills description + Ada message</span>
           </div>
 
           {genError && (
@@ -216,32 +216,32 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           )}
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Description</span>
+            <span className="text-ad-muted text-xs font-medium">Description</span>
             <textarea
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="Short description of the dish"
               rows={2}
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors resize-none"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors resize-none"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Ada Message</span>
-            <span className="text-[#4a4a4a] text-xs -mt-1">What Ada says to customers about this item</span>
+            <span className="text-ad-muted text-xs font-medium">Ada Message</span>
+            <span className="text-ad-faint text-xs -mt-1">What Ada says to customers about this item</span>
             <textarea
               value={adaMessage}
               onChange={e => setAdaMessage(e.target.value)}
               placeholder="e.g. Egusi is loaded with protein — great with pounded yam! 💪"
               rows={2}
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors resize-none"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors resize-none"
             />
           </label>
 
           {/* Station picker */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Comes from</span>
-            <span className="text-[#4a4a4a] text-xs -mt-0.5">Where this item is prepared</span>
+            <span className="text-ad-muted text-xs font-medium">Comes from</span>
+            <span className="text-ad-faint text-xs -mt-0.5">Where this item is prepared</span>
             <div className="flex gap-2">
               {([['bar', 'Bar'], ['kitchen', 'Kitchen'], [null, 'All stations']] as const).map(([val, label]) => (
                 <button
@@ -250,8 +250,8 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
                   onClick={() => setStation(val)}
                   className={`flex-1 py-2 rounded-xl text-sm font-medium border transition-colors ${
                     station === val
-                      ? 'bg-brand/15 border-brand/40 text-[#F0EDE8]'
-                      : 'border-white/[0.08] text-[#877F8D] hover:bg-white/[0.04]'
+                      ? 'bg-brand/15 border-brand/40 text-foreground'
+                      : 'border-white/[0.08] text-ad-muted hover:bg-white/[0.04]'
                   }`}
                 >
                   {label}
@@ -261,7 +261,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
           </div>
 
           {error && (
-            <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+            <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
               {error}
             </p>
           )}
@@ -270,7 +270,7 @@ export default function ItemModal({ item, categoryId: _categoryId, categoryName,
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] transition-colors"
+              className="flex-1 py-3 rounded-xl border border-white/[0.08] text-ad-muted text-sm font-medium hover:bg-white/[0.04] transition-colors"
             >
               Cancel
             </button>

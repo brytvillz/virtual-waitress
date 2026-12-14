@@ -204,14 +204,14 @@ export default function QrPage() {
 
       {loading || !slug ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
       ) : !SHOW_TABLES ? (
         /* ── Single venue QR code ──────────────────────────────────── */
         <div className="flex justify-start">
           <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 flex flex-col items-center gap-3 w-56">
-            <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#FFF8F0]">
+            <div className="w-full aspect-square rounded-xl overflow-hidden bg-ad-surface">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={qrImageSrc(menuUrl)}
@@ -239,7 +239,7 @@ export default function QrPage() {
         /* ── No tables yet (SHOW_TABLES = true) ───────────────────── */
         <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-12 text-center">
           <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ad-faint)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
               <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
             </svg>
@@ -265,7 +265,7 @@ export default function QrPage() {
                 key={table.table_number}
                 className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-4 flex flex-col items-center gap-3"
               >
-                <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#FFF8F0]">
+                <div className="w-full aspect-square rounded-xl overflow-hidden bg-ad-surface">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={qrImageSrc(url)}

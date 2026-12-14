@@ -83,21 +83,21 @@ export default function GettingStarted({
 
   if (doneCount === steps.length) {
     return (
-      <div className="bg-[#161616] border border-emerald-500/20 rounded-2xl p-6 mb-6">
+      <div className="bg-ad-surface-2 border border-ad-paid/20 rounded-2xl p-6 mb-6">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 6L9 17l-5-5"/>
               </svg>
               <h2 className="text-emerald-400 text-sm font-semibold">You&apos;re live</h2>
             </div>
-            <p className="text-[#877F8D] text-xs">Your first order is in. Orders appear here as they come in.</p>
+            <p className="text-ad-muted text-xs">Your first order is in. Orders appear here as they come in.</p>
           </div>
           <button
             onClick={dismiss}
             aria-label="Dismiss"
-            className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1 -mt-1 -mr-1"
+            className="text-ad-faint hover:text-ad-muted transition-colors p-1 -mt-1 -mr-1"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -109,18 +109,18 @@ export default function GettingStarted({
   }
 
   return (
-    <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6 mb-6">
+    <div className="bg-ad-surface-2 border border-white/[0.06] rounded-2xl p-6 mb-6">
 
       {/* Header */}
       <div className="flex items-start justify-between mb-1">
         <div>
-          <h2 className="text-[#F0EDE8] text-sm font-semibold">Get started</h2>
-          <p className="text-[#877F8D] text-xs mt-0.5">{doneCount} of {steps.length} steps complete</p>
+          <h2 className="text-foreground text-sm font-semibold">Get started</h2>
+          <p className="text-ad-muted text-xs mt-0.5">{doneCount} of {steps.length} steps complete</p>
         </div>
         <button
           onClick={dismiss}
           aria-label="Dismiss"
-          className="text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1 -mt-1 -mr-1"
+          className="text-ad-faint hover:text-ad-muted transition-colors p-1 -mt-1 -mr-1"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -150,28 +150,28 @@ export default function GettingStarted({
           >
             <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
               step.done
-                ? 'bg-emerald-500/15'
+                ? 'bg-ad-paid/15'
                 : 'bg-white/[0.05] border border-white/[0.10] group-hover:border-brand/40'
             }`}>
               {step.done ? (
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6L9 17l-5-5"/>
                 </svg>
               ) : (
-                <span className="text-[#877F8D] text-xs font-semibold group-hover:text-brand transition-colors">{idx + 1}</span>
+                <span className="text-ad-muted text-xs font-semibold group-hover:text-brand transition-colors">{idx + 1}</span>
               )}
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className={`text-sm font-medium leading-snug ${step.done ? 'line-through text-[#877F8D]' : 'text-[#F0EDE8]'}`}>
+              <p className={`text-sm font-medium leading-snug ${step.done ? 'line-through text-ad-muted' : 'text-foreground'}`}>
                 {step.label}
               </p>
-              <p className="text-[#4a4a4a] text-xs mt-0.5 leading-snug">{step.description}</p>
+              <p className="text-ad-faint text-xs mt-0.5 leading-snug">{step.description}</p>
             </div>
 
             {!step.done && (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-                className="shrink-0 group-hover:stroke-[#9a9098] transition-colors">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ad-faint)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                className="shrink-0 group-hover:stroke-ad-muted transition-colors">
                 <polyline points="9 18 15 12 9 6"/>
               </svg>
             )}

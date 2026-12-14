@@ -409,7 +409,7 @@ export default function AnalyticsPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading analytics…
         </div>
       ) : (

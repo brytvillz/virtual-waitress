@@ -163,13 +163,13 @@ export default function TablesPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading tables…
         </div>
       ) : tables.length === 0 ? (
         <div className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-12 text-center">
           <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ad-faint)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
           </div>
           <h2 className="text-foreground text-lg font-semibold mb-2">No tables yet</h2>
           <p className="text-ad-muted text-sm mb-6">Add your tables and assign waiters for each shift.</p>
@@ -223,7 +223,7 @@ export default function TablesPage() {
                 {/* Delete */}
                 <button
                   onClick={() => handleDelete(table)}
-                  className="text-ad-faint hover:text-[#ff6b6b] text-xs font-medium transition-colors text-left"
+                  className="text-ad-faint hover:text-ad-urgent text-xs font-medium transition-colors text-left"
                 >
                   Delete
                 </button>
@@ -267,7 +267,7 @@ export default function TablesPage() {
               </label>
 
               {addError && (
-                <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+                <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
                   {addError}
                 </p>
               )}

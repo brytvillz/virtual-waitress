@@ -250,8 +250,8 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 overflow-y-auto">
         <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-md p-5 my-4">
-          <h2 className="text-[#F0EDE8] text-base font-semibold mb-1">Crop photo</h2>
-          <p className="text-[#877F8D] text-xs mb-3">Drag to position · 3:2</p>
+          <h2 className="text-foreground text-base font-semibold mb-1">Crop photo</h2>
+          <p className="text-ad-muted text-xs mb-3">Drag to position · 3:2</p>
 
           <div
             ref={containerRef}
@@ -307,7 +307,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
             <button
               type="button"
               onClick={cancelCrop}
-              className="flex-1 py-2.5 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] transition-colors"
+              className="flex-1 py-2.5 rounded-xl border border-white/[0.08] text-ad-muted text-sm font-medium hover:bg-white/[0.04] transition-colors"
             >
               Cancel
             </button>
@@ -330,7 +330,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 overflow-y-auto">
       <div className="bg-[#1a1a1a] border border-white/[0.08] rounded-2xl w-full max-w-md p-6 my-4">
-        <h2 className="text-[#F0EDE8] text-lg font-semibold mb-5">
+        <h2 className="text-foreground text-lg font-semibold mb-5">
           {category ? 'Edit Category' : 'New Category'}
         </h2>
 
@@ -338,7 +338,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
 
           {/* Photo */}
           <div className="flex flex-col gap-2">
-            <span className="text-[#9a9098] text-xs font-medium">Photo</span>
+            <span className="text-ad-muted text-xs font-medium">Photo</span>
             {croppedPreview && (
               <img
                 src={croppedPreview}
@@ -350,7 +350,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="px-3 py-2 rounded-xl border border-white/[0.08] text-[#9a9098] text-xs font-medium hover:bg-white/[0.04] transition-colors"
+                className="px-3 py-2 rounded-xl border border-white/[0.08] text-ad-muted text-xs font-medium hover:bg-white/[0.04] transition-colors"
               >
                 {croppedPreview ? 'Change photo' : 'Add photo'}
               </button>
@@ -358,7 +358,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
                 <button
                   type="button"
                   onClick={handleRemoveImage}
-                  className="px-3 py-2 rounded-xl border border-[#ff6b6b]/20 text-[#ff6b6b] text-xs font-medium hover:bg-[#ff6b6b]/10 transition-colors"
+                  className="px-3 py-2 rounded-xl border border-ad-urgent/20 text-ad-urgent text-xs font-medium hover:bg-ad-urgent/10 transition-colors"
                 >
                   Remove
                 </button>
@@ -374,33 +374,33 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Name *</span>
+            <span className="text-ad-muted text-xs font-medium">Name *</span>
             <input
               type="text"
               required
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="e.g. Soups"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
             />
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[#9a9098] text-xs font-medium">Emoji</span>
+            <span className="text-ad-muted text-xs font-medium">Emoji</span>
             <input
               type="text"
               value={emoji}
               onChange={e => setEmoji(e.target.value)}
               placeholder="e.g. 🥣"
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors w-24"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors w-24"
             />
           </label>
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[#9a9098] text-xs font-medium">Ada Message</span>
-                <p className="text-[#4a4a4a] text-xs mt-0.5">Message shown to customers when they open this category</p>
+                <span className="text-ad-muted text-xs font-medium">Ada Message</span>
+                <p className="text-ad-faint text-xs mt-0.5">Message shown to customers when they open this category</p>
               </div>
               <button
                 type="button"
@@ -430,12 +430,12 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
               onChange={e => setAdaMessage(e.target.value)}
               placeholder="e.g. Our soups are made fresh every morning"
               rows={3}
-              className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors resize-none"
+              className="bg-ad-surface-2 border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors resize-none"
             />
           </div>
 
           {error && (
-            <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">
+            <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
               {error}
             </p>
           )}
@@ -444,7 +444,7 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-3 rounded-xl border border-white/[0.08] text-[#9a9098] text-sm font-medium hover:bg-white/[0.04] transition-colors"
+              className="flex-1 py-3 rounded-xl border border-white/[0.08] text-ad-muted text-sm font-medium hover:bg-white/[0.04] transition-colors"
             >
               Cancel
             </button>

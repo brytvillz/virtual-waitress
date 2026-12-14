@@ -225,7 +225,7 @@ export default function StaffPayPage() {
                         <td className="px-4 py-3 text-right tabular-nums text-foreground">{Number(row.item_count).toLocaleString('en-NG')}</td>
                         <td className="px-4 py-3 text-right tabular-nums text-foreground">{fmt(Number(row.gross_total))}</td>
                         <td className="px-4 py-3 text-right tabular-nums text-foreground">{fmt(Number(row.paid_total))}</td>
-                        <td className={`px-4 py-3 text-right tabular-nums ${unpaid > 0 ? 'text-amber-500' : 'text-ad-muted'}`}>
+                        <td className={`px-4 py-3 text-right tabular-nums ${unpaid > 0 ? 'text-ad-owed' : 'text-ad-muted'}`}>
                           {unpaid > 0 ? fmt(unpaid) : '—'}
                         </td>
                       </tr>
@@ -261,7 +261,7 @@ export default function StaffPayPage() {
                                           <td className="px-4 py-2 text-right tabular-nums text-foreground">{Number(d.item_count).toLocaleString()}</td>
                                           <td className="px-4 py-2 text-right tabular-nums text-foreground">{fmt(Number(d.gross_total))}</td>
                                           <td className="px-4 py-2 text-right tabular-nums text-foreground">{fmt(Number(d.paid_total))}</td>
-                                          <td className={`px-4 py-2 text-right tabular-nums ${du > 0 ? 'text-amber-500' : 'text-ad-muted'}`}>
+                                          <td className={`px-4 py-2 text-right tabular-nums ${du > 0 ? 'text-ad-owed' : 'text-ad-muted'}`}>
                                             {du > 0 ? fmt(du) : '—'}
                                           </td>
                                         </tr>
@@ -285,7 +285,7 @@ export default function StaffPayPage() {
                   <td className="px-4 py-3 text-right tabular-nums font-medium text-foreground">{totalItems.toLocaleString('en-NG')}</td>
                   <td className="px-4 py-3 text-right tabular-nums font-medium text-foreground">{fmt(totalSales)}</td>
                   <td className="px-4 py-3 text-right tabular-nums font-medium text-foreground">{fmt(totalPaid)}</td>
-                  <td className={`px-4 py-3 text-right tabular-nums font-medium ${totalSales - totalPaid > 0 ? 'text-amber-500' : 'text-ad-muted'}`}>
+                  <td className={`px-4 py-3 text-right tabular-nums font-medium ${totalSales - totalPaid > 0 ? 'text-ad-owed' : 'text-ad-muted'}`}>
                     {totalSales - totalPaid > 0 ? fmt(totalSales - totalPaid) : '—'}
                   </td>
                 </tr>

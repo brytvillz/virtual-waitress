@@ -13,7 +13,7 @@ export default async function Home() {
   if (user) redirect('/dashboard');
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-[#F0EDE8]">
+    <div className="min-h-screen bg-[#0a0a0a] text-foreground">
 
       {/* ── Nav ─────────────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-50 bg-[#0a0a0a]/90 backdrop-blur border-b border-white/[0.06]">
@@ -22,10 +22,10 @@ export default async function Home() {
             <div className="w-8 h-8 rounded-[8px] bg-brand flex items-center justify-center shrink-0">
               <span className="text-white text-[9px] font-black tracking-wide">VW</span>
             </div>
-            <span className="text-[#F0EDE8] font-bold text-sm tracking-tight">Virtual Waitress</span>
+            <span className="text-foreground font-bold text-sm tracking-tight">Virtual Waitress</span>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-[#877F8D] hover:text-[#F0EDE8] text-sm font-medium transition-colors px-3 py-2">
+            <Link href="/login" className="text-ad-muted hover:text-foreground text-sm font-medium transition-colors px-3 py-2">
               Log in
             </Link>
             <Link href="/signup" className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
@@ -51,7 +51,7 @@ export default async function Home() {
             <span className="text-brand">digital waiter.</span>
           </h1>
 
-          <p className="text-[#9a9098] text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-ad-muted text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
             Customers scan a QR code, browse your menu, and place their order — directly from their phone. No app download. No paper menu. No waiting.
           </p>
 
@@ -64,20 +64,20 @@ export default async function Home() {
             </Link>
             <Link
               href="/login"
-              className="border border-white/[0.10] text-[#9a9098] hover:text-[#F0EDE8] hover:bg-white/[0.04] font-medium px-8 py-4 rounded-xl text-base transition-colors w-full sm:w-auto text-center"
+              className="border border-white/[0.10] text-ad-muted hover:text-foreground hover:bg-white/[0.04] font-medium px-8 py-4 rounded-xl text-base transition-colors w-full sm:w-auto text-center"
             >
               I already have an account
             </Link>
           </div>
 
-          <p className="text-[#4a4a4a] text-sm mt-4">14 days free · Then ₦9,900/month · Cancel anytime</p>
+          <p className="text-ad-faint text-sm mt-4">14 days free · Then ₦9,900/month · Cancel anytime</p>
         </div>
       </section>
 
       {/* ── Problem ──────────────────────────────────────────────────── */}
       <section className="bg-[#0f0f0f] py-20 border-y border-white/[0.04]">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Sound familiar?</p>
+          <p className="text-center text-ad-muted text-sm uppercase tracking-widest font-semibold mb-4">Sound familiar?</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12 max-w-2xl mx-auto">
             Running a restaurant is hard enough — your ordering system shouldn&apos;t make it harder.
           </h2>
@@ -85,7 +85,7 @@ export default async function Home() {
             {[
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                   </svg>
                 ),
@@ -94,7 +94,7 @@ export default async function Home() {
               },
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
                     <rect x="9" y="3" width="6" height="4" rx="1"/>
                     <path d="M9 12h6M9 16h4"/>
@@ -105,7 +105,7 @@ export default async function Home() {
               },
               {
                 icon: (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
@@ -115,12 +115,12 @@ export default async function Home() {
                 desc: 'One person takes orders, one delivers, one handles the till. Everyone\'s running but nothing is efficient.',
               },
             ].map((item, i) => (
-              <div key={i} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-6">
+              <div key={i} className="bg-ad-card border border-white/[0.06] rounded-2xl p-6">
                 <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center mb-4">
                   {item.icon}
                 </div>
-                <h3 className="text-[#F0EDE8] font-semibold mb-2">{item.title}</h3>
-                <p className="text-[#877F8D] text-sm leading-relaxed">{item.desc}</p>
+                <h3 className="text-foreground font-semibold mb-2">{item.title}</h3>
+                <p className="text-ad-muted text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -130,7 +130,7 @@ export default async function Home() {
       {/* ── How it works ─────────────────────────────────────────────── */}
       <section className="py-24">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">How it works</p>
+          <p className="text-center text-ad-muted text-sm uppercase tracking-widest font-semibold mb-4">How it works</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-16">
             Set up in minutes. Run smarter, forever.
           </h2>
@@ -158,8 +158,8 @@ export default async function Home() {
                   {item.step}
                 </span>
                 <div className="relative pt-8">
-                  <h3 className="text-[#F0EDE8] font-bold text-lg mb-3">{item.title}</h3>
-                  <p className="text-[#877F8D] text-sm leading-relaxed">{item.desc}</p>
+                  <h3 className="text-foreground font-bold text-lg mb-3">{item.title}</h3>
+                  <p className="text-ad-muted text-sm leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -170,7 +170,7 @@ export default async function Home() {
       {/* ── Features ─────────────────────────────────────────────────── */}
       <section className="bg-[#0f0f0f] py-24 border-y border-white/[0.04]">
         <div className="max-w-5xl mx-auto px-5">
-          <p className="text-center text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Features</p>
+          <p className="text-center text-ad-muted text-sm uppercase tracking-widest font-semibold mb-4">Features</p>
           <h2 className="text-2xl sm:text-3xl font-bold text-center mb-16">
             Everything you need to run a smarter restaurant.
           </h2>
@@ -208,14 +208,14 @@ export default async function Home() {
                 icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3z',
               },
             ].map((f, i) => (
-              <div key={i} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-                <div className="w-9 h-9 rounded-xl bg-[#1f1f1f] flex items-center justify-center mb-4">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <div key={i} className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
+                <div className="w-9 h-9 rounded-xl bg-ad-input flex items-center justify-center mb-4">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d={f.icon}/>
                   </svg>
                 </div>
-                <h3 className="text-[#F0EDE8] font-semibold text-sm mb-2">{f.title}</h3>
-                <p className="text-[#877F8D] text-xs leading-relaxed">{f.desc}</p>
+                <h3 className="text-foreground font-semibold text-sm mb-2">{f.title}</h3>
+                <p className="text-ad-muted text-xs leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -225,22 +225,22 @@ export default async function Home() {
       {/* ── Pricing ──────────────────────────────────────────────────── */}
       <section className="py-24">
         <div className="max-w-lg mx-auto px-5 text-center">
-          <p className="text-[#877F8D] text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
+          <p className="text-ad-muted text-sm uppercase tracking-widest font-semibold mb-4">Pricing</p>
           <h2 className="text-2xl sm:text-3xl font-bold mb-12">Simple pricing. No surprises.</h2>
 
-          <div className="bg-[#161616] border border-brand/30 rounded-2xl overflow-hidden">
+          <div className="bg-ad-card border border-brand/30 rounded-2xl overflow-hidden">
             {/* Trial badge */}
             <div className="bg-brand py-2">
               <p className="text-white text-sm font-bold tracking-wide">14 DAYS FREE — NO CREDIT CARD</p>
             </div>
 
             <div className="p-8">
-              <p className="text-[#877F8D] text-sm mb-4">Pro plan</p>
+              <p className="text-ad-muted text-sm mb-4">Pro plan</p>
               <div className="flex items-baseline justify-center gap-1 mb-2">
-                <span className="text-[#F0EDE8] text-5xl font-black">₦9,900</span>
-                <span className="text-[#877F8D] text-base">/month</span>
+                <span className="text-foreground text-5xl font-black">₦9,900</span>
+                <span className="text-ad-muted text-base">/month</span>
               </div>
-              <p className="text-[#877F8D] text-sm mb-8">Billed monthly · Cancel anytime</p>
+              <p className="text-ad-muted text-sm mb-8">Billed monthly · Cancel anytime</p>
 
               <ul className="text-left space-y-3 mb-8">
                 {[
@@ -253,8 +253,8 @@ export default async function Home() {
                   'Custom restaurant branding',
                   'Priority support',
                 ].map((f, i) => (
-                  <li key={i} className="flex items-center gap-3 text-sm text-[#9a9098]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1FA463" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <li key={i} className="flex items-center gap-3 text-sm text-ad-muted">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ad-paid)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
                     {f}
@@ -268,7 +268,7 @@ export default async function Home() {
               >
                 Start your free trial →
               </Link>
-              <p className="text-[#4a4a4a] text-xs mt-3">Free for 14 days. We&apos;ll remind you before it ends.</p>
+              <p className="text-ad-faint text-xs mt-3">Free for 14 days. We&apos;ll remind you before it ends.</p>
             </div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default async function Home() {
           </p>
           <Link
             href="/signup"
-            className="inline-block bg-white text-brand font-bold px-10 py-4 rounded-xl text-base hover:bg-[#F0EDE8] transition-colors"
+            className="inline-block bg-white text-brand font-bold px-10 py-4 rounded-xl text-base hover:bg-foreground transition-colors"
           >
             Get started free — 14 days on us
           </Link>
@@ -299,16 +299,16 @@ export default async function Home() {
             <div className="w-7 h-7 rounded-[7px] bg-brand flex items-center justify-center shrink-0">
               <span className="text-white text-[8px] font-black tracking-wide">VW</span>
             </div>
-            <span className="text-[#877F8D] text-sm">Virtual Waitress</span>
+            <span className="text-ad-muted text-sm">Virtual Waitress</span>
           </div>
 
-          <div className="flex items-center gap-6 text-sm text-[#4a4a4a]">
-            <Link href="/login" className="hover:text-[#877F8D] transition-colors">Log in</Link>
-            <Link href="/signup" className="hover:text-[#877F8D] transition-colors">Sign up</Link>
-            <a href="mailto:support@virtualwaitress.com" className="hover:text-[#877F8D] transition-colors">Support</a>
+          <div className="flex items-center gap-6 text-sm text-ad-faint">
+            <Link href="/login" className="hover:text-ad-muted transition-colors">Log in</Link>
+            <Link href="/signup" className="hover:text-ad-muted transition-colors">Sign up</Link>
+            <a href="mailto:support@virtualwaitress.com" className="hover:text-ad-muted transition-colors">Support</a>
           </div>
 
-          <p className="text-[#4a4a4a] text-sm">© {new Date().getFullYear()} Virtual Waitress</p>
+          <p className="text-ad-faint text-sm">© {new Date().getFullYear()} Virtual Waitress</p>
         </div>
       </footer>
 

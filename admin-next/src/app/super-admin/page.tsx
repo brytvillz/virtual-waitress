@@ -37,12 +37,12 @@ function ColumnChart({ labels, values }: { labels: string[]; values: number[] })
         const y = PT + cH * (1 - f);
         return (
           <g key={f}>
-            <line x1={PL} y1={y} x2={W - PR} y2={y} stroke="#ffffff08" strokeWidth={1} />
-            <text x={PL - 5} y={y + 4} textAnchor="end" fontSize={9} fill="#444">{Math.round(max * f)}</text>
+            <line x1={PL} y1={y} x2={W - PR} y2={y} stroke="var(--ad-border)" strokeWidth={1} />
+            <text x={PL - 5} y={y + 4} textAnchor="end" fontSize={9} fill="var(--ad-faint)">{Math.round(max * f)}</text>
           </g>
         );
       })}
-      <line x1={PL} y1={PT + cH} x2={W - PR} y2={PT + cH} stroke="#222" strokeWidth={1} />
+      <line x1={PL} y1={PT + cH} x2={W - PR} y2={PT + cH} stroke="var(--ad-border-hi)" strokeWidth={1} />
       {labels.map((label, i) => {
         const x = PL + step * i + (step - barW) / 2;
         const barH = values[i] > 0 ? Math.max((values[i] / max) * cH, 3) : 0;
@@ -51,11 +51,11 @@ function ColumnChart({ labels, values }: { labels: string[]; values: number[] })
           <g key={i}>
             {barH > 0 && (
               <>
-                <rect x={x} y={y} width={barW} height={barH} fill="#1FA463" rx={3} />
-                <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize={11} fill="#1FA463" fontWeight={700}>{values[i]}</text>
+                <rect x={x} y={y} width={barW} height={barH} fill="var(--ad-paid)" rx={3} />
+                <text x={x + barW / 2} y={y - 6} textAnchor="middle" fontSize={11} fill="var(--ad-paid)" fontWeight={700}>{values[i]}</text>
               </>
             )}
-            <text x={x + barW / 2} y={PT + cH + 16} textAnchor="middle" fontSize={10} fill="#555">{label}</text>
+            <text x={x + barW / 2} y={PT + cH + 16} textAnchor="middle" fontSize={10} fill="var(--ad-faint)">{label}</text>
           </g>
         );
       })}
@@ -64,7 +64,7 @@ function ColumnChart({ labels, values }: { labels: string[]; values: number[] })
 }
 
 function HBarChart({ labels, values, formatFn }: { labels: string[]; values: number[]; formatFn: (n: number) => string }) {
-  if (!labels.length) return <p className="text-[#4a4a4a] text-sm py-4">No orders yet</p>;
+  if (!labels.length) return <p className="text-ad-faint text-sm py-4">No orders yet</p>;
   const W = 340, BAR_H = 28, BAR_G = 10;
   const PL = 114, PR = 86, PT = 4, PB = 4;
   const H = PT + labels.length * (BAR_H + BAR_G) - BAR_G + PB;
@@ -79,10 +79,10 @@ function HBarChart({ labels, values, formatFn }: { labels: string[]; values: num
         const name = label.length > 13 ? label.slice(0, 12) + '…' : label;
         return (
           <g key={i}>
-            <rect x={PL} y={y} width={cW} height={BAR_H} fill="#18181b" rx={4} />
-            {barLen > 0 && <rect x={PL} y={y} width={barLen} height={BAR_H} fill="#1FA463" rx={4} opacity={0.88} />}
-            <text x={PL - 8} y={y + BAR_H / 2 + 4} textAnchor="end" fontSize={12} fill="#ccc">{name}</text>
-            <text x={PL + cW + 10} y={y + BAR_H / 2 + 4} fontSize={11} fill="#1FA463" fontWeight={700}>{formatFn(values[i])}</text>
+            <rect x={PL} y={y} width={cW} height={BAR_H} fill="var(--ad-surface-2)" rx={4} />
+            {barLen > 0 && <rect x={PL} y={y} width={barLen} height={BAR_H} fill="var(--ad-paid)" rx={4} opacity={0.88} />}
+            <text x={PL - 8} y={y + BAR_H / 2 + 4} textAnchor="end" fontSize={12} fill="var(--ad-muted)">{name}</text>
+            <text x={PL + cW + 10} y={y + BAR_H / 2 + 4} fontSize={11} fill="var(--ad-paid)" fontWeight={700}>{formatFn(values[i])}</text>
           </g>
         );
       })}
@@ -149,8 +149,8 @@ export default function SuperAdminPage() {
     return (
       <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center p-4 text-center">
         <div>
-          <p className="text-[#F0EDE8] text-lg font-semibold mb-2">Access Denied</p>
-          <p className="text-[#877F8D] text-sm">This account is not a platform administrator.</p>
+          <p className="text-foreground text-lg font-semibold mb-2">Access Denied</p>
+          <p className="text-ad-muted text-sm">This account is not a platform administrator.</p>
         </div>
       </div>
     );
@@ -159,24 +159,24 @@ export default function SuperAdminPage() {
   if (view === 'login') {
     return (
       <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center p-4">
-        <form onSubmit={handleLogin} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-8 w-full max-w-sm flex flex-col gap-4">
+        <form onSubmit={handleLogin} className="bg-ad-card border border-white/[0.06] rounded-2xl p-8 w-full max-w-sm flex flex-col gap-4">
           <div className="mb-2">
-            <h1 className="text-[#F0EDE8] text-xl font-bold">Platform Admin</h1>
-            <p className="text-[#4a4a4a] text-sm mt-1">Virtual Waitress — Internal</p>
+            <h1 className="text-foreground text-xl font-bold">Platform Admin</h1>
+            <p className="text-ad-faint text-sm mt-1">Virtual Waitress — Internal</p>
           </div>
           <input
             type="email" required placeholder="Email" value={email}
             onChange={e => setEmail(e.target.value)}
-            className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+            className="bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
           />
           <div className="relative">
             <input
               type={showPass ? 'text' : 'password'} required placeholder="Password" value={password}
               onChange={e => setPassword(e.target.value)}
-              className="w-full bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-[#F0EDE8] text-sm placeholder-[#4a4a4a] outline-none focus:border-brand/50 transition-colors"
+              className="w-full bg-[#111] border border-white/[0.08] rounded-xl px-4 py-3 pr-11 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
             />
             <button type="button" onClick={() => setShowPass(v => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#4a4a4a] hover:text-[#9a9098] transition-colors p-1">
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ad-faint hover:text-ad-muted transition-colors p-1">
               {showPass ? (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>
@@ -188,14 +188,14 @@ export default function SuperAdminPage() {
               )}
             </button>
           </div>
-          {loginError && <p className="text-[#ff6b6b] text-sm">{loginError}</p>}
+          {loginError && <p className="text-ad-urgent text-sm">{loginError}</p>}
           <button
             type="submit" disabled={loginLoading}
             className="bg-brand hover:bg-brand-hover disabled:opacity-50 text-white font-semibold py-3 rounded-xl transition-colors"
           >
             {loginLoading ? 'Logging in…' : 'Log In'}
           </button>
-          <a href="/reset-password" className="text-center text-[#877F8D] hover:text-brand text-xs transition-colors">
+          <a href="/reset-password" className="text-center text-ad-muted hover:text-brand text-xs transition-colors">
             Forgot password?
           </a>
         </form>
@@ -221,13 +221,13 @@ export default function SuperAdminPage() {
             <span className="text-white text-xs font-black">VW</span>
           </div>
           <div>
-            <p className="text-[#F0EDE8] text-sm font-semibold leading-tight">Virtual Waitress</p>
-            <p className="text-[#4a4a4a] text-[10px] uppercase tracking-wider">Platform Admin</p>
+            <p className="text-foreground text-sm font-semibold leading-tight">Virtual Waitress</p>
+            <p className="text-ad-faint text-[10px] uppercase tracking-wider">Platform Admin</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
-          {lastUpdated && <p className="text-[#4a4a4a] text-xs hidden sm:block">Updated {lastUpdated}</p>}
-          <button onClick={handleLogout} className="text-[#877F8D] hover:text-[#ff6b6b] text-sm font-medium transition-colors">
+          {lastUpdated && <p className="text-ad-faint text-xs hidden sm:block">Updated {lastUpdated}</p>}
+          <button onClick={handleLogout} className="text-ad-muted hover:text-ad-urgent text-sm font-medium transition-colors">
             Log out
           </button>
         </div>
@@ -235,7 +235,7 @@ export default function SuperAdminPage() {
 
       <main className="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-8">
         {statsError && (
-          <p className="text-[#ff6b6b] text-sm bg-[#ff6b6b]/10 border border-[#ff6b6b]/20 rounded-xl px-4 py-3">{statsError}</p>
+          <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">{statsError}</p>
         )}
 
         {/* Stat cards */}
@@ -247,50 +247,50 @@ export default function SuperAdminPage() {
             { label: 'Total orders',   value: s.orders.total },
             { label: 'Total revenue',  value: fmt(s.orders.revenue) },
           ].map(({ label, value }) => (
-            <div key={label} className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-              <p className="text-[#4a4a4a] text-xs uppercase tracking-wider mb-2">{label}</p>
-              <p className="text-[#F0EDE8] text-2xl font-bold">{value}</p>
+            <div key={label} className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
+              <p className="text-ad-faint text-xs uppercase tracking-wider mb-2">{label}</p>
+              <p className="text-foreground text-2xl font-bold">{value}</p>
             </div>
           ))}
         </div>
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-            <p className="text-[#F0EDE8] text-sm font-semibold mb-4">Monthly Signups</p>
+          <div className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
+            <p className="text-foreground text-sm font-semibold mb-4">Monthly Signups</p>
             <ColumnChart labels={monthLabels} values={s.monthlySignups.map(m => m.count)} />
           </div>
-          <div className="bg-[#161616] border border-white/[0.06] rounded-2xl p-5">
-            <p className="text-[#F0EDE8] text-sm font-semibold mb-4">Top by Revenue</p>
+          <div className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
+            <p className="text-foreground text-sm font-semibold mb-4">Top by Revenue</p>
             <HBarChart labels={topByRevenue.map(r => r.name)} values={topByRevenue.map(r => r.revenue)} formatFn={fmt} />
           </div>
         </div>
 
         {/* Restaurants table */}
-        <div className="bg-[#161616] border border-white/[0.06] rounded-2xl overflow-hidden">
+        <div className="bg-ad-card border border-white/[0.06] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-white/[0.05]">
-            <p className="text-[#F0EDE8] text-sm font-semibold">All Venues</p>
+            <p className="text-foreground text-sm font-semibold">All Venues</p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/[0.05]">
                   {['Name', 'Slug', 'Joined', 'Orders', 'Revenue', 'Last Order'].map(h => (
-                    <th key={h} className="px-5 py-3 text-left text-[#4a4a4a] text-xs uppercase tracking-wider font-medium whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-5 py-3 text-left text-ad-faint text-xs uppercase tracking-wider font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
                 {s.breakdown.length === 0 ? (
-                  <tr><td colSpan={6} className="px-5 py-8 text-[#4a4a4a] text-center">No venues yet</td></tr>
+                  <tr><td colSpan={6} className="px-5 py-8 text-ad-faint text-center">No venues yet</td></tr>
                 ) : s.breakdown.map(r => (
                   <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-5 py-3 text-[#F0EDE8] font-medium whitespace-nowrap">{r.name}</td>
-                    <td className="px-5 py-3 text-[#877F8D] font-mono text-xs">{r.slug}</td>
-                    <td className="px-5 py-3 text-[#877F8D] whitespace-nowrap">{fmtDate(r.created_at)}</td>
-                    <td className="px-5 py-3 text-[#877F8D]">{r.orders}</td>
-                    <td className="px-5 py-3 text-[#F0EDE8] whitespace-nowrap">{fmt(r.revenue)}</td>
-                    <td className="px-5 py-3 text-[#877F8D] whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
+                    <td className="px-5 py-3 text-foreground font-medium whitespace-nowrap">{r.name}</td>
+                    <td className="px-5 py-3 text-ad-muted font-mono text-xs">{r.slug}</td>
+                    <td className="px-5 py-3 text-ad-muted whitespace-nowrap">{fmtDate(r.created_at)}</td>
+                    <td className="px-5 py-3 text-ad-muted">{r.orders}</td>
+                    <td className="px-5 py-3 text-foreground whitespace-nowrap">{fmt(r.revenue)}</td>
+                    <td className="px-5 py-3 text-ad-muted whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
                   </tr>
                 ))}
               </tbody>

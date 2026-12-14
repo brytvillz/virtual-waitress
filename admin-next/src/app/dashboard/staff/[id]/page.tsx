@@ -221,8 +221,8 @@ export default function StaffDetailPage() {
   const statusClass = member?.removed_at
     ? 'text-ad-faint bg-[var(--ad-hover)] border-[var(--ad-border)]'
     : member?.suspended_at
-    ? 'text-[#ff6b6b] bg-[#ff6b6b]/10 border-[#ff6b6b]/20'
-    : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+    ? 'text-ad-urgent bg-ad-urgent/10 border-ad-urgent/20'
+    : 'text-ad-paid bg-ad-paid/10 border-ad-paid/20';
 
   const tickFmt = getTickFormatter(range);
 
@@ -239,7 +239,7 @@ export default function StaffDetailPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading…
         </div>
       ) : (
@@ -253,7 +253,7 @@ export default function StaffDetailPage() {
                   member?.suspended_at ? 'bg-white/[0.04]' : 'bg-brand/15'
                 }`}>
                   <span className={`text-lg font-bold ${
-                    member?.removed_at ? 'text-[#444]' :
+                    member?.removed_at ? 'text-ad-faint' :
                     member?.suspended_at ? 'text-ad-faint' : 'text-brand'
                   }`}>
                     {(member?.name || '?')[0].toUpperCase()}
@@ -433,8 +433,8 @@ function PaymentBadge({ isPaid }: { isPaid: boolean }) {
   if (isPaid) {
     return (
       <span className="inline-flex items-center gap-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-        <span className="text-emerald-400 text-xs font-semibold">Paid</span>
+        <span className="w-1.5 h-1.5 rounded-full bg-ad-paid shrink-0" />
+        <span className="text-ad-paid text-xs font-semibold">Paid</span>
       </span>
     );
   }

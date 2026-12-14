@@ -57,8 +57,8 @@ const PAYMENT_LABELS: Record<string, string> = {
 const STATUS_META: Record<string, { label: string; dot: string; card: string }> = {
   pending:   { label: 'Pending',   dot: 'bg-amber-400 animate-pulse', card: 'border-amber-500/20 bg-amber-500/[0.04]' },
   preparing: { label: 'Preparing', dot: 'bg-blue-400',                card: 'border-blue-500/20 bg-blue-500/[0.04]'  },
-  served:    { label: 'Served',    dot: 'bg-emerald-400',             card: 'border-emerald-500/20'                   },
-  cancelled: { label: 'Cancelled', dot: 'bg-[#ff6b6b]',              card: 'border-[#ff6b6b]/10'                     },
+  served:    { label: 'Served',    dot: 'bg-ad-paid',             card: 'border-ad-paid/20'                   },
+  cancelled: { label: 'Cancelled', dot: 'bg-ad-urgent',              card: 'border-ad-urgent/10'                     },
 };
 
 // Set to true to re-enable the Mark served button on order cards.
@@ -673,7 +673,7 @@ export default function OrdersPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading orders…
         </div>
       ) : (
@@ -713,7 +713,7 @@ export default function OrdersPage() {
                             <span className="text-ad-muted text-xs">{rounds} round{rounds !== 1 ? 's' : ''}</span>
                             <span className="text-foreground font-semibold text-sm">{fmt(total)}</span>
                             <svg
-                              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#877F8D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                              width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ad-muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                               style={{ transform: isViewing ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}
                             >
                               <polyline points="6 9 12 15 18 9" />
@@ -765,14 +765,14 @@ export default function OrdersPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <button
                                   onClick={() => { setSettleTabId(tab.id); setSettleError(null); setDialogVenueId(restaurant?.id ?? null); }}
-                                  className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-400 border border-emerald-600/25 transition-colors"
+                                  className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-ad-paid/15 hover:bg-ad-paid/25 text-ad-paid border border-ad-paid/25 transition-colors"
                                 >
                                   Mark tab paid
                                 </button>
                                 {canManagePayments && (
                                   <button
                                     onClick={() => { setVoidTabId(tab.id); setVoidReason(''); setVoidError(null); setDialogVenueId(restaurant?.id ?? null); }}
-                                    className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#ff6b6b]/10 hover:bg-[#ff6b6b]/20 text-[#ff6b6b] border border-[#ff6b6b]/20 transition-colors"
+                                    className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-ad-urgent/10 hover:bg-ad-urgent/20 text-ad-urgent border border-ad-urgent/20 transition-colors"
                                   >
                                     Cancel whole tab
                                   </button>
@@ -784,14 +784,14 @@ export default function OrdersPage() {
                             {isSettling && (
                               <div>
                                 <p className="text-ad-muted text-xs mb-2 font-medium">How did they pay?</p>
-                                {settleError && <p className="text-[#ff6b6b] text-xs mb-2">{settleError}</p>}
+                                {settleError && <p className="text-ad-urgent text-xs mb-2">{settleError}</p>}
                                 <div className="grid grid-cols-3 gap-2 mb-2">
                                   {(['cash', 'transfer', 'pos'] as const).map(m => (
                                     <button
                                       key={m}
                                       disabled={settleSubmitting}
                                       onClick={() => settleTab(tab.id, m)}
-                                      className="py-3 rounded-xl border border-[var(--ad-border-hi)] bg-white/[0.04] hover:bg-emerald-600/20 hover:border-emerald-500/40 text-foreground text-sm font-semibold transition-colors disabled:opacity-50"
+                                      className="py-3 rounded-xl border border-[var(--ad-border-hi)] bg-white/[0.04] hover:bg-ad-paid/20 hover:border-ad-paid/40 text-foreground text-sm font-semibold transition-colors disabled:opacity-50"
                                     >
                                       {settleSubmitting ? '…' : PAYMENT_LABELS[m]}
                                     </button>
@@ -812,18 +812,18 @@ export default function OrdersPage() {
                                 <p className="text-ad-muted text-xs mb-2 font-medium">Reason for voiding this tab:</p>
                                 <textarea
                                   rows={2}
-                                  className="w-full bg-white/[0.04] border border-[var(--ad-border-hi)] rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-ad-faint outline-none focus:border-[#ff6b6b]/40 resize-none mb-2"
+                                  className="w-full bg-white/[0.04] border border-[var(--ad-border-hi)] rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-ad-faint outline-none focus:border-ad-urgent/40 resize-none mb-2"
                                   placeholder="e.g. Walk-out, system error, duplicate"
                                   value={voidReason}
                                   onChange={e => setVoidReason(e.target.value)}
                                   autoFocus
                                 />
-                                {voidError && <p className="text-[#ff6b6b] text-xs mb-2">{voidError}</p>}
+                                {voidError && <p className="text-ad-urgent text-xs mb-2">{voidError}</p>}
                                 <div className="flex items-center gap-2">
                                   <button
                                     disabled={voidSubmitting || !voidReason.trim()}
                                     onClick={() => voidTab(tab.id, voidReason.trim())}
-                                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#ff6b6b]/15 hover:bg-[#ff6b6b]/25 text-[#ff6b6b] border border-[#ff6b6b]/25 transition-colors disabled:opacity-50"
+                                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-ad-urgent/15 hover:bg-ad-urgent/25 text-ad-urgent border border-ad-urgent/25 transition-colors disabled:opacity-50"
                                   >
                                     {voidSubmitting ? 'Voiding…' : 'Void tab'}
                                   </button>
@@ -862,7 +862,7 @@ export default function OrdersPage() {
               )}
               {resolvedMsgs.map(msg => (
                 <div key={msg.id} className="flex items-center gap-3 px-5 py-3 border-b border-[var(--ad-border)] last:border-b-0">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${msg.type === 'approved' ? 'bg-[#ff6b6b]' : 'bg-[#4a4a4a]'}`} />
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${msg.type === 'approved' ? 'bg-ad-urgent' : 'bg-ad-faint'}`} />
                   <span className="text-ad-muted text-sm font-medium">
                     {msg.type === 'approved'
                       ? `Order cancelled — ${msg.location}`
@@ -893,7 +893,7 @@ export default function OrdersPage() {
           {active.length === 0 ? (
             <div className="bg-ad-surface-2 border border-[var(--ad-border)] rounded-2xl p-10 text-center mb-6">
               <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-ad-surface-2 flex items-center justify-center">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ad-faint)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
                   <rect x="9" y="3" width="6" height="4" rx="1"/>
                   <path d="M9 12h6M9 16h4"/>
@@ -1024,12 +1024,12 @@ function CancellationRequestCard({
         <span className="text-orange-400 text-xs font-semibold shrink-0">Reason:</span>
         <span className="text-ad-muted-hi text-xs">{req.reason}</span>
       </div>
-      {error && <p className="text-[#ff6b6b] text-xs mb-2">{error}</p>}
+      {error && <p className="text-ad-urgent text-xs mb-2">{error}</p>}
       <div className="flex items-center gap-2">
         <button
           onClick={onApprove}
           disabled={isDeciding}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#ff6b6b]/15 hover:bg-[#ff6b6b]/25 text-[#ff6b6b] border border-[#ff6b6b]/25 hover:border-[#ff6b6b]/40 transition-colors disabled:opacity-50"
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-ad-urgent/15 hover:bg-ad-urgent/25 text-ad-urgent border border-ad-urgent/25 hover:border-ad-urgent/40 transition-colors disabled:opacity-50"
         >
           {isDeciding ? 'Processing…' : 'Approve cancellation'}
         </button>
@@ -1056,8 +1056,8 @@ function PaymentBadge({ order, staffMap }: { order: Order; staffMap: Record<stri
     const timeStr    = order.paid_at ? fmtTime(order.paid_at) : '';
     return (
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-        <span className="text-emerald-400 text-xs font-semibold">
+        <span className="w-1.5 h-1.5 rounded-full bg-ad-paid shrink-0" />
+        <span className="text-ad-paid text-xs font-semibold">
           PAID{methodStr ? ` · ${methodStr}` : ''}{timeStr ? ` · ${timeStr}` : ''} · by {payerName}
         </span>
       </div>
@@ -1160,7 +1160,7 @@ function OrderCard({
         {!order.is_paid && !isPayingThis && (
           <button
             onClick={onStartPayment}
-            className="text-sm font-semibold bg-emerald-600/15 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-600/25 hover:border-emerald-500/50 px-4 py-2.5 rounded-xl transition-colors"
+            className="text-sm font-semibold bg-ad-paid/15 hover:bg-ad-paid/30 text-ad-paid border border-ad-paid/25 hover:border-ad-paid/50 px-4 py-2.5 rounded-xl transition-colors"
           >
             Mark paid
           </button>
@@ -1168,7 +1168,7 @@ function OrderCard({
         {order.is_paid && canManagePayments && !isConfirmingUnpaid && (
           <button
             onClick={onStartMarkUnpaid}
-            className="text-xs text-ad-muted hover:text-[#ff6b6b] border border-white/[0.14] hover:border-[#ff6b6b]/40 px-3 py-2 rounded-lg transition-colors"
+            className="text-xs text-ad-muted hover:text-ad-urgent border border-white/[0.14] hover:border-ad-urgent/40 px-3 py-2 rounded-lg transition-colors"
           >
             Mark unpaid
           </button>
@@ -1178,7 +1178,7 @@ function OrderCard({
             <span className="text-ad-muted text-xs">Reverse payment?</span>
             <button
               onClick={onConfirmMarkUnpaid}
-              className="text-xs font-semibold text-[#ff6b6b] hover:bg-[#ff6b6b]/10 px-3 py-1.5 rounded-lg border border-[#ff6b6b]/30 transition-colors"
+              className="text-xs font-semibold text-ad-urgent hover:bg-ad-urgent/10 px-3 py-1.5 rounded-lg border border-ad-urgent/30 transition-colors"
             >
               Yes, mark unpaid
             </button>
@@ -1220,7 +1220,7 @@ function OrderCard({
               <p className="text-ad-muted text-xs">Reason: {cancelReason}</p>
             )}
             {paidBeforeCancel && (
-              <p className="text-emerald-400 text-xs">
+              <p className="text-ad-paid text-xs">
                 Collected before cancellation · {PAYMENT_LABELS[paidBeforeCancel.method] ?? paidBeforeCancel.method} · {fmt(order.total)}{paidBeforeCancel.reason ? ` · ${paidBeforeCancel.reason}` : ''}
               </p>
             )}
@@ -1237,7 +1237,7 @@ function OrderCard({
               />
             )}
             {markUnpaidError && (
-              <p className="text-[#ff6b6b] text-xs">{markUnpaidError}</p>
+              <p className="text-ad-urgent text-xs">{markUnpaidError}</p>
             )}
             {canManagePayments && (
               <div className="flex justify-end">
@@ -1324,7 +1324,7 @@ function OrderCard({
             />
           )}
           {markUnpaidError && (
-            <p className="text-[#ff6b6b] text-xs">{markUnpaidError}</p>
+            <p className="text-ad-urgent text-xs">{markUnpaidError}</p>
           )}
         </div>
       )}
@@ -1360,7 +1360,7 @@ function OrderCard({
           ) : (
             <button
               onClick={onStartCancel}
-              className="text-xs text-ad-faint hover:text-[#ff6b6b] transition-colors"
+              className="text-xs text-ad-faint hover:text-ad-urgent transition-colors"
             >
               Cancel order
             </button>
@@ -1406,12 +1406,12 @@ function CancelOrderPicker({
               key={r}
               disabled={submitting}
               onClick={() => onPickReason(r === 'Other' ? '__other__' : r)}
-              className="text-left text-sm text-ad-muted-hi hover:text-foreground bg-[var(--ad-hover)] hover:bg-[#ff6b6b]/[0.08] border border-[var(--ad-border)] hover:border-[#ff6b6b]/20 rounded-xl px-4 py-3 transition-colors disabled:opacity-50"
+              className="text-left text-sm text-ad-muted-hi hover:text-foreground bg-[var(--ad-hover)] hover:bg-ad-urgent/[0.08] border border-[var(--ad-border)] hover:border-ad-urgent/20 rounded-xl px-4 py-3 transition-colors disabled:opacity-50"
             >
               {r}
             </button>
           ))}
-          {error && <p className="text-[#ff6b6b] text-xs mt-1">{error}</p>}
+          {error && <p className="text-ad-urgent text-xs mt-1">{error}</p>}
           <button
             onClick={onClose}
             className="text-xs text-ad-faint hover:text-ad-muted mt-1 transition-colors"
@@ -1423,18 +1423,18 @@ function CancelOrderPicker({
         <div>
           <textarea
             rows={2}
-            className="w-full bg-white/[0.04] border border-[var(--ad-border-hi)] rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-ad-faint outline-none focus:border-[#ff6b6b]/40 resize-none mb-2"
+            className="w-full bg-white/[0.04] border border-[var(--ad-border-hi)] rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-ad-faint outline-none focus:border-ad-urgent/40 resize-none mb-2"
             placeholder="e.g. Customer left before order was ready"
             value={otherText}
             onChange={e => onOtherChange(e.target.value)}
             autoFocus
           />
-          {error && <p className="text-[#ff6b6b] text-xs mb-2">{error}</p>}
+          {error && <p className="text-ad-urgent text-xs mb-2">{error}</p>}
           <div className="flex items-center gap-2">
             <button
               disabled={submitting || !otherText.trim()}
               onClick={onSubmitOther}
-              className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#ff6b6b]/15 hover:bg-[#ff6b6b]/25 text-[#ff6b6b] border border-[#ff6b6b]/25 transition-colors disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-ad-urgent/15 hover:bg-ad-urgent/25 text-ad-urgent border border-ad-urgent/25 transition-colors disabled:opacity-50"
             >
               {submitting ? 'Cancelling…' : 'Cancel order'}
             </button>
@@ -1479,13 +1479,13 @@ function PaymentMethodPicker({
             key={m}
             disabled={saving}
             onClick={() => pick(m)}
-            className="py-3 rounded-xl border border-[var(--ad-border-hi)] bg-white/[0.04] hover:bg-emerald-600/20 hover:border-emerald-500/40 text-foreground text-sm font-semibold transition-colors disabled:opacity-50"
+            className="py-3 rounded-xl border border-[var(--ad-border-hi)] bg-white/[0.04] hover:bg-ad-paid/20 hover:border-ad-paid/40 text-foreground text-sm font-semibold transition-colors disabled:opacity-50"
           >
             {PAYMENT_LABELS[m]}
           </button>
         ))}
       </div>
-      {error && <p className="text-[#ff6b6b] text-xs mt-2">{error}</p>}
+      {error && <p className="text-ad-urgent text-xs mt-2">{error}</p>}
       <button
         onClick={onCancel}
         className="mt-2 text-xs text-ad-faint hover:text-ad-muted transition-colors"

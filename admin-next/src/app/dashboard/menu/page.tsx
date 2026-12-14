@@ -49,7 +49,7 @@ function IconFood() {
 
 function CategoryBadge({ name }: { name: string }) {
   return (
-    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1a0f14] border border-brand/25 text-brand text-xs font-bold shrink-0 select-none">
+    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-brand/8 border border-brand/25 text-brand text-xs font-bold shrink-0 select-none">
       {(name || '?').charAt(0).toUpperCase()}
     </span>
   );
@@ -60,7 +60,7 @@ function StationBadge({ station }: { station: 'bar' | 'kitchen' | null }) {
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[12px] font-semibold shrink-0 ${
       station === 'kitchen'
         ? 'bg-brand/10 text-brand'
-        : 'bg-[#1FA463]/10 text-[#1FA463]'
+        : 'bg-ad-paid/10 text-ad-paid'
     }`}>
       {station === 'kitchen' ? 'Kitchen' : 'Bar'}
     </span>
@@ -400,7 +400,7 @@ export default function MenuPage() {
 
       {loading ? (
         <div className="flex items-center gap-2 text-ad-muted text-sm">
-          <span className="w-4 h-4 border-2 border-[#877F8D] border-t-transparent rounded-full animate-spin" />
+          <span className="w-4 h-4 border-2 border-ad-muted border-t-transparent rounded-full animate-spin" />
           Loading menu…
         </div>
       ) : categories.length === 0 ? (
@@ -468,7 +468,7 @@ export default function MenuPage() {
                     </button>
                     <button
                       onClick={() => deleteCategory(cat)}
-                      className="px-3 py-1.5 rounded-lg border border-[#ff6b6b]/20 text-[#ff6b6b] text-xs font-medium hover:bg-[#ff6b6b]/10 transition-colors"
+                      className="px-3 py-1.5 rounded-lg border border-ad-urgent/20 text-ad-urgent text-xs font-medium hover:bg-ad-urgent/10 transition-colors"
                     >
                       Delete
                     </button>
@@ -498,7 +498,7 @@ export default function MenuPage() {
                           <p className="text-foreground text-sm font-medium leading-snug flex-1">
                             {item.name}
                             {!item.available && (
-                              <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[12px] font-semibold bg-[#ff6b6b]/10 text-[#ff6b6b] align-middle">
+                              <span className="ml-2 inline-block px-1.5 py-0.5 rounded text-[12px] font-semibold bg-ad-urgent/10 text-ad-urgent align-middle">
                                 Sold out
                               </span>
                             )}
@@ -506,7 +506,7 @@ export default function MenuPage() {
                           {/* Toggle */}
                           <button
                             onClick={() => toggleAvailable(item, !item.available)}
-                            className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${item.available ? 'bg-brand' : 'bg-[#333]'}`}
+                            className={`relative flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${item.available ? 'bg-brand' : 'bg-ad-faint'}`}
                             title={item.available ? 'Mark as sold out' : 'Mark as available'}
                             aria-label={item.available ? 'Mark as sold out' : 'Mark as available'}
                           >
@@ -532,7 +532,7 @@ export default function MenuPage() {
                           </button>
                           <button
                             onClick={() => deleteItem(item)}
-                            className="px-3 py-1.5 rounded-lg border border-[#ff6b6b]/20 text-[#ff6b6b] text-xs font-medium hover:bg-[#ff6b6b]/10 transition-colors"
+                            className="px-3 py-1.5 rounded-lg border border-ad-urgent/20 text-ad-urgent text-xs font-medium hover:bg-ad-urgent/10 transition-colors"
                           >
                             Delete
                           </button>
@@ -593,7 +593,7 @@ export default function MenuPage() {
             {/* Modal header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--ad-border)]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#1a0f14] border border-brand/25 flex items-center justify-center text-brand">
+                <div className="w-8 h-8 rounded-lg bg-brand/8 border border-brand/25 flex items-center justify-center text-brand">
                   <IconScan />
                 </div>
                 <div>
@@ -639,7 +639,7 @@ export default function MenuPage() {
                     onChange={handleFileSelect}
                   />
                   {scanError && (
-                    <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 px-4 py-3 rounded-xl">{scanError}</p>
+                    <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 px-4 py-3 rounded-xl">{scanError}</p>
                   )}
                   <button
                     onClick={analyseScan}
@@ -659,8 +659,8 @@ export default function MenuPage() {
               {/* Step: preview */}
               {scanStep === 'preview' && scanResult && (
                 <div>
-                  <div className="mb-4 bg-[#0f1a0f] border border-[#2a5a2a]/40 rounded-xl px-4 py-3">
-                    <p className="text-[#6aab6a] text-sm font-medium">
+                  <div className="mb-4 bg-ad-paid/8 border border-ad-paid/30 rounded-xl px-4 py-3">
+                    <p className="text-ad-paid text-sm font-medium">
                       Found {scanResult.categories.length} {scanResult.categories.length === 1 ? 'category' : 'categories'} and {totalItems} items
                     </p>
                   </div>
@@ -683,7 +683,7 @@ export default function MenuPage() {
                     ))}
                   </div>
                   {scanError && (
-                    <p className="text-[#ff6b6b] text-sm mb-4 bg-[#ff6b6b]/10 px-4 py-3 rounded-xl">{scanError}</p>
+                    <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 px-4 py-3 rounded-xl">{scanError}</p>
                   )}
                   <div className="flex gap-2">
                     <button
