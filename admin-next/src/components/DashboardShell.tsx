@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { createContext, useContext } from 'react';
 import { setActiveRestaurant } from '@/app/dashboard/actions';
+import { SHOW_HISTORY } from '@/lib/features';
 import type { User } from '@supabase/supabase-js';
 
 const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
@@ -52,24 +53,30 @@ type NavEntry = NavLeaf | NavGroup;
 function isGroup(e: NavEntry): e is NavGroup { return 'children' in e; }
 
 const NAV_ITEMS: NavEntry[] = [
-  { key: 'today',    label: 'Today',             icon: IconChart,    href: '/dashboard' },
-  { key: 'orders',   label: 'Orders',            icon: IconOrders,   children: [
+  { key: 'today',    label: 'Today',    icon: IconChart,    href: '/dashboard' },
+  { key: 'orders',   label: 'Orders',   icon: IconOrders,   children: [
     { href: '/dashboard/orders',              label: 'Recent orders' },
     { href: '/dashboard/orders?view=paid',    label: 'Paid' },
     { href: '/dashboard/orders?view=unpaid',  label: 'Unpaid' },
   ]},
-  { key: 'menu',     label: 'Menu',              icon: IconMenu,     href: '/dashboard/menu' },
-  { key: 'staff',    label: 'Staff',             icon: IconStaff,    children: [
-    { href: '/dashboard/staff',      label: 'Staff' },
+  { key: 'menu',     label: 'Menu',     icon: IconMenu,     href: '/dashboard/menu' },
+  { key: 'staff',    label: 'Staff',    icon: IconStaff,    children: [
+    { href: '/dashboard/staff',      label: 'Add staff' },
     { href: '/dashboard/staff-pay',  label: 'Staff pay' },
   ]},
-  { key: 'ledger',   label: 'Waiters owing you', icon: IconLedger,   href: '/dashboard/ledger' },
-  { key: 'history',  label: 'History',           icon: IconHistory,  children: [
-    { href: '/dashboard/history/waiters',   label: 'Waiters' },
-    { href: '/dashboard/history/bar',       label: 'Bar' },
-    { href: '/dashboard/history/payments',  label: 'Payments' },
+  { key: 'bar',      label: 'Bar',      icon: IconBar,      href: '/dashboard/bar' },
+  { key: 'money',    label: 'Money',    icon: IconMoney,    children: [
+    { href: '/dashboard/history/payments', label: 'Payments' },
   ]},
-  { key: 'settings', label: 'Settings',          icon: IconSettings, children: [
+  ...(SHOW_HISTORY ? [{
+    key: 'history', label: 'History', icon: IconHistory,
+    children: [
+      { href: '/dashboard/history/waiters',   label: 'Waiters' },
+      { href: '/dashboard/history/bar',       label: 'Bar' },
+      { href: '/dashboard/history/payments',  label: 'Payments' },
+    ],
+  } as NavEntry] : []),
+  { key: 'settings', label: 'Settings', icon: IconSettings, children: [
     { href: '/dashboard/settings?section=restaurant', label: 'Your business' },
     { href: '/dashboard/settings?section=alerts',     label: 'Alerts' },
     { href: '/dashboard/settings?section=screens',    label: 'Bar screens' },
@@ -307,7 +314,9 @@ export default function DashboardShell({
                     const childQuery = child.href.includes('?') ? child.href.split('?')[1] : '';
                     const curQuery = searchParams.toString();
                     const childActive = pathname === childBase && (
-                      childQuery === '' || curQuery === childQuery || curQuery.startsWith(childQuery + '&')
+                      childQuery === ''
+                        ? curQuery === '' || curQuery === 'view=orders'
+                        : curQuery === childQuery || curQuery.startsWith(childQuery + '&')
                     );
                     return (
                       <Link
@@ -753,6 +762,23 @@ function IconQr({ active }: { active: boolean }) {
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? 'var(--ad-accent)' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
       <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/>
+    </svg>
+  );
+}
+function IconBar({ active }: { active: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? 'var(--ad-accent)' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 2h14l-5 9H10L5 2z"/>
+      <line x1="12" y1="11" x2="12" y2="22"/>
+      <line x1="8" y1="22" x2="16" y2="22"/>
+    </svg>
+  );
+}
+function IconMoney({ active }: { active: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? 'var(--ad-accent)' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
     </svg>
   );
 }

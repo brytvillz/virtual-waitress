@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useCancelCount } from '@/components/DashboardShell';
 import { orderLabel } from '@/lib/orderLabel';
@@ -125,16 +125,12 @@ export default function OrdersPage() {
 
   // Tabs state
   const [openTabs, setOpenTabs]               = useState<TabRow[]>([]);
-  const [viewMode, setViewMode]               = useState<'orders' | 'tabs' | 'paid' | 'unpaid'>('orders');
-
-  // Sync viewMode with ?view= on mount
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get('view');
-    if (v === 'tabs' || v === 'orders' || v === 'paid' || v === 'unpaid') setViewMode(v as typeof viewMode);
-  }, []);
+  const _searchParams = useSearchParams();
+  const _rawView = _searchParams.get('view') ?? '';
+  const viewMode: 'orders' | 'tabs' | 'paid' | 'unpaid' =
+    (_rawView === 'tabs' || _rawView === 'paid' || _rawView === 'unpaid') ? _rawView : 'orders';
 
   function setView(mode: 'orders' | 'tabs') {
-    setViewMode(mode);
     router.replace(`/dashboard/orders?view=${mode}`, { scroll: false });
   }
   const [viewTabId, setViewTabId]             = useState<string | null>(null);

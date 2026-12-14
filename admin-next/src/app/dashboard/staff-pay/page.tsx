@@ -54,6 +54,7 @@ export default function StaffPayPage() {
 
   const [rows,    setRows]    = useState<PerfRow[]>([]);
   const [loading, setLoading] = useState(false);
+  const [search,  setSearch]  = useState('');
 
   const [drillId,   setDrillId]   = useState<string | null>(null);
   const [drillRows, setDrillRows] = useState<DayRow[]>([]);
@@ -113,10 +114,14 @@ export default function StaffPayPage() {
     setDrillLoading(false);
   }
 
-  const totalOrders = rows.reduce((s, r) => s + Number(r.order_count), 0);
-  const totalItems  = rows.reduce((s, r) => s + Number(r.item_count),  0);
-  const totalSales  = rows.reduce((s, r) => s + Number(r.gross_total), 0);
-  const totalPaid   = rows.reduce((s, r) => s + Number(r.paid_total),  0);
+  const filteredRows = search.trim()
+    ? rows.filter(r => r.waiter_name.toLowerCase().includes(search.toLowerCase()))
+    : rows;
+
+  const totalOrders = filteredRows.reduce((s, r) => s + Number(r.order_count), 0);
+  const totalItems  = filteredRows.reduce((s, r) => s + Number(r.item_count),  0);
+  const totalSales  = filteredRows.reduce((s, r) => s + Number(r.gross_total), 0);
+  const totalPaid   = filteredRows.reduce((s, r) => s + Number(r.paid_total),  0);
 
   const venueDate        = venueToday ? new Date(venueToday + 'T12:00:00Z') : null;
   const vFirstLastMonth  = venueDate ? new Date(Date.UTC(venueDate.getUTCFullYear(), venueDate.getUTCMonth() - 1, 1)).toISOString().slice(0, 10) : '';
@@ -125,9 +130,9 @@ export default function StaffPayPage() {
 
   return (
     <div>
-      {/* Date range controls */}
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <div className="flex gap-2">
+      {/* Date range controls — two rows so nothing overflows on mobile */}
+      <div className="mb-4">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
           <button
             onClick={() => { setFrom(vFirstLastMonth); setTo(vLastLastMonth); }}
             className={`px-3 py-1.5 rounded-lg text-sm border transition-colors ${
@@ -148,37 +153,43 @@ export default function StaffPayPage() {
           >
             This month
           </button>
+          {rows.length > 0 && (
+            <button
+              onClick={() => downloadCsv(rows, from, to)}
+              className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--ad-border)] text-ad-muted text-sm hover:border-brand/30 hover:text-foreground transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export CSV
+            </button>
+          )}
         </div>
-        <label className="text-ad-muted text-sm">From</label>
-        <input
-          type="date"
-          value={from}
-          max={to}
-          onChange={e => setFrom(e.target.value)}
-          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
-        />
-        <label className="text-ad-muted text-sm">To</label>
-        <input
-          type="date"
-          value={to}
-          min={from}
-          max={venueToday || undefined}
-          onChange={e => setTo(e.target.value)}
-          className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
-        />
-        {rows.length > 0 && (
-          <button
-            onClick={() => downloadCsv(rows, from, to)}
-            className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--ad-border)] text-ad-muted text-sm hover:border-brand/30 hover:text-foreground transition-colors"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            Export CSV
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <label className="text-ad-muted text-sm">From</label>
+            <input
+              type="date"
+              value={from}
+              max={to}
+              onChange={e => setFrom(e.target.value)}
+              className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-ad-muted text-sm">To</label>
+            <input
+              type="date"
+              value={to}
+              min={from}
+              max={venueToday || undefined}
+              onChange={e => setTo(e.target.value)}
+              className="bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-1.5 text-foreground text-sm outline-none focus:border-brand/50"
+            />
+          </div>
+        </div>
       </div>
 
       {/* Summary stats */}
@@ -198,11 +209,26 @@ export default function StaffPayPage() {
         </div>
       )}
 
+      {/* Search */}
+      {rows.length > 0 && (
+        <div className="mb-4">
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search by waiter name…"
+            className="w-full sm:w-72 bg-ad-surface border border-[var(--ad-border)] rounded-lg px-3 py-2 text-foreground text-sm placeholder:text-ad-faint outline-none focus:border-brand/50"
+          />
+        </div>
+      )}
+
       {/* Main table */}
       {loading ? (
         <p className="text-ad-muted text-sm py-8 text-center">Loading…</p>
       ) : rows.length === 0 ? (
         <p className="text-ad-muted text-sm py-8 text-center">No orders in this period</p>
+      ) : filteredRows.length === 0 ? (
+        <p className="text-ad-muted text-sm py-8 text-center">No waiters match "{search}"</p>
       ) : (
         <div className="rounded-xl border border-[var(--ad-border)] overflow-hidden">
           <div className="overflow-x-auto">
@@ -218,7 +244,7 @@ export default function StaffPayPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(row => {
+                {filteredRows.map(row => {
                   const unpaid  = Number(row.gross_total) - Number(row.paid_total);
                   const isOpen  = drillId === row.waiter_id;
                   return (
