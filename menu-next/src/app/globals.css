@@ -2331,10 +2331,10 @@ body {
 
 /* ── Light theme overrides ───────────────── */
 [data-theme="light"] .waiter-root {
-  --w-bg:          #eef3f7;
-  --w-surface:     #ffffff;
-  --w-surface-2:   #f7fafc;
-  --w-bar:         #f7fafc;
+  --w-bg:          #f1efea;
+  --w-surface:     #fdfcf9;
+  --w-surface-2:   #f7f5f0;
+  --w-bar:         #f7f5f0;
   --w-border:      rgba(15,23,32,0.08);
   --w-border-hi:   rgba(15,23,32,0.12);
   --w-text:        #0f1720;
@@ -2347,7 +2347,7 @@ body {
   --w-urgent:      #a62533;
   --w-urgent-dim:  rgba(166,37,51,0.12);
   --w-fg:          #0f1720;
-  --w-surface-hi:  #eef3f7;
+  --w-surface-hi:  #f1efea;
   --w-hover-bg:    rgba(15,23,32,0.04);
   --w-chrome-top:  103px;
   --w-amber:       #8d5712;
