@@ -46,13 +46,14 @@ const OwnedRestaurantsContext = createContext<NonNullable<Restaurant>[]>([]);
 export function useOwnedRestaurants() { return useContext(OwnedRestaurantsContext); }
 
 const NAV = [
-  { href: '/dashboard',           label: 'Today',     icon: IconChart },
-  { href: '/dashboard/orders',    label: 'Orders',    icon: IconOrders },
-  { href: '/dashboard/menu',      label: 'Menu',      icon: IconMenu },
-  { href: '/dashboard/staff',     label: 'Staff',     icon: IconStaff },
+  { href: '/dashboard',           label: 'Today',            icon: IconChart },
+  { href: '/dashboard/orders',    label: 'Orders',           icon: IconOrders },
+  { href: '/dashboard/menu',      label: 'Menu',             icon: IconMenu },
+  { href: '/dashboard/staff',     label: 'Staff',            icon: IconStaff },
+  { href: '/dashboard/staff-pay', label: 'Staff pay',        icon: IconPay },
   { href: '/dashboard/ledger',    label: 'Waiters owing you', icon: IconLedger },
-  { href: '/dashboard/history',   label: 'History',   icon: IconHistory },
-  { href: '/dashboard/settings',  label: 'Settings',  icon: IconSettings },
+  { href: '/dashboard/history',   label: 'History',          icon: IconHistory },
+  { href: '/dashboard/settings',  label: 'Settings',         icon: IconSettings },
 ];
 
 export default function DashboardShell({
@@ -214,7 +215,7 @@ export default function DashboardShell({
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5">
         {NAV.map(({ href, label, icon: Icon }) => {
-          const active = href === '/dashboard' ? pathname === href : pathname.startsWith(href);
+          const active = href === '/dashboard' ? pathname === href : (pathname === href || pathname.startsWith(href + '/'));
           const showBadge = href === '/dashboard/orders' && pendingCancelCount > 0;
           return (
             <Link
@@ -645,6 +646,14 @@ function IconStaff({ active }: { active: boolean }) {
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
       <circle cx="9" cy="7" r="4"/>
       <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  );
+}
+function IconPay({ active }: { active: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? '#1FA463' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="5" width="20" height="14" rx="2"/>
+      <line x1="2" y1="10" x2="22" y2="10"/>
     </svg>
   );
 }
