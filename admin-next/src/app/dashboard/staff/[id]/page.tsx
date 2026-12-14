@@ -14,6 +14,7 @@ import {
   rangeLabel, rangeButtonLabel, rangeDateDisplay,
   getTickFormatter,
 } from '@/lib/rangeUtils';
+import { fmtVenueTime, fmtVenueDateShort } from '@/lib/venueTime';
 
 type StaffMember = {
   id: string;
@@ -371,14 +372,10 @@ export default function StaffDetailPage() {
                     {orders.map(order => (
                       <tr key={order.id} className="hover:bg-[var(--ad-hover)] transition-colors">
                         <td className="py-3 pl-1 text-ad-faint text-xs tabular-nums whitespace-nowrap">
-                          {new Date(order.created_at).toLocaleTimeString('en-US', {
-                            hour: '2-digit', minute: '2-digit',
-                          })}
+                          {fmtVenueTime(order.created_at, restaurant?.timezone)}
                           {range !== 'today' && (
                             <span className="block text-[11px] text-ad-muted">
-                              {new Date(order.created_at).toLocaleDateString('en-US', {
-                                month: 'short', day: 'numeric',
-                              })}
+                              {fmtVenueDateShort(order.created_at, restaurant?.timezone)}
                             </span>
                           )}
                         </td>

@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useState, useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { createContext, useContext } from 'react';
@@ -45,16 +45,47 @@ export function useCancelCount() { return useContext(CancelCountContext); }
 const OwnedRestaurantsContext = createContext<NonNullable<Restaurant>[]>([]);
 export function useOwnedRestaurants() { return useContext(OwnedRestaurantsContext); }
 
-const NAV = [
-  { href: '/dashboard',           label: 'Today',            icon: IconChart },
-  { href: '/dashboard/orders',    label: 'Orders',           icon: IconOrders },
-  { href: '/dashboard/menu',      label: 'Menu',             icon: IconMenu },
-  { href: '/dashboard/staff',     label: 'Staff',            icon: IconStaff },
-  { href: '/dashboard/staff-pay', label: 'Staff pay',        icon: IconPay },
-  { href: '/dashboard/ledger',    label: 'Waiters owing you', icon: IconLedger },
-  { href: '/dashboard/history',   label: 'History',          icon: IconHistory },
-  { href: '/dashboard/settings',  label: 'Settings',         icon: IconSettings },
+type NavChild = { href: string; label: string };
+type NavGroup = { key: string; label: string; icon: React.FC<{ active: boolean }>; children: NavChild[] };
+type NavLeaf  = { key: string; label: string; icon: React.FC<{ active: boolean }>; href: string };
+type NavEntry = NavLeaf | NavGroup;
+function isGroup(e: NavEntry): e is NavGroup { return 'children' in e; }
+
+const NAV_ITEMS: NavEntry[] = [
+  { key: 'today',    label: 'Today',             icon: IconChart,    href: '/dashboard' },
+  { key: 'orders',   label: 'Orders',            icon: IconOrders,   children: [
+    { href: '/dashboard/orders',              label: 'Recent orders' },
+    { href: '/dashboard/orders?view=paid',    label: 'Paid' },
+    { href: '/dashboard/orders?view=unpaid',  label: 'Unpaid' },
+  ]},
+  { key: 'menu',     label: 'Menu',              icon: IconMenu,     href: '/dashboard/menu' },
+  { key: 'staff',    label: 'Staff',             icon: IconStaff,    children: [
+    { href: '/dashboard/staff',      label: 'Staff' },
+    { href: '/dashboard/staff-pay',  label: 'Staff pay' },
+  ]},
+  { key: 'ledger',   label: 'Waiters owing you', icon: IconLedger,   href: '/dashboard/ledger' },
+  { key: 'history',  label: 'History',           icon: IconHistory,  children: [
+    { href: '/dashboard/history/waiters',   label: 'Waiters' },
+    { href: '/dashboard/history/bar',       label: 'Bar' },
+    { href: '/dashboard/history/payments',  label: 'Payments' },
+  ]},
+  { key: 'settings', label: 'Settings',          icon: IconSettings, children: [
+    { href: '/dashboard/settings?section=restaurant', label: 'Your business' },
+    { href: '/dashboard/settings?section=alerts',     label: 'Alerts' },
+    { href: '/dashboard/settings?section=screens',    label: 'Bar screens' },
+    { href: '/dashboard/settings?section=account',    label: 'My account' },
+    { href: '/dashboard/settings?section=delete',     label: 'Delete' },
+  ]},
 ];
+
+function getActiveGroup(pathname: string): string | null {
+  for (const item of NAV_ITEMS) {
+    if (!isGroup(item)) continue;
+    const paths = item.children.map(c => c.href.split('?')[0]);
+    if (paths.some(p => pathname === p || pathname.startsWith(p + '/'))) return item.key;
+  }
+  return null;
+}
 
 export default function DashboardShell({
   user,
@@ -71,7 +102,9 @@ export default function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(() => getActiveGroup(pathname));
   const [emailBannerDismissed, setEmailBannerDismissed] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [pendingCancelCount, setPendingCancelCount] = useState(0);
@@ -80,6 +113,11 @@ export default function DashboardShell({
 
   const emailUnconfirmed = !user.email_confirmed_at;
   const trialStatus = restaurant ? getTrialStatus(restaurant) : null;
+
+  useEffect(() => {
+    const active = getActiveGroup(pathname);
+    if (active) setOpenGroup(active);
+  }, [pathname]);
 
   useEffect(() => {
     try {
@@ -213,29 +251,82 @@ export default function DashboardShell({
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5">
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = href === '/dashboard' ? pathname === href : (pathname === href || pathname.startsWith(href + '/'));
-          const showBadge = href === '/dashboard/orders' && pendingCancelCount > 0;
+      <nav className="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto">
+        {NAV_ITEMS.map(item => {
+          if (!isGroup(item)) {
+            const active = item.href === '/dashboard'
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(item.href + '/');
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors ${
+                  active ? 'bg-brand/15 text-foreground' : 'text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)]'
+                }`}
+              >
+                <item.icon active={active} />
+                {item.label}
+              </Link>
+            );
+          }
+
+          const isOpen   = openGroup === item.key;
+          const isActive = getActiveGroup(pathname) === item.key;
+          const showBadge = item.key === 'orders' && pendingCancelCount > 0;
+
           return (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors ${
-                active
-                  ? 'bg-brand/15 text-foreground'
-                  : 'text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)]'
-              }`}
-            >
-              <Icon active={active} />
-              {label}
-              {showBadge && (
-                <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center px-1 leading-none">
-                  {pendingCancelCount}
-                </span>
+            <div key={item.key}>
+              <button
+                onClick={() => setOpenGroup(g => g === item.key ? null : item.key)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[15px] font-medium transition-colors ${
+                  isActive ? 'text-foreground hover:bg-[var(--ad-hover)]' : 'text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)]'
+                }`}
+              >
+                <item.icon active={isActive} />
+                <span className="flex-1 text-left">{item.label}</span>
+                {showBadge && (
+                  <span className="min-w-[18px] h-[18px] rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center px-1 leading-none">
+                    {pendingCancelCount}
+                  </span>
+                )}
+                <svg
+                  width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                  className={`shrink-0 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                >
+                  <polyline points="6 9 12 15 18 9"/>
+                </svg>
+              </button>
+
+              {isOpen && (
+                <div className="ml-9 mt-0.5 mb-0.5 flex flex-col gap-0.5">
+                  {item.children.map(child => {
+                    const childBase = child.href.split('?')[0];
+                    const childQuery = child.href.includes('?') ? child.href.split('?')[1] : '';
+                    const curQuery = searchParams.toString();
+                    const childActive = pathname === childBase && (
+                      childQuery === '' || curQuery === childQuery || curQuery.startsWith(childQuery + '&')
+                    );
+                    return (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={`px-3 py-2 rounded-xl text-[14px] font-medium transition-colors ${
+                          childActive
+                            ? 'bg-brand/15 text-foreground'
+                            : 'text-ad-muted hover:text-ad-muted-hi hover:bg-[var(--ad-hover)]'
+                        }`}
+                      >
+                        {child.label}
+                      </Link>
+                    );
+                  })}
+                </div>
               )}
-            </Link>
+            </div>
           );
         })}
       </nav>

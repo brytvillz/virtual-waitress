@@ -16,6 +16,7 @@ import {
   rangeLabel, rangeButtonLabel, rangeDateDisplay,
   getTickFormatter,
 } from '@/lib/rangeUtils';
+import { fmtVenueDateFull, fmtVenueTime } from '@/lib/venueTime';
 
 type Order = {
   id: string;
@@ -356,7 +357,7 @@ export default function AnalyticsPage() {
       <div className="mb-6">
         <h1 className="text-foreground text-2xl font-bold tracking-tight">{restaurant.name}</h1>
         <p className="text-ad-muted text-sm mt-1">
-          {new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' })}
+          {fmtVenueDateFull(restaurant?.timezone)}
         </p>
       </div>
 
@@ -639,7 +640,7 @@ export default function AnalyticsPage() {
                     {todaysVoids.map(v => (
                       <tr key={v.id} className="hover:bg-[var(--ad-hover)] transition-colors">
                         <td className="py-3 pl-1 text-ad-faint text-xs tabular-nums">
-                          {v.voided_at ? new Date(v.voided_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '—'}
+                          {v.voided_at ? fmtVenueTime(v.voided_at, restaurant?.timezone) : '—'}
                         </td>
                         <td className="py-3 text-foreground">
                           {v.quantity}× {v.item_name}
@@ -693,7 +694,7 @@ export default function AnalyticsPage() {
                         <td className="py-3"><PaymentCell order={order} /></td>
                         <td className="py-3 text-right text-ad-muted font-semibold">{fmt(order.total)}</td>
                         <td className="py-3 text-right text-ad-faint text-xs pr-1">
-                          {new Date(order.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                          {fmtVenueTime(order.created_at, restaurant?.timezone)}
                         </td>
                       </tr>
                     ))}
