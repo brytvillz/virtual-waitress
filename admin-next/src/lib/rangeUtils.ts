@@ -58,41 +58,21 @@ export function buildDateRange(startDate: string, endDate: string): string[] {
 }
 
 // Lowercase label for chart subtitles and section headings.
-// Pass todayBd to get the actual month name for thismonth/lastmonth.
-export function rangeLabel(range: Range, todayBd?: string): string {
-  if (range === 'today')  return 'today';
-  if (range === 'last7')  return 'last 7 days';
-  if (range === 'last30') return 'last 30 days';
-  if (range === 'thismonth') {
-    if (todayBd) {
-      return new Date(todayBd + 'T12:00:00Z')
-        .toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' })
-        .toLowerCase();
-    }
-    return 'this month';
-  }
-  // lastmonth
-  if (todayBd) {
-    const d = new Date(todayBd + 'T12:00:00Z');
-    d.setUTCMonth(d.getUTCMonth() - 1);
-    return d.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' }).toLowerCase();
-  }
+export function rangeLabel(range: Range, _todayBd?: string): string {
+  if (range === 'today')     return 'today';
+  if (range === 'last7')     return 'last 7 days';
+  if (range === 'last30')    return 'last 30 days';
+  if (range === 'thismonth') return 'this month';
   return 'last month';
 }
 
 // Capitalised label for the range selector buttons.
-export function rangeButtonLabel(range: Range, todayBd: string): string {
-  if (range === 'today')  return 'Today';
-  if (range === 'last7')  return 'Last 7 days';
-  if (range === 'last30') return 'Last 30 days';
-  if (range === 'thismonth') {
-    return new Date(todayBd + 'T12:00:00Z')
-      .toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
-  }
-  // lastmonth
-  const d = new Date(todayBd + 'T12:00:00Z');
-  d.setUTCMonth(d.getUTCMonth() - 1);
-  return d.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+export function rangeButtonLabel(range: Range, _todayBd: string): string {
+  if (range === 'today')     return 'Today';
+  if (range === 'last7')     return 'Last 7 days';
+  if (range === 'last30')    return 'Last 30 days';
+  if (range === 'thismonth') return 'This month';
+  return 'Last month';
 }
 
 function fmtDate(isoDate: string): string {
