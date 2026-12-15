@@ -418,7 +418,7 @@ export default function AnalyticsPage() {
           {/* Range selector */}
           <div className="flex flex-col items-end gap-1 mb-4">
             <div className="range-scroller w-full flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth lg:w-auto lg:overflow-hidden lg:inline-flex lg:gap-0.5 lg:bg-ad-surface lg:border lg:border-[var(--ad-border)] lg:rounded-xl lg:p-1">
-              {(['today', 'last7', 'last30', 'thismonth', 'lastmonth'] as const).map(r => (
+              {(['today', 'thismonth', 'lastmonth'] as const).map(r => (
                 <button
                   key={r}
                   ref={range === r ? activeRangeRef : null}
@@ -430,8 +430,7 @@ export default function AnalyticsPage() {
                   }`}
                 >
                   {todayBd ? rangeButtonLabel(r, todayBd) : (
-                    r === 'today' ? 'Today' : r === 'last7' ? 'Last 7 days' :
-                    r === 'last30' ? 'Last 30 days' : r === 'thismonth' ? 'This month' : 'Last month'
+                    r === 'today' ? 'Today' : r === 'thismonth' ? 'This month' : 'Last month'
                   )}
                 </button>
               ))}
