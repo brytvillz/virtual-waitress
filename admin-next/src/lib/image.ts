@@ -1,5 +1,4 @@
 // Canvas-based image utilities for upload preprocessing.
-// Both functions output JPEG regardless of the input format.
 
 export function resizeImage(
   file: File,
@@ -25,6 +24,38 @@ export function resizeImage(
           resolve(new File([blob], 'image.jpg', { type: 'image/jpeg' }));
         },
         'image/jpeg',
+        quality,
+      );
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+
+// Resize to WebP, scaling so the longest edge is at most maxLongEdge px.
+export function resizeToWebP(
+  file: File,
+  maxLongEdge = 1600,
+  quality = 0.82,
+): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxLongEdge / img.naturalWidth, maxLongEdge / img.naturalHeight);
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        blob => {
+          if (!blob) { reject(new Error('resize failed')); return; }
+          resolve(new File([blob], 'slide.webp', { type: 'image/webp' }));
+        },
+        'image/webp',
         quality,
       );
     };

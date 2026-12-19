@@ -80,6 +80,7 @@ const NAV_ITEMS: NavEntry[] = [
     { href: '/dashboard/settings?section=restaurant', label: 'Your business' },
     { href: '/dashboard/settings?section=alerts',     label: 'Alerts' },
     { href: '/dashboard/settings?section=screens',    label: 'Bar screens' },
+    { href: '/dashboard/settings?section=photos',     label: 'Photos' },
     { href: '/dashboard/settings?section=account',    label: 'My account' },
     { href: '/dashboard/settings?section=delete',     label: 'Delete' },
   ]},
