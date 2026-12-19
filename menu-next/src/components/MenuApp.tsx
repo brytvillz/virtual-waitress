@@ -593,7 +593,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         <div className="item-info">
           <p className="item-name">{item.name}</p>
           {item.description && <p className="item-desc">{item.description}</p>}
-          <p className="item-price">{fmt(item.price)}</p>
+          {item.price > 0 && <p className="item-price">{fmt(item.price)}</p>}
         </div>
         <div className="item-controls">
           <AddControl item={item} />
@@ -751,7 +751,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         {/* ── Order summary bar ─────────────────────────────────────── */}
         <div className={`order-summary-bar${(itemCount > 0 && orderingEnabled) ? ' visible' : ''}`}>
           <span id="orderItemCount">{itemCount === 1 ? '1 item' : `${itemCount} items`}</span>
-          <span id="orderTotal">{fmt(orderTotal)}</span>
+          {orderTotal > 0 && <span id="orderTotal">{fmt(orderTotal)}</span>}
         </div>
 
         {/* ── Action bar ────────────────────────────────────────────── */}
@@ -815,7 +815,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             <div className="oc-check">✓</div>
             <h2 className="oc-title">Order Confirmed!</h2>
             <p className="oc-meta">
-              Table {orderConfirm.table} · {orderConfirm.itemCount} item{orderConfirm.itemCount !== 1 ? 's' : ''} · {fmt(orderConfirm.total)}
+              Table {orderConfirm.table} · {orderConfirm.itemCount} item{orderConfirm.itemCount !== 1 ? 's' : ''}{orderConfirm.total > 0 ? ` · ${fmt(orderConfirm.total)}` : ''}
             </p>
             <p className="oc-sub">Your waiter has been notified.<br />Sit back and enjoy!</p>
             <button
