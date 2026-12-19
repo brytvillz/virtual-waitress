@@ -52,6 +52,7 @@ interface MenuData { restaurant: RestaurantData; ada: AdaData; categories: MenuC
 interface OrderItem { qty: number; price: number; item_name: string }
 type OrderState = Record<string, OrderItem>;  // keyed by menu_item_id (uuid)
 interface StoredOrder { id: string; table: string; placedAt: number }
+interface HeroSlide { id: string; image_url: string; caption: string | null }
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -95,6 +96,13 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [openCatId, setOpenCatId]         = useState<string | null>(null);
   const catRefs                           = useRef<Record<string, HTMLDivElement | null>>({});
   const menuDataRef                       = useRef<MenuData | null>(null);
+
+  // ── Hero slider ───────────────────────────────────────────────────────────────
+  const [slides, setSlides]               = useState<HeroSlide[]>([]);
+  const [slideIdx, setSlideIdx]           = useState(0);
+  const slideTimerRef                     = useRef<ReturnType<typeof setInterval> | null>(null);
+  const slidesLenRef                      = useRef(0);
+  const touchStartXRef                    = useRef<number | null>(null);
 
 
   // Derived order values
@@ -230,6 +238,21 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       const rid = restaurantRow.id as string;
       setRestaurantId(rid);
 
+      // Hero slides — fetched fresh on every load, never cached.
+      // Liveness (show_until vs. business day) is enforced by the anon RLS policy.
+      // If this fails or returns nothing, the header stays as today.
+      ;(async () => {
+        try {
+          const { data } = await db.from('hero_slides')
+            .select('id, image_url, caption')
+            .eq('restaurant_id', rid)
+            .order('sort_order')
+            .order('created_at')
+            .limit(8);
+          if (data && data.length > 0) setSlides(data as HeroSlide[]);
+        } catch { /* header stays as today */ }
+      })();
+
       let cachedRaw: string | null = null;
       try { cachedRaw = localStorage.getItem(cacheKey); } catch (_) { /* ignore */ }
       const cached = cachedRaw ? JSON.parse(cachedRaw) as MenuData : null;
@@ -281,6 +304,36 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
   }, [adaHide]);
+
+  // ── Hero auto-advance ─────────────────────────────────────────────────────────
+
+  slidesLenRef.current = slides.length;
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (slideTimerRef.current) clearInterval(slideTimerRef.current);
+    slideTimerRef.current = setInterval(() => {
+      setSlideIdx(prev => (prev + 1) % slidesLenRef.current);
+    }, 5000);
+    return () => {
+      if (slideTimerRef.current) { clearInterval(slideTimerRef.current); slideTimerRef.current = null; }
+    };
+  }, [slides.length]);
+
+  function handleHeroTouchStart(e: React.TouchEvent) {
+    if (slideTimerRef.current) { clearInterval(slideTimerRef.current); slideTimerRef.current = null; }
+    touchStartXRef.current = e.touches[0].clientX;
+  }
+
+  function handleHeroTouchEnd(e: React.TouchEvent) {
+    if (touchStartXRef.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) < 40) return;
+    if (dx < 0) setSlideIdx(prev => (prev + 1) % slidesLenRef.current);
+    else        setSlideIdx(prev => (prev - 1 + slidesLenRef.current) % slidesLenRef.current);
+  }
 
   // ── Qty change ─────────────────────────────────────────────────────────────────
 
@@ -604,24 +657,61 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           </div>
         )}
 
-        {/* ── Compact sticky header ──────────────────────────────────── */}
-        <header className="mag-header">
-          <div className="mag-header-left">
-            <div className="mag-header-venue">
-              <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
-              {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
-              {(restaurant?.address || restaurant?.phone) && (
-                <p className="restaurant-info">
+        {/* ── Header: photo hero when slides are ready, plain header otherwise ── */}
+        {restaurant && slides.length > 0 ? (
+          <div
+            className="hero-slider"
+            onTouchStart={handleHeroTouchStart}
+            onTouchEnd={handleHeroTouchEnd}
+          >
+            {slides.map((slide, i) => (
+              <div
+                key={slide.id}
+                className={`hero-slide${i === slideIdx ? ' hero-slide-active' : ''}`}
+                style={{ backgroundImage: `url(${slide.image_url})` }}
+              />
+            ))}
+            {table && orderingEnabled && (
+              <span className="hero-table-pill">Table {table}</span>
+            )}
+            <div className="hero-scrim">
+              <span className="hero-venue-name">{restaurant.name}</span>
+              {(restaurant.address || restaurant.phone) && (
+                <p className="hero-venue-sub">
                   {[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}
                 </p>
               )}
+              {slides[slideIdx]?.caption && (
+                <p className="hero-caption">{slides[slideIdx].caption}</p>
+              )}
+              {slides.length > 1 && (
+                <div className="hero-dots">
+                  {slides.map((_, i) => (
+                    <span key={i} className={`hero-dot${i === slideIdx ? ' hero-dot-active' : ''}`} />
+                  ))}
+                </div>
+              )}
             </div>
-            {table && restaurant && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
           </div>
-          <div className="mag-header-right">
-            {SHOW_HEADER_SIGNIN && <a href="https://dashboard.virtualwaitress.com" className="mag-header-signin">Sign In</a>}
-          </div>
-        </header>
+        ) : (
+          <header className="mag-header">
+            <div className="mag-header-left">
+              <div className="mag-header-venue">
+                <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
+                {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
+                {(restaurant?.address || restaurant?.phone) && (
+                  <p className="restaurant-info">
+                    {[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+              </div>
+              {table && restaurant && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
+            </div>
+            <div className="mag-header-right">
+              {SHOW_HEADER_SIGNIN && <a href="https://dashboard.virtualwaitress.com" className="mag-header-signin">Sign In</a>}
+            </div>
+          </header>
+        )}
 
         {/* ── Menu content ──────────────────────────────────────────── */}
         <main id="magContent" className="mag-content">

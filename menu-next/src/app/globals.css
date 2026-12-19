@@ -1965,6 +1965,103 @@ body {
   line-height: 1;
 }
 
+/* ── Hero photo slider ───────────────────────────────────────────────────── */
+
+.hero-slider {
+  position: relative;
+  width: 100%;
+  height: min(260px, 42svh);
+  overflow: hidden;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  will-change: opacity;
+}
+
+.hero-slide-active {
+  opacity: 1;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 25%, rgba(0,0,0,0.78) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px 16px;
+  pointer-events: none;
+}
+
+.hero-venue-name {
+  font-family: var(--serif, 'Playfair Display', Georgia, serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  line-height: 1.2;
+}
+
+.hero-venue-sub {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.75);
+  margin-top: 2px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
+
+.hero-caption {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.88);
+  margin-top: 5px;
+  font-style: italic;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  line-height: 1.35;
+}
+
+.hero-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.hero-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.35);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+
+.hero-dot-active {
+  background: rgba(255,255,255,0.9);
+}
+
+.hero-table-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.5);
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 10px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* ── Magazine content ────────────────────────────────────────────────────── */
 
 .mag-content {
