@@ -29,7 +29,7 @@
   --nav-border: rgba(255,255,255,0.06);
   --card-glass: rgba(10,17,25,0.52);
   --stepper-bg: #0d141d;
-  --bg-texture: image-set(url('/images/bg-texture-new.webp') type('image/webp'), url('/images/bg-texture-new.jpg') type('image/jpeg'));
+  --bg-texture: image-set(url('/images/bg-texture-dark.webp') type('image/webp'), url('/images/bg-texture-dark.jpg') type('image/jpeg'));
   --hero-bg-opacity: 0.18;
   --bubble-bg: rgba(10,17,25,0.72);
   --bubble-border: rgba(255,255,255,0.10);
@@ -1310,7 +1310,7 @@ body {
 .plt-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/images/bg-texture-new.jpg');
+  background-image: url('/images/bg-texture-dark.jpg');
   background-size: cover;
   background-position: center;
   z-index: 0;
@@ -2427,6 +2427,10 @@ body {
 }
 
 /* ── Light theme overrides ───────────────── */
+[data-theme="light"] {
+  --bg-texture: image-set(url('/images/bg-texture-light.webp') type('image/webp'), url('/images/bg-texture-light.jpg') type('image/jpeg'));
+}
+
 [data-theme="light"] .waiter-root {
   --w-bg:          #f1efea;
   --w-surface:     #fdfcf9;
