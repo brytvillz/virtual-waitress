@@ -9,7 +9,13 @@
 -- Fix: drop the broad policy; add a scoped device policy to replace the
 -- only legitimate use case it was covering (paired-device counter entry).
 
-DROP POLICY "Anyone can place an order" ON public.orders;
+-- Deliberate exception to the rule against editing applied migrations,
+-- agreed with the owner. "Anyone can place an order" was created by hand in
+-- the dashboard and never existed in the repository. Migration 037 already
+-- ran on production and dropped it. Adding IF EXISTS changes nothing about
+-- what 037 did on production, but without it the chain can never rebuild
+-- the database from scratch.
+DROP POLICY IF EXISTS "Anyone can place an order" ON public.orders;
 
 CREATE POLICY "device_insert_orders"
   ON public.orders
