@@ -1683,7 +1683,7 @@ body {
 
 .vw-powered-link {
   display: inline-block;
-  color: rgba(255,255,255,0.35);
+  color: var(--text-muted, #93a4b2);
   font-size: 0.72rem;
   text-decoration: none;
   letter-spacing: 0.04em;
@@ -1691,11 +1691,11 @@ body {
 }
 
 .vw-powered-link strong {
-  color: rgba(255,255,255,0.55);
+  color: inherit;
   font-weight: 700;
 }
 
-.vw-powered-link:hover { color: rgba(255,255,255,0.6); }
+.vw-powered-link:hover { color: #fff; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    MAGAZINE LAYOUT — Cover + Editorial Menu
