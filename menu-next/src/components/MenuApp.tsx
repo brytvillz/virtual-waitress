@@ -95,7 +95,12 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   // ── Hero compact state ───────────────────────────────────────────────────────
   const [heroSmall, setHeroSmall]         = useState(false);
 
-  // ── Accordion category ────────────────────────────────────────────────────────
+  // ── Category rail (nightlife-dark) ───────────────────────────────────────────
+  const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
+  const driftingRef                       = useRef(true);
+  const railRef                           = useRef<HTMLDivElement | null>(null);
+
+  // ── Accordion category (other themes) ───────────────────────────────────────
   const [openCatId, setOpenCatId]         = useState<string | null>(null);
   const catRefs                           = useRef<Record<string, HTMLDivElement | null>>({});
   const menuDataRef                       = useRef<MenuData | null>(null);
@@ -144,7 +149,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     }
   }, [adaSpeak]);
 
-  // ── Accordion toggle ──────────────────────────────────────────────────────────
+  // ── Accordion toggle (other themes) ─────────────────────────────────────────
 
   const toggleCat = useCallback((id: string) => {
     setOpenCatId(prev => {
@@ -156,6 +161,17 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       return id;
     });
   }, []);
+
+  // ── Category tile select (nightlife-dark) ────────────────────────────────────
+
+  const selectCat = useCallback((catId: string, el: HTMLButtonElement) => {
+    driftingRef.current = false;
+    setSelectedCatId(catId);
+    setHeroSmall(true);
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    const catMsg = menuDataRef.current?.ada?.categoryMessages?.[catId];
+    if (catMsg) { adaSpeak(catMsg, 5000); resetIdleTimer(); }
+  }, [adaSpeak, resetIdleTimer]);
 
   // ── Load menu data ─────────────────────────────────────────────────────────────
 
@@ -341,6 +357,40 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     else        setSlideIdx(prev => (prev - 1 + slidesLenRef.current) % slidesLenRef.current);
   }
 
+  // ── Category rail drift (nightlife-dark) ─────────────────────────────────────
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let last = 0;
+    let rafId = 0;
+    function tick(t: number) {
+      if (!driftingRef.current) return;
+      const rail = railRef.current;
+      if (rail && last) {
+        rail.scrollLeft += (t - last) * 0.022;
+        if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) rail.scrollLeft = 0;
+      }
+      last = t;
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const stop = () => { driftingRef.current = false; };
+    (['pointerdown', 'wheel', 'touchstart', 'keydown'] as const).forEach(e =>
+      rail.addEventListener(e, stop, { passive: true })
+    );
+    return () => {
+      (['pointerdown', 'wheel', 'touchstart', 'keydown'] as const).forEach(e =>
+        rail.removeEventListener(e, stop)
+      );
+    };
+  }, [menuData]);
+
   // ── Qty change ─────────────────────────────────────────────────────────────────
 
   const changeQty = useCallback((id: string, item_name: string, price: number, delta: number) => {
@@ -490,32 +540,25 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       const cat1 = categories[0];
       const cat2 = categories[1] ?? categories[0];
 
-      const card       = (id: string) => document.getElementById('cat-' + id);
-      const cardHeader = (id: string) => card(id)?.querySelector('.cat-card-header') as Element | null;
-      const addBtn     = (id: string) => card(id)?.querySelector('.add-btn') as Element | null;
-      const plusBtn    = (id: string) => card(id)?.querySelector('.stepper-btn.stepper-plus') as Element | null;
-      const waiter     = () => document.querySelector('.call-waiter-btn') as Element | null;
+      const tileBtn  = (id: string) => document.getElementById('cat-tile-' + id) as Element | null;
+      const sheetAdd  = () => document.querySelector('#rail-sheet-rows .add-btn') as Element | null;
+      const sheetPlus = () => document.querySelector('#rail-sheet-rows .stepper-btn.stepper-plus') as Element | null;
+      const waiter    = () => document.querySelector('.call-waiter-btn') as Element | null;
 
-      const scrollTo = (el: Element | null) => {
-        if (!el) return;
-        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 72, behavior: 'smooth' });
-      };
-
-      // Open first category card
-      step(0,     () => scrollTo(card(cat1.id)));
-      step(800,   () => tap(cardHeader(cat1.id)));
-      // After card opens, move to Add button
-      step(2000,  () => at(addBtn(cat1.id)));
-      // Tap Add
-      step(2700,  () => tap(addBtn(cat1.id)));
-      // Tap + to add a second
-      step(4000,  () => tap(plusBtn(cat1.id)));
-      // Open second category card
-      step(5500,  () => scrollTo(card(cat2.id)));
-      step(6300,  () => tap(cardHeader(cat2.id)));
-      // Tap Add in second category
-      step(7800,  () => at(addBtn(cat2.id)));
-      step(8500,  () => tap(addBtn(cat2.id)));
+      // Select first category tile
+      step(0,     () => at(tileBtn(cat1.id)));
+      step(600,   () => tap(tileBtn(cat1.id)));
+      // Add first item
+      step(2000,  () => at(sheetAdd()));
+      step(2700,  () => tap(sheetAdd()));
+      // Add one more
+      step(4000,  () => tap(sheetPlus()));
+      // Select second category tile
+      step(5500,  () => at(tileBtn(cat2.id)));
+      step(6300,  () => tap(tileBtn(cat2.id)));
+      // Add first item in second category
+      step(7800,  () => at(sheetAdd()));
+      step(8500,  () => tap(sheetAdd()));
       // Move to call waiter — visual only, no DB write
       step(10000, () => at(waiter()));
       step(10700, () => {
@@ -532,7 +575,8 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         cursor.style.opacity = '0';
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setOrderState({});
-        setOpenCatId(null);
+        setSelectedCatId(null);
+        setHeroSmall(false);
       });
       step(16500, () => { if (alive) run(); });
     }
@@ -647,6 +691,101 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           );
         })}
       </div>
+    );
+  }
+
+  // ── Category rail component (nightlife-dark) ──────────────────────────────────
+
+  const CAT_FALLBACK_GRADIENTS = [
+    'linear-gradient(150deg, #d99b2a, #8a5a11 60%, #3b2606)',
+    'linear-gradient(150deg, #4aa6d8, #1d6190 60%, #082a40)',
+    'linear-gradient(150deg, #d4762f, #8a4213 60%, #3a1a06)',
+    'linear-gradient(150deg, #9c3b23, #5d1f12 60%, #2a0d07)',
+    'linear-gradient(150deg, #3fd1a0, #167f73 60%, #07332f)',
+    'linear-gradient(150deg, #9aa3a8, #5c666c 60%, #232a2e)',
+  ];
+
+  function CatRail({ categories }: { categories: MenuCategory[] }) {
+    const visibleCats = categories.filter(c => c.items.length);
+    if (!visibleCats.length) return <div className="mag-empty">Menu coming soon — check back shortly.</div>;
+    const selectedCat = visibleCats.find(c => c.id === selectedCatId) ?? null;
+    const selectedIdx = selectedCat ? visibleCats.indexOf(selectedCat) : -1;
+    const selectedFallback = selectedIdx >= 0 ? CAT_FALLBACK_GRADIENTS[selectedIdx % CAT_FALLBACK_GRADIENTS.length] : '';
+
+    return (
+      <>
+        <nav className="cat-rail-wrap" aria-label="Menu categories">
+          <div className="cat-rail" ref={railRef} role="tablist">
+            {visibleCats.map((cat, idx) => {
+              const fallback = CAT_FALLBACK_GRADIENTS[idx % CAT_FALLBACK_GRADIENTS.length];
+              const isSelected = cat.id === selectedCatId;
+              const avail = cat.items.filter(i => i.available !== false).length;
+              return (
+                <button
+                  key={cat.id}
+                  id={`cat-tile-${cat.id}`}
+                  className="cat-tile-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-label={`${cat.name}, ${avail} item${avail !== 1 ? 's' : ''}`}
+                  onClick={e => selectCat(cat.id, e.currentTarget)}
+                >
+                  <span
+                    className="cat-tile"
+                    style={cat.image_url ? undefined : { background: fallback }}
+                  >
+                    {cat.image_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={cat.image_url} alt="" loading="lazy" />
+                    )}
+                    <b className="cat-tile-count">{cat.items.length}</b>
+                  </span>
+                  <span className="cat-tile-label">{cat.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {selectedCat && (
+          <>
+            <div
+              className="cat-banner"
+              style={selectedCat.image_url
+                ? { backgroundImage: `url(${selectedCat.image_url})` }
+                : { background: selectedFallback }
+              }
+            >
+              <div className="cat-banner-veil" />
+              <h2 className="cat-banner-name">{selectedCat.name}</h2>
+              <span className="cat-banner-count">
+                {selectedCat.items.filter(i => i.available !== false).length} items
+              </span>
+            </div>
+
+            <div className="rail-sheet" id="rail-sheet-rows">
+              {selectedCat.items.map(item => (
+                <div
+                  key={item.name}
+                  className={`rail-item-row${item.available === false ? ' item-sold-out' : ''}`}
+                >
+                  <span className="rail-item-name">{item.name}</span>
+                  <span className="rail-item-lead" aria-hidden="true" />
+                  {item.price > 0 && (
+                    <span className="rail-item-price">
+                      <i>₦</i>{Number(item.price).toLocaleString('en-NG')}
+                    </span>
+                  )}
+                  <div className="item-controls">
+                    <AddControl item={item} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </>
     );
   }
 
@@ -769,7 +908,9 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
               ))}
             </div>
           ) : menuData ? (
-            <CategoryList categories={menuData.categories} />
+            useNewHero
+              ? <CatRail categories={menuData.categories} />
+              : <CategoryList categories={menuData.categories} />
           ) : null}
         </main>
 
