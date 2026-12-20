@@ -2231,7 +2231,7 @@ body {
 
 .cat-rail-wrap {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 88px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--menu-hero-height, 88px));
   z-index: 190;
   background: var(--color-bg, #0a1119);
   border-bottom: 1px solid rgba(255,255,255,0.07);

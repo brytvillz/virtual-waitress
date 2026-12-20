@@ -94,6 +94,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   // ── Hero compact state ───────────────────────────────────────────────────────
   const [heroSmall, setHeroSmall]         = useState(false);
+  const heroRef                           = useRef<HTMLDivElement | null>(null);
 
   // ── Category rail (nightlife-dark) ───────────────────────────────────────────
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
@@ -113,7 +114,8 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const touchStartXRef                    = useRef<number | null>(null);
 
 
-  // Derived order values
+  // Derived values
+  const useNewHero = !menuData || !menuData.restaurant.menu_theme || menuData.restaurant.menu_theme === 'nightlife-dark';
   const orderItems = Object.values(orderState);
   const itemCount  = orderItems.reduce((s, i) => s + i.qty, 0);
   const orderTotal = orderItems.reduce((s, i) => s + i.qty * i.price, 0);
@@ -326,6 +328,35 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
   }, [adaHide]);
+
+  // ── Publish the hero's current height so the category rail sits below it ────
+
+  useEffect(() => {
+    if (!useNewHero) return;
+    const hero = heroRef.current;
+    if (!hero) return;
+    const root = document.documentElement;
+    const publish = () => {
+      root.style.setProperty('--menu-hero-height', `${hero.getBoundingClientRect().height}px`);
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(hero);
+    window.addEventListener('resize', publish);
+    let rafId = 0;
+    const stopAt = performance.now() + 650;
+    const tick = () => {
+      publish();
+      if (performance.now() < stopAt) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', publish);
+      root.style.removeProperty('--menu-hero-height');
+    };
+  }, [useNewHero, heroSmall]);
 
   // ── Hero auto-advance ─────────────────────────────────────────────────────────
 
@@ -597,7 +628,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   const restaurant      = menuData?.restaurant;
   const orderingEnabled = restaurant?.customer_ordering_enabled ?? true;
-  const useNewHero      = !menuData || !menuData.restaurant.menu_theme || menuData.restaurant.menu_theme === 'nightlife-dark';
 
   function AddControl({ item }: { item: MenuItem }) {
     if (item.available === false) return <span className="item-sold-out-tag">Sold Out</span>;
@@ -812,6 +842,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         {useNewHero ? (
           /* Nightlife-dark: expanding hero that collapses to 88px band on scroll */
           <div
+            ref={heroRef}
             className={`menu-hero${heroSmall ? ' menu-hero-small' : ''}`}
             onTouchStart={slides.length > 1 ? handleHeroTouchStart : undefined}
             onTouchEnd={slides.length > 1 ? handleHeroTouchEnd : undefined}
