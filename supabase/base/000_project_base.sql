@@ -45,3 +45,11 @@ BEGIN
   END IF;
 END
 $$;
+
+-- This is the "Grant API access to new tables automatically" project option.
+-- Production has it and staging was created without it. It is why new tables
+-- on production are born with full anon access.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL ON TABLES TO anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT ALL ON SEQUENCES TO anon, authenticated, service_role;
