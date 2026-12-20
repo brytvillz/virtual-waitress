@@ -598,7 +598,7 @@ export default function SettingsPage() {
           { key: 'restaurant', label: 'Business',  show: true,             urgent: false },
           { key: 'alerts',     label: 'Alerts',    show: canManageAlerts,  urgent: false },
           { key: 'screens',    label: 'Screens',   show: canManageAlerts,  urgent: false },
-          { key: 'photos',     label: 'Photos',    show: canManageAlerts,  urgent: false },
+          { key: 'photos',     label: 'Menu header', show: canManageAlerts,  urgent: false },
           { key: 'account',    label: 'Account',   show: true,             urgent: false },
           { key: 'delete',     label: 'Danger',    show: true,             urgent: true  },
         ] as const).filter(t => t.show).map(t => (
@@ -883,13 +883,16 @@ export default function SettingsPage() {
         </section>
       )}
 
-      {/* ── Photos & flyers ── */}
+      {/* ── Menu header images and flyers ── */}
       {section === 'photos' && (
       <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-foreground text-sm font-semibold">Photos & flyers</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-foreground text-sm font-semibold">Menu header</h2>
           <span className="text-ad-faint text-xs">{slides.length} / 8</span>
         </div>
+        <p className="text-ad-muted text-xs leading-relaxed mb-5">
+          These appear at the top of your menu, large, behind your venue name. Use a photograph of your place, or a flyer for a show. A flyer can be given a date and will come down by itself after that.
+        </p>
 
         {slideError && (
           <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">{slideError}</p>
@@ -965,7 +968,7 @@ export default function SettingsPage() {
             {isOwner && slides.length < 8 && (
               <div className="border border-dashed border-[var(--ad-border-hi)] rounded-xl p-5">
                 <p className="text-ad-muted text-xs font-medium mb-3">
-                  {slides.length === 0 ? 'No photos yet — add your first one' : 'Add another photo or flyer'}
+                  {slides.length === 0 ? 'No menu header images yet. Add your first one.' : 'Add another photo or flyer'}
                 </p>
                 <div className="flex flex-col gap-3">
                   <input type="text" value={newCaption} onChange={e => setNewCaption(e.target.value)} placeholder="Caption (optional)" className={inputCls} />

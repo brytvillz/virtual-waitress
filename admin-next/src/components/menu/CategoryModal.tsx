@@ -339,6 +339,9 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
           {/* Photo */}
           <div className="flex flex-col gap-2">
             <span className="text-ad-muted text-xs font-medium">Photo</span>
+            <p className="text-ad-faint text-xs -mt-1">
+              This is the small picture on the category button. It does not appear at the top of your menu.
+            </p>
             {croppedPreview && (
               <img
                 src={croppedPreview}
