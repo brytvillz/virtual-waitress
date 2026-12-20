@@ -180,6 +180,14 @@ should be plainer on the bar screen.
 - **Call Waiter:** incomplete. No routing design exists for which waiter owns an incoming call, and bars do not reliably number tables. Forced off and the control removed from Settings on 20 December. Do not restore the control until call routing is designed.
 - **Lost in the menu redesign:** the "My orders" view in the customer menu, which let a customer see their own orders and running bill. The code that persists the order id still exists; the view that displayed it does not. If customer ordering is ever enabled for a venue, this is missing and needs rebuilding.
 
+## Reaching production from the CLI
+
+- Production is now visible to the CLI because codedbryt@gmail.com was added to the NgwaNgwa Connect organisation on 20 December.
+- The repository stays linked to staging. Production is linked only deliberately, for one job, and unlinked after.
+- Before any command that writes, print the linked project ref and confirm it. This is not optional. It is the only thing between a mistyped command and 58 live venues, and a third party's live database, sonne-production, is now within reach of the same terminal.
+- `supabase db reset --linked` destroys a database completely. Never run it without first printing the linked ref AND counting the rows in `public.restaurants`. Production has 58. Staging has one or two. If the count is 5 or more, stop.
+- Migrations 076, 077 and 078 were applied to production by hand in the dashboard before this access existed, and recorded in `supabase_migrations.schema_migrations` afterwards. That route is no longer needed.
+
 ## How to report
 
 After each job, tell him: what you changed, what you ran to check it, and what
