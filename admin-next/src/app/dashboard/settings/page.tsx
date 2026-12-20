@@ -782,12 +782,6 @@ export default function SettingsPage() {
               checked={alerts.sound}
               onChange={v => handleAlertToggle('sound', v)}
             />
-            <AlertToggle
-              label="Let customers call a waiter from their phone"
-              hint="Shows the Call Waiter button on your customer menu. Off by default."
-              checked={alerts.allow_call_waiter}
-              onChange={v => handleAlertToggle('allow_call_waiter', v)}
-            />
           </div>
         </section>
       )}

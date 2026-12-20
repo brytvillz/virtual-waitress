@@ -174,6 +174,12 @@ Three words are still waiting on the venue: what **Tabs** means to a barman,
 whether **Void** is used or is software jargon, and whether **Business day**
 should be plainer on the bar screen.
 
+## Features switched off and why
+
+- **Customer self-ordering:** complete, default off from migration 078, control still available in Settings. The target market is bars and lounges, which take orders through waiters.
+- **Call Waiter:** incomplete. No routing design exists for which waiter owns an incoming call, and bars do not reliably number tables. Forced off and the control removed from Settings on 20 December. Do not restore the control until call routing is designed.
+- **Lost in the menu redesign:** the "My orders" view in the customer menu, which let a customer see their own orders and running bill. The code that persists the order id still exists; the view that displayed it does not. If customer ordering is ever enabled for a venue, this is missing and needs rebuilding.
+
 ## How to report
 
 After each job, tell him: what you changed, what you ran to check it, and what
