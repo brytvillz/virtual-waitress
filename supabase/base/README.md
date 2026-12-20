@@ -34,7 +34,7 @@ fresh Supabase project can rebuild the database from scratch.
    - `plan_started_at timestamptz`
    - `menu_theme text DEFAULT 'nightlife-dark'::text`
    - Present on production and in no migration. Recorded in
-     `010_hand_made_objects.sql`.
+     `020_hand_made_objects.sql`.
    - `menu_theme` is required by both the customer menu redesign and the owner
      theme control. Without it those features fail with no useful error.
    - Column ordinal positions will differ from production because production
@@ -57,8 +57,11 @@ fresh Supabase project can rebuild the database from scratch.
 ## Build order for a fresh project
 
 1. Apply `supabase/base/000_project_base.sql`.
-2. Apply `supabase/base/010_hand_made_objects.sql`.
-3. Apply `supabase/schema.sql`.
+2. Apply `supabase/schema.sql`.
+3. Apply `supabase/base/020_hand_made_objects.sql`.
 4. Replay migrations `001` through `076` in order. There is no `019`.
+
+`020_hand_made_objects.sql` comes after `schema.sql` because it alters
+`public.restaurants`, which `schema.sql` creates.
 
 Then seed any test venue data separately.
