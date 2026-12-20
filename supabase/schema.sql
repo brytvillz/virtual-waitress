@@ -1,10 +1,9 @@
 -- Virtual Waitress — initial schema
 -- Run this in the Supabase SQL Editor (Project → SQL Editor → New query)
 --
--- Note: the INSERT statements in this file require a pre-existing
--- restaurants row (id 78698609-5135-4d35-8eb3-7f33dd828ecc) and auth.users
--- row (id 7875627b-64b6-4728-8861-59378ff5fdc5). Those are supplied
--- separately when rebuilding.
+-- Note: the fixture rows for the Nnewi Buka restaurant and the seed auth user
+-- are inserted below only so this file can rebuild an empty database. Those
+-- rows already exist on production.
 
 -- 1. Restaurants — one row per tenant on the SaaS
 create table restaurants (
@@ -225,6 +224,17 @@ $$;
 create trigger trg_enforce_waiter_menu_update
   before update on menu_items
   for each row execute function public.enforce_waiter_menu_update();
+
+-- Rebuild fixtures. These rows already exist on production and are only
+-- needed when rebuilding a database from empty. The INSERT statements below
+-- reference them.
+insert into restaurants (id, name, slug)
+values ('78698609-5135-4d35-8eb3-7f33dd828ecc', 'Nnewi Buka', 'nnewi-buka')
+on conflict do nothing;
+
+insert into auth.users (id, aud, role, email, created_at, updated_at)
+values ('7875627b-64b6-4728-8861-59378ff5fdc5', 'authenticated', 'authenticated', 'staging-seed-manager@example.invalid', now(), now())
+on conflict do nothing;
 
 -- 9. Ada's messages move from app.js into the restaurant row
 alter table restaurants add column if not exists ada_name text default 'Ada';

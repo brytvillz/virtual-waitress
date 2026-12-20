@@ -46,22 +46,19 @@ fresh Supabase project can rebuild the database from scratch.
      `table_number` and `label` and inserted rows using `table_number`.
    - The file has been corrected to use `table_number` and `label` from the
      start.
-   - Its INSERT statements also require a pre-existing `restaurants` row
+   - Its INSERT statements need a `restaurants` row
      (`78698609-5135-4d35-8eb3-7f33dd828ecc`) and `auth.users` row
-     (`7875627b-64b6-4728-8861-59378ff5fdc5`). Those are supplied separately
-     when rebuilding.
+     (`7875627b-64b6-4728-8861-59378ff5fdc5`). Those rows already exist on
+     production; `schema.sql` now inserts them as fixtures with
+     `ON CONFLICT DO NOTHING` so it can run on an empty database.
    - Migration `019` never existed. It is a numbering gap, not a deleted
      migration.
 
 ## Build order for a fresh project
 
-1. Create the Supabase project with both project options enabled:
-   **"Enable RLS on new tables automatically"** and
-   **"Grant API access to new tables automatically"**.
-   If a project was created without them, apply
-   `supabase/base/000_project_base.sql` before anything else.
-2. Apply `supabase/schema.sql`, with the required prerequisite `auth.users`
-   and `restaurants` rows supplied so its seed inserts succeed.
-3. Apply `supabase/base/010_hand_made_objects.sql`.
-4. Replay migrations `001` through `075` in order. There is no `019`.
-5. Seed any test venue data separately.
+1. Apply `supabase/base/000_project_base.sql`.
+2. Apply `supabase/base/010_hand_made_objects.sql`.
+3. Apply `supabase/schema.sql`.
+4. Replay migrations `001` through `076` in order. There is no `019`.
+
+Then seed any test venue data separately.
