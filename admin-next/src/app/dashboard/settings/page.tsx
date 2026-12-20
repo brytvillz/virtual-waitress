@@ -40,6 +40,44 @@ type AlertSettings = {
   allow_call_waiter: boolean;
 };
 
+const MENU_DESIGNS = [
+  {
+    value: 'nightlife-dark',
+    label: 'New dark menu (current default)',
+    description: 'Deep navy and bright cyan, with a photo header and moving category tiles.',
+  },
+  {
+    value: 'heritage-gold',
+    label: 'Heritage gold',
+    description: 'Deep forest green and gold, with category lists that open one at a time.',
+  },
+  {
+    value: 'pure-luxury',
+    label: 'Pure luxury',
+    description: 'Near black and champagne gold, clean and minimal.',
+  },
+  {
+    value: 'street-energy',
+    label: 'Street energy',
+    description: 'Deep navy and vibrant orange, bold and urban.',
+  },
+  {
+    value: 'tropical-bright',
+    label: 'Tropical bright',
+    description: 'Light mint green and white, fresh and bright.',
+  },
+  {
+    value: 'cafe-light',
+    label: 'Cafe light',
+    description: 'Warm cream and forest green, light and easy to read.',
+  },
+  {
+    value: 'custom',
+    label: 'Custom accent',
+    description: 'The dark menu using your own brand accent colour.',
+  },
+];
+
 const ALERT_DB_KEY: Record<keyof AlertSettings, string> = {
   staff_phones:      'alert_staff_phones',
   sound:             'alert_sound',
@@ -266,6 +304,7 @@ export default function SettingsPage() {
       address: settings.address || null,
       phone: settings.phone || null,
       max_tables_per_waiter: settings.max_tables_per_waiter,
+      menu_theme: settings.menu_theme,
     }).eq('id', restaurant.id);
 
     if (error) {
@@ -672,6 +711,24 @@ export default function SettingsPage() {
               placeholder="+2348012345678"
               className={inputCls}
             />
+          </Field>
+
+          <Field label="Menu design" hint="How your customer menu looks when they open it">
+            <select
+              value={settings.menu_theme}
+              onChange={e => setSettings(s => ({ ...s, menu_theme: e.target.value }))}
+              className={inputCls}
+            >
+              {MENU_DESIGNS.map(design => (
+                <option key={design.value} value={design.value}>
+                  {design.label}: {design.description}
+                </option>
+              ))}
+            </select>
+            <span className="text-ad-faint text-xs">
+              {MENU_DESIGNS.find(design => design.value === settings.menu_theme)?.description
+                ?? 'Choose the look for your customer menu.'}
+            </span>
           </Field>
 
           {SHOW_TABLES && (
