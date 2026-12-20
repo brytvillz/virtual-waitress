@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 
@@ -94,12 +94,14 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   // ── Hero compact state ───────────────────────────────────────────────────────
   const [heroSmall, setHeroSmall]         = useState(false);
+  const heroSmallRef                      = useRef(false);
+  const lastScrollYRef                    = useRef(0);
   const heroRef                           = useRef<HTMLDivElement | null>(null);
 
   // ── Category rail (nightlife-dark) ───────────────────────────────────────────
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
+  const [railLoop, setRailLoop]           = useState(false);
   const driftingRef                       = useRef(true);
-  const driftResumeRef                    = useRef<ReturnType<typeof setTimeout> | null>(null);
   const railRef                           = useRef<HTMLDivElement | null>(null);
 
   // ── Accordion category (other themes) ───────────────────────────────────────
@@ -167,29 +169,26 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   // ── Category tile select (nightlife-dark) ────────────────────────────────────
 
+  const updateHeroSmall = useCallback((small: boolean) => {
+    heroSmallRef.current = small;
+    setHeroSmall(small);
+  }, []);
+
   const pauseDrift = useCallback(() => {
     driftingRef.current = false;
-    if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
-    driftResumeRef.current = null;
   }, []);
 
   const resumeDrift = useCallback(() => {
-    if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
-    driftResumeRef.current = setTimeout(() => { driftingRef.current = true; }, 3000);
+    driftingRef.current = true;
   }, []);
-
-  const nudgeDrift = useCallback(() => {
-    pauseDrift();
-    resumeDrift();
-  }, [pauseDrift, resumeDrift]);
 
   const selectCat = useCallback((catId: string, el: HTMLButtonElement) => {
     setSelectedCatId(catId);
-    setHeroSmall(true);
+    updateHeroSmall(true);
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     const catMsg = menuDataRef.current?.ada?.categoryMessages?.[catId];
     if (catMsg) { adaSpeak(catMsg, 5000); resetIdleTimer(); }
-  }, [adaSpeak, resetIdleTimer]);
+  }, [adaSpeak, resetIdleTimer, updateHeroSmall]);
 
   // ── Load menu data ─────────────────────────────────────────────────────────────
 
@@ -334,20 +333,27 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Scroll: hides Ada, collapses hero once past 40px ────────────────────────
+  // ── Scroll: hides Ada, collapses going down, expands on any upward scroll ───
 
   useEffect(() => {
     const handler = () => {
       adaHide();
-      if (window.scrollY > 40) setHeroSmall(true);
+      const y = window.scrollY;
+      const last = lastScrollYRef.current;
+      lastScrollYRef.current = y;
+      if (y < last - 1) {
+        if (heroSmallRef.current) updateHeroSmall(false);
+      } else if (y > last + 1 && y > 40) {
+        if (!heroSmallRef.current) updateHeroSmall(true);
+      }
     };
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
-  }, [adaHide]);
+  }, [adaHide, updateHeroSmall]);
 
   // ── Publish the hero's current height so the category rail sits below it ────
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!useNewHero) return;
     const hero = heroRef.current;
     if (!hero) return;
@@ -407,24 +413,60 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   // ── Category rail drift (nightlife-dark) ─────────────────────────────────────
 
   useEffect(() => {
+    if (!useNewHero || !menuData) { setRailLoop(false); return; }
+    if (railLoop) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    const check = () => {
+      if (rail.scrollWidth > rail.clientWidth + 1) setRailLoop(true);
+    };
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [menuData, useNewHero, railLoop]);
+
+  useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let last = 0;
     let rafId = 0;
+    let stride = 0;
+    let lastBtnCount = -1;
     function tick(t: number) {
       if (driftingRef.current) {
         const rail = railRef.current;
-        if (rail && last) {
-          rail.scrollLeft += (t - last) * 0.035;
-          if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) rail.scrollLeft = 0;
+        if (rail && rail.dataset.loop === 'true') {
+          const buttons = rail.querySelectorAll<HTMLElement>('.cat-tile-btn');
+          if (buttons.length !== lastBtnCount) {
+            lastBtnCount = buttons.length;
+            const perSet = buttons.length / 3;
+            stride = perSet >= 1
+              ? buttons[perSet].offsetLeft - buttons[0].offsetLeft
+              : 0;
+          }
+          if (last && stride > 0) {
+            rail.scrollLeft += (t - last) * 0.035;
+            if (rail.scrollLeft >= stride) rail.scrollLeft %= stride;
+          }
         }
       }
       last = t;
       rafId = requestAnimationFrame(tick);
     }
     rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  useEffect(() => {
+    const release = () => { driftingRef.current = true; };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    window.addEventListener('touchend', release);
+    window.addEventListener('touchcancel', release);
     return () => {
-      cancelAnimationFrame(rafId);
-      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      window.removeEventListener('touchend', release);
+      window.removeEventListener('touchcancel', release);
     };
   }, []);
 
@@ -613,7 +655,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setOrderState({});
         setSelectedCatId(null);
-        setHeroSmall(false);
+        updateHeroSmall(false);
       });
       step(16500, () => { if (alive) run(); });
     }
@@ -752,6 +794,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     if (!visibleCats.length) return <div className="mag-empty">Menu coming soon — check back shortly.</div>;
     const selectedCat = visibleCats.find(c => c.id === selectedCatId) ?? null;
     const selectedFallback = selectedCat ? CAT_FALLBACK_GRADIENTS[catColorIdx(selectedCat.id)] : '';
+    const copies = railLoop ? 3 : 1;
 
     return (
       <>
@@ -760,42 +803,46 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             className="cat-rail"
             ref={railRef}
             role="tablist"
+            data-loop={railLoop ? 'true' : 'false'}
             onPointerDown={pauseDrift}
             onTouchStart={pauseDrift}
             onPointerUp={resumeDrift}
             onTouchEnd={resumeDrift}
             onPointerCancel={resumeDrift}
             onTouchCancel={resumeDrift}
-            onWheel={nudgeDrift}
-            onKeyDown={nudgeDrift}
           >
-            {visibleCats.map((cat) => {
-              const fallback = CAT_FALLBACK_GRADIENTS[catColorIdx(cat.id)];
-              const isSelected = cat.id === selectedCatId;
-              return (
-                <button
-                  key={cat.id}
-                  id={`cat-tile-${cat.id}`}
-                  className="cat-tile-btn"
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-label={cat.name}
-                  onClick={e => selectCat(cat.id, e.currentTarget)}
-                >
-                  <span
-                    className="cat-tile"
-                    style={cat.image_url ? undefined : { background: fallback }}
+            {Array.from({ length: copies }).flatMap((_, copy) =>
+              visibleCats.map((cat) => {
+                const fallback = CAT_FALLBACK_GRADIENTS[catColorIdx(cat.id)];
+                const isSelected = cat.id === selectedCatId;
+                const isClone = copy > 0;
+                return (
+                  <button
+                    key={`${cat.id}-${copy}`}
+                    id={isClone ? undefined : `cat-tile-${cat.id}`}
+                    className="cat-tile-btn"
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={cat.name}
+                    aria-hidden={isClone ? true : undefined}
+                    tabIndex={isClone ? -1 : undefined}
+                    onClick={e => selectCat(cat.id, e.currentTarget)}
                   >
-                    {cat.image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cat.image_url} alt="" loading="lazy" />
-                    )}
-                  </span>
-                  <span className="cat-tile-label">{cat.name}</span>
-                </button>
-              );
-            })}
+                    <span
+                      className="cat-tile"
+                      style={cat.image_url ? undefined : { background: fallback }}
+                    >
+                      {cat.image_url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={cat.image_url} alt="" loading="lazy" />
+                      )}
+                    </span>
+                    <span className="cat-tile-label">{cat.name}</span>
+                  </button>
+                );
+              })
+            )}
           </div>
         </nav>
 
@@ -958,7 +1005,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             </div>
           ) : menuData ? (
             useNewHero
-              ? <CatRail categories={menuData.categories} />
+              ? CatRail({ categories: menuData.categories })
               : <CategoryList categories={menuData.categories} />
           ) : null}
         </main>
