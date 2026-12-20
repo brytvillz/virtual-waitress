@@ -76,14 +76,7 @@ const NAV_ITEMS: NavEntry[] = [
       { href: '/dashboard/history/payments',  label: 'Payments' },
     ],
   } as NavEntry] : []),
-  { key: 'settings', label: 'Settings', icon: IconSettings, children: [
-    { href: '/dashboard/settings?section=restaurant', label: 'Your business' },
-    { href: '/dashboard/settings?section=alerts',     label: 'Alerts' },
-    { href: '/dashboard/settings?section=screens',    label: 'Bar screens' },
-    { href: '/dashboard/settings?section=photos',     label: 'Menu header' },
-    { href: '/dashboard/settings?section=account',    label: 'My account' },
-    { href: '/dashboard/settings?section=delete',     label: 'Delete' },
-  ]},
+  { key: 'settings', label: 'Settings', icon: IconSettings, href: '/dashboard/settings' },
 ];
 
 function getActiveGroup(pathname: string): string | null {
