@@ -96,6 +96,10 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [heroSmall, setHeroSmall]         = useState(false);
   const heroSmallRef                      = useRef(false);
   const lastScrollYRef                    = useRef(0);
+  const scrollDirRef                      = useRef(0);
+  const scrollRunStartRef                 = useRef(0);
+  const heroLockUntilRef                  = useRef(0);
+  const heroPendingTimerRef               = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heroRef                           = useRef<HTMLDivElement | null>(null);
 
   // ── Category rail (nightlife-dark) ───────────────────────────────────────────
@@ -170,7 +174,12 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   // ── Category tile select (nightlife-dark) ────────────────────────────────────
 
   const updateHeroSmall = useCallback((small: boolean) => {
+    if (heroPendingTimerRef.current) {
+      clearTimeout(heroPendingTimerRef.current);
+      heroPendingTimerRef.current = null;
+    }
     heroSmallRef.current = small;
+    heroLockUntilRef.current = performance.now() + 500;
     setHeroSmall(small);
   }, []);
 
@@ -340,15 +349,42 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       adaHide();
       const y = window.scrollY;
       const last = lastScrollYRef.current;
+      const delta = y - last;
       lastScrollYRef.current = y;
-      if (y < last - 1) {
-        if (heroSmallRef.current) updateHeroSmall(false);
-      } else if (y > last + 1 && y > 40) {
-        if (!heroSmallRef.current) updateHeroSmall(true);
+      if (Math.abs(delta) < 0.5) return;
+      const dir = delta > 0 ? 1 : -1;
+      if (dir !== scrollDirRef.current) {
+        scrollDirRef.current = dir;
+        scrollRunStartRef.current = last;
+        if (heroPendingTimerRef.current) {
+          clearTimeout(heroPendingTimerRef.current);
+          heroPendingTimerRef.current = null;
+        }
+      }
+      const moved = y - scrollRunStartRef.current;
+      const target = dir < 0
+        ? (moved <= -24 ? false : null)
+        : (moved >= 24 && y > 40 ? true : null);
+      if (target === null || heroSmallRef.current === target) return;
+      const wait = heroLockUntilRef.current - performance.now();
+      if (wait <= 0) {
+        updateHeroSmall(target);
+        scrollRunStartRef.current = y;
+      } else if (!heroPendingTimerRef.current) {
+        heroPendingTimerRef.current = setTimeout(() => {
+          heroPendingTimerRef.current = null;
+          if (heroSmallRef.current !== target) updateHeroSmall(target);
+        }, wait);
       }
     };
     window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
+    return () => {
+      window.removeEventListener('scroll', handler);
+      if (heroPendingTimerRef.current) {
+        clearTimeout(heroPendingTimerRef.current);
+        heroPendingTimerRef.current = null;
+      }
+    };
   }, [adaHide, updateHeroSmall]);
 
   // ── Publish the hero's current height so the category rail sits below it ────
