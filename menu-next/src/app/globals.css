@@ -2241,19 +2241,19 @@ body {
   display: flex;
   flex-direction: row;
   overflow-x: auto;
-  gap: 4px;
-  padding: 12px 14px 10px;
+  gap: 14px;
+  padding: 16px 18px 14px;
   scrollbar-width: none;
 }
 .cat-rail::-webkit-scrollbar { display: none; }
 
 .cat-tile-btn {
   flex: 0 0 auto;
-  width: 68px;
+  width: 108px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   background: none;
   border: none;
   padding: 0;
@@ -2263,9 +2263,9 @@ body {
 
 .cat-tile {
   position: relative;
-  width: 60px;
-  height: 60px;
-  border-radius: 12px;
+  width: 96px;
+  height: 96px;
+  border-radius: 16px;
   overflow: hidden;
   outline: 2.5px solid transparent;
   outline-offset: 2px;
@@ -2280,34 +2280,23 @@ body {
 
 .cat-tile-btn[aria-selected="true"] .cat-tile {
   outline-color: rgba(255,255,255,0.75);
-  transform: scale(1.06);
-}
-
-.cat-tile-count {
-  position: absolute;
-  bottom: 4px;
-  right: 5px;
-  font-size: 0.65rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  transform: scale(1.05);
 }
 
 .cat-tile-label {
   font-family: 'Anton', sans-serif;
-  font-size: 0.62rem;
-  letter-spacing: 0.03em;
-  color: rgba(255,255,255,0.65);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.8);
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 68px;
-  line-height: 1.2;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: 108px;
+  line-height: 1.15;
 }
 .cat-tile-btn[aria-selected="true"] .cat-tile-label {
-  color: rgba(255,255,255,0.95);
+  color: rgba(255,255,255,1);
 }
 
 /* ── Category banner ─────────────────────────────────────────────────────── */
@@ -2340,27 +2329,18 @@ body {
   text-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
 
-.cat-banner-count {
-  position: relative;
-  margin-left: 10px;
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.65);
-  align-self: flex-end;
-  padding-bottom: 3px;
-}
-
 /* ── Rail item sheet ─────────────────────────────────────────────────────── */
 
 .rail-sheet {
-  padding: 0 0 8px;
+  padding: 4px 0 20px;
 }
 
 .rail-item-row {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 13px 16px;
-  border-bottom: 1px dotted rgba(255,255,255,0.10);
+  gap: 10px;
+  padding: 17px 18px;
+  border-bottom: 1px dotted rgba(255,255,255,0.16);
 }
 .rail-item-row:last-child { border-bottom: none; }
 
@@ -2370,18 +2350,20 @@ body {
 
 .rail-item-name {
   flex: 0 1 auto;
-  font-size: 0.94rem;
-  color: rgba(255,255,255,0.90);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 55%;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.25;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: 62%;
 }
 
 .rail-item-lead {
   flex: 1;
   align-self: center;
-  border-bottom: 1px dotted rgba(255,255,255,0.22);
+  border-bottom: 1.5px dotted rgba(255,255,255,0.35);
   min-width: 12px;
   margin-bottom: 3px;
 }
@@ -2389,14 +2371,16 @@ body {
 .rail-item-price {
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
-  font-size: 0.94rem;
-  color: rgba(255,255,255,0.85);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #fff;
   white-space: nowrap;
 }
 .rail-item-price i {
   font-style: normal;
-  font-size: 0.76em;
-  opacity: 0.55;
+  font-size: 0.78em;
+  opacity: 0.75;
+  margin-right: 1px;
 }
 
 .rail-item-row .item-controls {
@@ -2405,13 +2389,14 @@ body {
 }
 
 .rail-item-row .add-btn {
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
+  font-size: 1.35rem;
 }
 
 .rail-item-row .item-stepper {

@@ -99,6 +99,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   // ── Category rail (nightlife-dark) ───────────────────────────────────────────
   const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
   const driftingRef                       = useRef(true);
+  const driftResumeRef                    = useRef<ReturnType<typeof setTimeout> | null>(null);
   const railRef                           = useRef<HTMLDivElement | null>(null);
 
   // ── Accordion category (other themes) ───────────────────────────────────────
@@ -166,8 +167,23 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   // ── Category tile select (nightlife-dark) ────────────────────────────────────
 
-  const selectCat = useCallback((catId: string, el: HTMLButtonElement) => {
+  const pauseDrift = useCallback(() => {
     driftingRef.current = false;
+    if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
+    driftResumeRef.current = null;
+  }, []);
+
+  const resumeDrift = useCallback(() => {
+    if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
+    driftResumeRef.current = setTimeout(() => { driftingRef.current = true; }, 3000);
+  }, []);
+
+  const nudgeDrift = useCallback(() => {
+    pauseDrift();
+    resumeDrift();
+  }, [pauseDrift, resumeDrift]);
+
+  const selectCat = useCallback((catId: string, el: HTMLButtonElement) => {
     setSelectedCatId(catId);
     setHeroSmall(true);
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -395,32 +411,22 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     let last = 0;
     let rafId = 0;
     function tick(t: number) {
-      if (!driftingRef.current) return;
-      const rail = railRef.current;
-      if (rail && last) {
-        rail.scrollLeft += (t - last) * 0.022;
-        if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) rail.scrollLeft = 0;
+      if (driftingRef.current) {
+        const rail = railRef.current;
+        if (rail && last) {
+          rail.scrollLeft += (t - last) * 0.035;
+          if (rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) rail.scrollLeft = 0;
+        }
       }
       last = t;
       rafId = requestAnimationFrame(tick);
     }
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const stop = () => { driftingRef.current = false; };
-    (['pointerdown', 'wheel', 'touchstart', 'keydown'] as const).forEach(e =>
-      rail.addEventListener(e, stop, { passive: true })
-    );
     return () => {
-      (['pointerdown', 'wheel', 'touchstart', 'keydown'] as const).forEach(e =>
-        rail.removeEventListener(e, stop)
-      );
+      cancelAnimationFrame(rafId);
+      if (driftResumeRef.current) clearTimeout(driftResumeRef.current);
     };
-  }, [menuData]);
+  }, []);
 
   // ── Qty change ─────────────────────────────────────────────────────────────────
 
@@ -750,11 +756,22 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     return (
       <>
         <nav className="cat-rail-wrap" aria-label="Menu categories">
-          <div className="cat-rail" ref={railRef} role="tablist">
+          <div
+            className="cat-rail"
+            ref={railRef}
+            role="tablist"
+            onPointerDown={pauseDrift}
+            onTouchStart={pauseDrift}
+            onPointerUp={resumeDrift}
+            onTouchEnd={resumeDrift}
+            onPointerCancel={resumeDrift}
+            onTouchCancel={resumeDrift}
+            onWheel={nudgeDrift}
+            onKeyDown={nudgeDrift}
+          >
             {visibleCats.map((cat) => {
               const fallback = CAT_FALLBACK_GRADIENTS[catColorIdx(cat.id)];
               const isSelected = cat.id === selectedCatId;
-              const avail = cat.items.filter(i => i.available !== false).length;
               return (
                 <button
                   key={cat.id}
@@ -763,7 +780,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  aria-label={`${cat.name}, ${avail} item${avail !== 1 ? 's' : ''}`}
+                  aria-label={cat.name}
                   onClick={e => selectCat(cat.id, e.currentTarget)}
                 >
                   <span
@@ -774,7 +791,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={cat.image_url} alt="" loading="lazy" />
                     )}
-                    <b className="cat-tile-count">{avail}</b>
                   </span>
                   <span className="cat-tile-label">{cat.name}</span>
                 </button>
@@ -794,9 +810,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             >
               <div className="cat-banner-veil" />
               <h2 className="cat-banner-name">{selectedCat.name}</h2>
-              <span className="cat-banner-count">
-                {selectedCat.items.filter(i => i.available !== false).length} items
-              </span>
             </div>
 
             <div className="rail-sheet" id="rail-sheet-rows">
