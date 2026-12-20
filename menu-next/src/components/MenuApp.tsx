@@ -705,19 +705,24 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     'linear-gradient(150deg, #9aa3a8, #5c666c 60%, #232a2e)',
   ];
 
+  function catColorIdx(id: string): number {
+    let h = 5381;
+    for (let i = 0; i < id.length; i++) h = ((h << 5) + h) ^ id.charCodeAt(i);
+    return Math.abs(h) % CAT_FALLBACK_GRADIENTS.length;
+  }
+
   function CatRail({ categories }: { categories: MenuCategory[] }) {
     const visibleCats = categories.filter(c => c.items.length);
     if (!visibleCats.length) return <div className="mag-empty">Menu coming soon — check back shortly.</div>;
     const selectedCat = visibleCats.find(c => c.id === selectedCatId) ?? null;
-    const selectedIdx = selectedCat ? visibleCats.indexOf(selectedCat) : -1;
-    const selectedFallback = selectedIdx >= 0 ? CAT_FALLBACK_GRADIENTS[selectedIdx % CAT_FALLBACK_GRADIENTS.length] : '';
+    const selectedFallback = selectedCat ? CAT_FALLBACK_GRADIENTS[catColorIdx(selectedCat.id)] : '';
 
     return (
       <>
         <nav className="cat-rail-wrap" aria-label="Menu categories">
           <div className="cat-rail" ref={railRef} role="tablist">
-            {visibleCats.map((cat, idx) => {
-              const fallback = CAT_FALLBACK_GRADIENTS[idx % CAT_FALLBACK_GRADIENTS.length];
+            {visibleCats.map((cat) => {
+              const fallback = CAT_FALLBACK_GRADIENTS[catColorIdx(cat.id)];
               const isSelected = cat.id === selectedCatId;
               const avail = cat.items.filter(i => i.available !== false).length;
               return (
@@ -739,7 +744,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={cat.image_url} alt="" loading="lazy" />
                     )}
-                    <b className="cat-tile-count">{cat.items.length}</b>
+                    <b className="cat-tile-count">{avail}</b>
                   </span>
                   <span className="cat-tile-label">{cat.name}</span>
                 </button>
