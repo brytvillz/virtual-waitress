@@ -92,6 +92,9 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [placeOrderDisabled, setPlaceOrderDisabled]   = useState(false);
 
 
+  // ── Hero compact state ───────────────────────────────────────────────────────
+  const [heroSmall, setHeroSmall]         = useState(false);
+
   // ── Accordion category ────────────────────────────────────────────────────────
   const [openCatId, setOpenCatId]         = useState<string | null>(null);
   const catRefs                           = useRef<Record<string, HTMLDivElement | null>>({});
@@ -297,10 +300,13 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Scroll hides Ada ───────────────────────────────────────────────────────────
+  // ── Scroll: hides Ada, collapses hero once past 40px ────────────────────────
 
   useEffect(() => {
-    const handler = () => adaHide();
+    const handler = () => {
+      adaHide();
+      if (window.scrollY > 40) setHeroSmall(true);
+    };
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
   }, [adaHide]);
@@ -547,6 +553,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   const restaurant      = menuData?.restaurant;
   const orderingEnabled = restaurant?.customer_ordering_enabled ?? true;
+  const useNewHero      = !menuData || !menuData.restaurant.menu_theme || menuData.restaurant.menu_theme === 'nightlife-dark';
 
   function AddControl({ item }: { item: MenuItem }) {
     if (item.available === false) return <span className="item-sold-out-tag">Sold Out</span>;
@@ -657,8 +664,47 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           </div>
         )}
 
-        {/* ── Header: photo hero when slides are ready, plain header otherwise ── */}
-        {restaurant && slides.length > 0 ? (
+        {/* ── Header ────────────────────────────────────────────────────── */}
+        {useNewHero ? (
+          /* Nightlife-dark: expanding hero that collapses to 88px band on scroll */
+          <div
+            className={`menu-hero${heroSmall ? ' menu-hero-small' : ''}`}
+            onTouchStart={slides.length > 1 ? handleHeroTouchStart : undefined}
+            onTouchEnd={slides.length > 1 ? handleHeroTouchEnd : undefined}
+          >
+            <div className="menu-hero-bg" />
+            {slides.map((slide, i) => (
+              <div
+                key={slide.id}
+                className={`menu-hero-slide${i === slideIdx ? ' menu-hero-slide-active' : ''}`}
+                style={{ backgroundImage: `url(${slide.image_url})` }}
+              />
+            ))}
+            {table && orderingEnabled && (
+              <span className="menu-hero-table-pill">Table {table}</span>
+            )}
+            <div className="menu-hero-scrim">
+              {table && <span className="menu-hero-stamp">Table {table}</span>}
+              <h1 className="menu-hero-vname">{restaurant?.name ?? ''}</h1>
+              {(restaurant?.address || restaurant?.phone) && (
+                <p className="menu-hero-meta">
+                  {[restaurant!.address, restaurant!.phone].filter(Boolean).join(' · ')}
+                </p>
+              )}
+              {slides[slideIdx]?.caption && (
+                <p className="menu-hero-caption">{slides[slideIdx].caption}</p>
+              )}
+              {slides.length > 1 && (
+                <div className="menu-hero-dots">
+                  {slides.map((_, i) => (
+                    <span key={i} className={`menu-hero-dot${i === slideIdx ? ' menu-hero-dot-active' : ''}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : restaurant && slides.length > 0 ? (
+          /* Other themes: existing photo hero */
           <div
             className="hero-slider"
             onTouchStart={handleHeroTouchStart}
@@ -694,6 +740,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             </div>
           </div>
         ) : (
+          /* Other themes, no slides: plain header */
           <header className="mag-header">
             <div className="mag-header-left">
               <div className="mag-header-venue">
