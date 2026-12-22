@@ -17,11 +17,17 @@ export const metadata: Metadata = {
   description: "Manage your business with Virtual Waitress",
 };
 
+const PRODUCTION_REF = 'rewdizxixvfytxnkcjyh';
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  const projectRef = supabaseUrl.match(/^https:\/\/([a-z0-9]+)\.supabase\.co/i)?.[1] ?? 'unknown';
+  const isProduction = projectRef === PRODUCTION_REF;
+
   return (
     <html
       lang="en"
@@ -31,7 +37,17 @@ export default function RootLayout({
         {/* Apply saved theme before first paint to prevent flash of dark. */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('vw_theme_pref');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}` }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {!isProduction && (
+          <div
+            role="status"
+            className="sticky top-0 z-[100] flex items-center justify-center gap-2 bg-amber-500 px-3 py-1.5 text-center text-xs font-bold uppercase tracking-wide text-black shadow-md"
+          >
+            Non-production database · {projectRef}
+          </div>
+        )}
+        {children}
+      </body>
     </html>
   );
 }
