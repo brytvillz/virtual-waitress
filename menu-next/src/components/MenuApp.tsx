@@ -220,10 +220,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   function itemRow(item: MenuItem) {
     return (
       <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''}`}>
-        {item.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="nm-item-thumb" src={item.image_url} alt="" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none'; }} />
-        )}
         <span className="nm-item-name">{item.name}</span>
         <span className="nm-item-lead" />
         <span className="nm-item-price">{item.price > 0 ? fmt(item.price) : ''}</span>
