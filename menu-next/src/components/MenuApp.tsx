@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -10,13 +10,6 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 
 const DESIGNS = ['poolside-pop', 'vinyl-lounge', 'neon-marquee', 'after-hours-editorial', 'acid-brutalist'];
-const THEME_LABEL: Record<string, string> = {
-  'poolside-pop': 'Poolside Pop',
-  'vinyl-lounge': 'Vinyl Lounge',
-  'neon-marquee': 'Neon Marquee',
-  'after-hours-editorial': 'After Hours Editorial',
-  'acid-brutalist': 'Acid Brutalist',
-};
 
 interface MenuItem { id: string; name: string; price: number; description: string; available: boolean; image_url: string | null; }
 interface MenuCategory { id: string; name: string; slug: string; image_url: string | null; sort_order: number; items: MenuItem[]; }
@@ -32,6 +25,7 @@ interface Restaurant {
   customer_ordering_enabled: boolean | null; allow_call_waiter: boolean | null;
 }
 interface CartItem { qty: number; price: number; item_name: string; }
+interface CachedMenu { restaurant: Restaurant; categories: MenuCategory[]; }
 
 function fmt(n: number) { return '₦' + Number(n).toLocaleString('en-NG'); }
 function fmtDate(d: string | null) {
@@ -51,6 +45,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [splashName, setSplashName] = useState('');
   const [flyerIdx, setFlyerIdx] = useState(0);
   const [eventsOpen, setEventsOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<string | null>(null);
@@ -59,15 +54,39 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [confirming, setConfirming] = useState(false);
   const [callBusy, setCallBusy] = useState(false);
   const [toast, setToast] = useState('');
+  const [heroSmall, setHeroSmall] = useState(false);
+  const headRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    const cacheKey = `vw_new_menu_cache_v1_${slug}`;
+    let cached: CachedMenu | null = null;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) cached = JSON.parse(raw) as CachedMenu;
+    } catch { /* ignore */ }
+
+    if (cached?.restaurant && cached.categories) {
+      // Cached copy renders instantly. No splash is shown.
+      setRestaurant(cached.restaurant);
+      setCategories(cached.categories);
+      setLoading(false);
+    }
+
     (async () => {
       const { data: rest, error: rErr } = await db.from('restaurants')
         .select('id, slug, name, tagline, whatsapp, address, phone, menu_theme, customer_ordering_enabled, allow_call_waiter')
         .eq('slug', slug).single();
-      if (rErr || !rest) { setError('We could not find this menu. Please scan the QR code again.'); setLoading(false); return; }
+      if (rErr || !rest) {
+        if (!cached) { setError('We could not find this menu. Please scan the QR code again.'); setLoading(false); }
+        return;
+      }
       const r = rest as Restaurant;
-      setRestaurant(r);
+      if (!cached) {
+        const splashKey = `vw_splash_seen_${slug}`;
+        let seen = false;
+        try { seen = sessionStorage.getItem(splashKey) === '1'; } catch { /* ignore */ }
+        if (!seen) setSplashName(r.name);
+      }
       const [{ data: cats }, { data: items }, { data: sl }] = await Promise.all([
         db.from('menu_categories').select('*').eq('restaurant_id', r.id).order('sort_order'),
         db.from('menu_items').select('*').eq('restaurant_id', r.id).order('sort_order'),
@@ -83,14 +102,19 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           image_url: (i.image_url as string) || null,
         })),
       })).filter(c => c.items.length > 0);
+      setRestaurant(r);
       setCategories(mapped);
       setActiveCat(null);
       setSlides(((sl ?? []) as HeroSlide[]).filter(s => s.is_published !== false));
       setLoading(false);
+      setSplashName('');
+      try { sessionStorage.setItem(`vw_splash_seen_${slug}`, '1'); } catch { /* ignore */ }
+      try { localStorage.setItem(cacheKey, JSON.stringify({ restaurant: r, categories: mapped })); } catch { /* ignore */ }
     })();
   }, [slug]);
 
   const theme = restaurant && DESIGNS.includes(restaurant.menu_theme || '') ? restaurant.menu_theme! : 'poolside-pop';
+  const isPoolside = theme === 'poolside-pop';
   const currentSlide = slides[flyerIdx % Math.max(slides.length, 1)] ?? null;
   const activeCategory = categories.find(c => c.id === activeCat) ?? null;
   const orderingEnabled = restaurant?.customer_ordering_enabled === true;
@@ -98,6 +122,42 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const cartItems = Object.values(cart);
   const itemCount = cartItems.reduce((s, i) => s + i.qty, 0);
   const cartTotal = cartItems.reduce((s, i) => s + i.qty * i.price, 0);
+
+  // Sticky shrinking hero only for Poolside Pop.
+  useEffect(() => {
+    if (!isPoolside) return;
+    const handler = () => {
+      const y = window.scrollY;
+      if (y > 60) setHeroSmall(true);
+      else if (y <= 30) setHeroSmall(false);
+    };
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
+  }, [isPoolside]);
+
+  useLayoutEffect(() => {
+    if (!isPoolside) return;
+    const head = headRef.current;
+    if (!head) return;
+    const root = document.documentElement;
+    let rafId = 0;
+    const publish = () => {
+      root.style.setProperty('--menu-hero-height', `${head.getBoundingClientRect().height}px`);
+    };
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(head);
+    window.addEventListener('resize', publish);
+    const stopAt = performance.now() + 650;
+    const tick = () => { publish(); if (performance.now() < stopAt) rafId = requestAnimationFrame(tick); };
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', publish);
+      root.style.removeProperty('--menu-hero-height');
+    };
+  }, [isPoolside, heroSmall]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -138,9 +198,9 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     showToast(err ? 'Could not call the waiter. Please try again.' : 'Waiter called. Someone is coming to your table.');
   }
 
-  function itemRow(item: MenuItem, className = '') {
+  function itemRow(item: MenuItem) {
     return (
-      <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''} ${className}`}>
+      <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''}`}>
         <span className="nm-item-name">{item.name}</span>
         <span className="nm-item-lead" />
         <span className="nm-item-price">{item.price > 0 ? fmt(item.price) : ''}</span>
@@ -159,29 +219,21 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     );
   }
 
-  function CategoryTile({ cat }: { cat: MenuCategory }) {
-    const active = activeCat === cat.id;
+  if (loading) {
     return (
-      <button
-        type="button"
-        className={`nm-cat ${active ? 'is-active' : ''}`}
-        aria-selected={active}
-        role="tab"
-        onClick={() => setActiveCat(cat.id)}
-      >
-        <span className="nm-cat-art" style={{ background: `linear-gradient(140deg, hsl(${(cat.name.charCodeAt(0) * 37) % 360} 62% 48%), hsl(${(cat.name.charCodeAt(0) * 37 + 48) % 360} 48% 24%))` }}>
-          {cat.image_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cat.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />
-          )}
-          <span className="nm-cat-initial">{cat.name.slice(0, 1)}</span>
-        </span>
-        <span className="nm-cat-name">{cat.name}</span>
-      </button>
+      <div className="nm-root nm-poolside-pop">
+        {splashName && (
+          <div className="nm-splash" role="status" aria-live="polite">
+            <div className="nm-splash-inner">
+              <span className="nm-splash-kicker">Welcome to</span>
+              <h1>{splashName}</h1>
+              <div className="nm-splash-wave" aria-hidden="true" />
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
-
-  if (loading) return <div className={`nm-root nm-${theme}`}><div className="nm-loading">Loading menu…</div></div>;
   if (error || !restaurant) return <div className={`nm-root nm-${theme}`}><div className="nm-loading">{error || 'Menu unavailable.'}</div></div>;
 
   const isSheet = theme === 'poolside-pop' || theme === 'vinyl-lounge';
@@ -191,23 +243,34 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   return (
     <div className={`nm-root nm-${theme}`}>
       <div className="nm-page">
-        <header className="nm-head">
-          <div className="nm-eyebrow"><span>{restaurant.name}</span><span>{THEME_LABEL[theme]}</span></div>
-          <h1 className="nm-venue">{restaurant.name}</h1>
-          {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
-          <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
+        <header ref={headRef} className={`nm-head${isPoolside ? ' nm-hero' : ''}${isPoolside && heroSmall ? ' is-small' : ''}`}>
+          {isPoolside ? (
+            <>
+              <div className="nm-eyebrow"><span>Menu</span></div>
+              <h1 className="nm-venue nm-venue-shimmer">{restaurant.name}</h1>
+              {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
+              <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
+              <div className="nm-wave" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              <div className="nm-eyebrow"><span>{restaurant.name}</span></div>
+              <h1 className="nm-venue">{restaurant.name}</h1>
+              {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
+              <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
+            </>
+          )}
         </header>
 
         <main className="nm-main">
-          <section className="nm-events" aria-labelledby="nm-events-title">
-            <div className="nm-section-head">
-              <span className="nm-kicker">Upcoming flyer</span>
-              <h2 id="nm-events-title">What&apos;s on</h2>
-            </div>
-            {currentSlide ? (
-              <>
+          {slides.length > 0 && currentSlide && (
+            <section className="nm-events" aria-labelledby="nm-events-title">
+              <div className="nm-section-head">
+                <span className="nm-kicker">The poolside calendar</span>
+                <h2 id="nm-events-title">Catch this next</h2>
+              </div>
+              <div className="nm-event-main">
                 <div className="nm-flyer">
-                  {/* Flyer image is shown whole. Nothing is overlaid on it. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={currentSlide.image_url} alt={currentSlide.title || 'Event flyer'} />
                 </div>
@@ -216,28 +279,49 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
                   <h3>{currentSlide.title || currentSlide.caption || 'Upcoming event'}</h3>
                   {currentSlide.description && <p className="nm-desc">{currentSlide.description}</p>}
                   {currentSlide.entry_info && <p className="nm-entry">{currentSlide.entry_info}</p>}
+                  <button type="button" className="nm-btn" onClick={() => setEventsOpen(true)}>See all upcoming events</button>
                 </div>
-                {slides.length > 1 && (
-                  <div className="nm-pager">
-                    <button type="button" onClick={() => setFlyerIdx(i => (i - 1 + slides.length) % slides.length)}>← Prev</button>
-                    <span>{flyerIdx + 1} of {slides.length}</span>
-                    <button type="button" onClick={() => setFlyerIdx(i => (i + 1) % slides.length)}>Next →</button>
-                  </div>
-                )}
-                <button type="button" className="nm-btn" onClick={() => setEventsOpen(true)}>See all upcoming events</button>
-              </>
-            ) : (
-              <div className="nm-event-info nm-no-events"><p className="nm-desc">No upcoming events right now.</p></div>
-            )}
-          </section>
+              </div>
+              {slides.length > 1 && (
+                <div className="nm-pager">
+                  <button type="button" onClick={() => setFlyerIdx(i => (i - 1 + slides.length) % slides.length)}>← Prev</button>
+                  <span>{flyerIdx + 1} of {slides.length}</span>
+                  <button type="button" onClick={() => setFlyerIdx(i => (i + 1) % slides.length)}>Next →</button>
+                </div>
+              )}
+            </section>
+          )}
 
           <section className="nm-cats-section" aria-labelledby="nm-menu-title">
             <div className="nm-section-head">
-              <span className="nm-kicker">The menu</span>
-              <h2 id="nm-menu-title">Pick a category</h2>
+              <span className="nm-kicker">The menu board</span>
+              <h2 id="nm-menu-title">Pick a corner</h2>
             </div>
             <div className="nm-cats" role="tablist" aria-label="Menu categories">
-              {categories.map(c => <CategoryTile key={c.id} cat={c} />)}
+              {categories.map((cat, i) => {
+                const active = activeCat === cat.id;
+                const hue = (cat.name.charCodeAt(0) * 37) % 360;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`nm-cat${active ? ' is-active' : ''}`}
+                    style={{ ['--i' as string]: i }}
+                    aria-selected={active}
+                    role="tab"
+                    onClick={() => setActiveCat(cat.id)}
+                  >
+                    <span className="nm-cat-art" style={{ background: `linear-gradient(140deg, hsl(${hue} 62% 48%), hsl(${(hue + 48) % 360} 48% 24%))` }}>
+                      {cat.image_url && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={cat.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />
+                      )}
+                      <span className="nm-cat-initial">{cat.name.slice(0, 1)}</span>
+                    </span>
+                    <span className="nm-cat-name">{cat.name}</span>
+                  </button>
+                );
+              })}
             </div>
             {isInline && activeCategory && (
               <div className="nm-inline-panel" aria-live="polite">
@@ -313,7 +397,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           </div>
         </div>
       )}
-
       {confirming && (
         <div className="nm-confirm">
           <div className="nm-confirm-card">

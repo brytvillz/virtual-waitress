@@ -35,9 +35,10 @@ type RestaurantSettings = {
 };
 
 type AlertSettings = {
-  staff_phones:      boolean;
-  sound:             boolean;
-  allow_call_waiter: boolean;
+  staff_phones:              boolean;
+  sound:                     boolean;
+  allow_call_waiter:         boolean;
+  customer_ordering_enabled: boolean;
 };
 
 const MENU_DESIGNS = [
@@ -79,9 +80,10 @@ const MENU_DESIGNS = [
 ];
 
 const ALERT_DB_KEY: Record<keyof AlertSettings, string> = {
-  staff_phones:      'alert_staff_phones',
-  sound:             'alert_sound',
-  allow_call_waiter: 'allow_call_waiter',
+  staff_phones:              'alert_staff_phones',
+  sound:                     'alert_sound',
+  allow_call_waiter:         'allow_call_waiter',
+  customer_ordering_enabled: 'customer_ordering_enabled',
 };
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -136,7 +138,7 @@ export default function SettingsPage() {
   const [restError, setRestError] = useState('');
 
   // Alert settings state
-  const [alerts, setAlerts] = useState<AlertSettings>({ staff_phones: false, sound: true, allow_call_waiter: false });
+  const [alerts, setAlerts] = useState<AlertSettings>({ staff_phones: false, sound: true, allow_call_waiter: false, customer_ordering_enabled: false });
   const [canManageAlerts, setCanManageAlerts] = useState(false);
   const [alertStatus, setAlertStatus] = useState<SaveStatus>('idle');
   const [alertError, setAlertError] = useState('');
@@ -215,7 +217,7 @@ export default function SettingsPage() {
     const [{ data }, authResult, devResult, pcResult, slidesResult] = await Promise.all([
       supabase
         .from('restaurants')
-        .select('name, tagline, whatsapp, address, phone, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, owner_id')
+        .select('name, tagline, whatsapp, address, phone, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, customer_ordering_enabled, owner_id')
         .eq('id', restaurantId)
         .single(),
       supabase.auth.getUser(),
@@ -265,6 +267,7 @@ export default function SettingsPage() {
         staff_phones:      data.alert_staff_phones ?? false,
         sound:             data.alert_sound ?? true,
         allow_call_waiter: (data as { allow_call_waiter?: boolean }).allow_call_waiter ?? false,
+        customer_ordering_enabled: (data as { customer_ordering_enabled?: boolean }).customer_ordering_enabled ?? false,
       };
       setAlerts(loaded);
 
@@ -761,6 +764,12 @@ export default function SettingsPage() {
               hint="Plays a chime in the admin dashboard when a new order arrives"
               checked={alerts.sound}
               onChange={v => handleAlertToggle('sound', v)}
+            />
+            <AlertToggle
+              label="Let customers order from their phone"
+              hint="Shows Add buttons and a Place Order button on your customer menu. Off by default. Most bars take orders through waiters."
+              checked={alerts.customer_ordering_enabled}
+              onChange={v => handleAlertToggle('customer_ordering_enabled', v)}
             />
           </div>
         </section>
