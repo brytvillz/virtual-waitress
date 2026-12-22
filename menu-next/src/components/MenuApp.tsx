@@ -1,1119 +1,329 @@
 'use client';
 
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
 
-// ── Constants ──────────────────────────────────────────────────────────────────
-
-const SUPABASE_URL      = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-
-// Set to true to restore the Sign In link in the customer menu header.
-const SHOW_HEADER_SIGNIN = false;
-
 const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { storageKey: 'vw_customer_auth' },
 });
 
-const THEME_ADA: Record<string, string> = {
-  'nightlife-dark':   '/images/ada.webp',
-  'cafe-light':       '/images/chisom.webp',
-  'street-energy':    '/images/emeka.webp',
-  'heritage-gold':    '/images/mamachef.webp',
-  'pure-luxury':      '/images/cheftunde.webp',
-  'tropical-bright':  '/images/ada.webp',
-  'custom':           '/images/ada.webp',
+const DESIGNS = ['poolside-pop', 'vinyl-lounge', 'neon-marquee', 'after-hours-editorial', 'acid-brutalist'];
+const THEME_LABEL: Record<string, string> = {
+  'poolside-pop': 'Poolside Pop',
+  'vinyl-lounge': 'Vinyl Lounge',
+  'neon-marquee': 'Neon Marquee',
+  'after-hours-editorial': 'After Hours Editorial',
+  'acid-brutalist': 'Acid Brutalist',
 };
 
-// Themes where the restaurant's own accent_color should override the CSS variable.
-// 'nightlife-dark' is now the default slate/cyan palette — CSS defines the accent.
-const ACCENT_OVERRIDE_THEMES = new Set(['custom']);
-
-// ── Types ──────────────────────────────────────────────────────────────────────
-
-interface MenuItem {
-  id: string; name: string; price: number; description: string;
-  ada: string; available: boolean; image_url: string | null;
+interface MenuItem { id: string; name: string; price: number; description: string; available: boolean; image_url: string | null; }
+interface MenuCategory { id: string; name: string; slug: string; image_url: string | null; sort_order: number; items: MenuItem[]; }
+interface HeroSlide {
+  id: string; image_url: string; caption: string | null; title: string | null;
+  description: string | null; event_date: string | null; start_time: string | null;
+  end_time: string | null; entry_info: string | null; show_until: string | null;
+  is_published: boolean | null; sort_order: number;
 }
-interface MenuCategory { id: string; name: string; emoji: string; image_url: string | null; items: MenuItem[] }
-interface RestaurantData {
-  name: string; tagline: string; whatsapp: string; accentColor: string;
-  address?: string; phone?: string;
-  menu_theme: string;
-  customer_ordering_enabled: boolean;
-  allow_call_waiter: boolean;
+interface Restaurant {
+  id: string; slug: string; name: string; tagline: string | null; whatsapp: string | null;
+  address: string | null; phone: string | null; menu_theme: string | null;
+  customer_ordering_enabled: boolean | null; allow_call_waiter: boolean | null;
 }
-interface AdaData {
-  name: string; emoji: string; welcome: string; idle: string;
-  categoryMessages: Record<string, string>;
+interface CartItem { qty: number; price: number; item_name: string; }
+
+function fmt(n: number) { return '₦' + Number(n).toLocaleString('en-NG'); }
+function fmtDate(d: string | null) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return isNaN(dt.getTime()) ? d : dt.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
-interface MenuData { restaurant: RestaurantData; ada: AdaData; categories: MenuCategory[] }
-interface OrderItem { qty: number; price: number; item_name: string }
-type OrderState = Record<string, OrderItem>;  // keyed by menu_item_id (uuid)
-interface StoredOrder { id: string; table: string; placedAt: number }
-interface HeroSlide { id: string; image_url: string; caption: string | null }
-
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
-function fmt(amount: number) { return '₦' + Number(amount).toLocaleString('en-NG'); }
-
-function orderStatus(s: string) {
-  if (s === 'preparing') return { label: 'Preparing', icon: '👨‍🍳', cls: 'status-preparing' };
-  if (s === 'served')    return { label: 'Served',    icon: '✅',  cls: 'status-served' };
-  if (s === 'cancelled') return { label: 'CANCELLED', icon: '✖',  cls: 'status-cancelled' };
-  return { label: 'Pending', icon: '⏳', cls: 'status-pending' };
+function windowLabel(s: HeroSlide) {
+  const d = s.event_date ? fmtDate(s.event_date) : (s.show_until ? 'Until ' + fmtDate(s.show_until) : '');
+  const time = [s.start_time, s.end_time].filter(Boolean).join(' – ');
+  return [d, time].filter(Boolean).join(' · ') || 'Upcoming event';
 }
-
-// ── Component ──────────────────────────────────────────────────────────────────
 
 export default function MenuApp({ slug, table }: { slug: string; table: string }) {
-  // ── Data ─────────────────────────────────────────────────────────────────────
-  const [menuData, setMenuData]           = useState<MenuData | null>(null);
-  const [restaurantId, setRestaurantId]   = useState<string | null>(null);
-  const [dataError, setDataError]         = useState<string | null>(null);
-
-  // ── Character ─────────────────────────────────────────────────────────────────
-  const [charImg, setCharImg]             = useState('/images/ada.webp');
-
-  // ── Ada ───────────────────────────────────────────────────────────────────────
-  const [adaVisible, setAdaVisible]       = useState(false);
-  const [adaBubbleVisible, setAdaBubbleVisible] = useState(false);
-  const [adaSpeaking, setAdaSpeaking]     = useState(false);
-  const [adaMessage, setAdaMessage]       = useState('');
-  const adaTimerRef                       = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const idleTimerRef                      = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // ── Order ─────────────────────────────────────────────────────────────────────
-  const [orderState, setOrderState]       = useState<OrderState>({});
-  const [orderConfirm, setOrderConfirm]   = useState<{ table: string; itemCount: number; total: number } | null>(null);
-  const [orderConfirmVisible, setOrderConfirmVisible] = useState(false);
-  const [callWaiterDisabled, setCallWaiterDisabled]   = useState(false);
-  const [placeOrderDisabled, setPlaceOrderDisabled]   = useState(false);
-
-
-  // ── Hero compact state ───────────────────────────────────────────────────────
-  const [heroSmall, setHeroSmall]         = useState(false);
-  const heroSmallRef                      = useRef(false);
-  const heroRef                           = useRef<HTMLDivElement | null>(null);
-
-  // ── Category rail (nightlife-dark) ───────────────────────────────────────────
-  const [selectedCatId, setSelectedCatId] = useState<string | null>(null);
-  const [railLoop, setRailLoop]           = useState(false);
-  const driftingRef                       = useRef(true);
-  const railRef                           = useRef<HTMLDivElement | null>(null);
-
-  // ── Accordion category (other themes) ───────────────────────────────────────
-  const [openCatId, setOpenCatId]         = useState<string | null>(null);
-  const catRefs                           = useRef<Record<string, HTMLDivElement | null>>({});
-  const menuDataRef                       = useRef<MenuData | null>(null);
-
-  // ── Hero slider ───────────────────────────────────────────────────────────────
-  const [slides, setSlides]               = useState<HeroSlide[]>([]);
-  const [slideIdx, setSlideIdx]           = useState(0);
-  const slideTimerRef                     = useRef<ReturnType<typeof setInterval> | null>(null);
-  const slidesLenRef                      = useRef(0);
-  const touchStartXRef                    = useRef<number | null>(null);
-
-
-  // Derived values
-  const useNewHero = !menuData || !menuData.restaurant.menu_theme || menuData.restaurant.menu_theme === 'nightlife-dark';
-  const orderItems = Object.values(orderState);
-  const itemCount  = orderItems.reduce((s, i) => s + i.qty, 0);
-  const orderTotal = orderItems.reduce((s, i) => s + i.qty * i.price, 0);
-  const cacheKey   = `vw_menu_cache_v2_${slug}`;
-
-  // ── Ada control ───────────────────────────────────────────────────────────────
-
-  const adaSpeak = useCallback((message: string, duration = 5000) => {
-    if (adaTimerRef.current) clearTimeout(adaTimerRef.current);
-    setAdaMessage(message);
-    setAdaVisible(true);
-    setAdaBubbleVisible(true);
-    setAdaSpeaking(true);
-    adaTimerRef.current = setTimeout(() => {
-      setAdaBubbleVisible(false);
-      setAdaSpeaking(false);
-      setAdaVisible(false);
-    }, duration);
-  }, []);
-
-  const adaHide = useCallback(() => {
-    if (adaTimerRef.current) clearTimeout(adaTimerRef.current);
-    setAdaBubbleVisible(false);
-    setAdaSpeaking(false);
-    setAdaVisible(false);
-  }, []);
-
-  const resetIdleTimer = useCallback(() => {
-    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    const idle = menuDataRef.current?.ada?.idle;
-    if (idle) {
-      idleTimerRef.current = setTimeout(() => adaSpeak(idle, 6000), 30000);
-    }
-  }, [adaSpeak]);
-
-  // ── Accordion toggle (other themes) ─────────────────────────────────────────
-
-  const toggleCat = useCallback((id: string) => {
-    setOpenCatId(prev => {
-      if (prev === id) return null;
-      requestAnimationFrame(() => {
-        const el = catRefs.current[id];
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-      return id;
-    });
-  }, []);
-
-  // ── Category tile select (nightlife-dark) ────────────────────────────────────
-
-  const updateHeroSmall = useCallback((small: boolean) => {
-    heroSmallRef.current = small;
-    setHeroSmall(small);
-  }, []);
-
-  const pauseDrift = useCallback(() => {
-    driftingRef.current = false;
-  }, []);
-
-  const resumeDrift = useCallback(() => {
-    driftingRef.current = true;
-  }, []);
-
-  const selectCat = useCallback((catId: string, el: HTMLButtonElement) => {
-    setSelectedCatId(catId);
-    updateHeroSmall(true);
-    el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    const catMsg = menuDataRef.current?.ada?.categoryMessages?.[catId];
-    if (catMsg) { adaSpeak(catMsg, 5000); resetIdleTimer(); }
-  }, [adaSpeak, resetIdleTimer, updateHeroSmall]);
-
-  // ── Load menu data ─────────────────────────────────────────────────────────────
-
-  const loadMenuData = useCallback(async (rid: string): Promise<MenuData> => {
-    const [{ data: restaurant, error: rErr }, { data: categories, error: cErr }, { data: items, error: iErr }] =
-      await Promise.all([
-        db.from('restaurants').select('id, slug, name, tagline, whatsapp, address, phone, accent_color, menu_theme, customer_ordering_enabled, allow_call_waiter, ada_name, ada_emoji, ada_welcome, ada_idle, timezone').eq('id', rid).single(),
-        db.from('menu_categories').select('*').eq('restaurant_id', rid).order('sort_order'),
-        db.from('menu_items').select('*').eq('restaurant_id', rid).order('sort_order'),
-      ]);
-    if (rErr) throw rErr;
-    if (cErr) throw cErr;
-    if (iErr) throw iErr;
-
-    const catMsgs: Record<string, string> = {
-      all: "Here's everything we serve — tap any dish to learn more, or hit + to order.",
-    };
-    categories!.forEach((c: Record<string, unknown>) => { catMsgs[c.slug as string] = c.ada_message as string; });
-
-    const data: MenuData = {
-      restaurant: {
-        name:            restaurant!.name as string,
-        tagline:         restaurant!.tagline as string,
-        whatsapp:        restaurant!.whatsapp as string,
-        accentColor:     restaurant!.accent_color as string,
-        address:         (restaurant!.address as string) || undefined,
-        phone:           (restaurant!.phone as string)   || undefined,
-        menu_theme:      (restaurant!.menu_theme as string)      || 'nightlife-dark',
-        customer_ordering_enabled: (restaurant!.customer_ordering_enabled as boolean) ?? true,
-        allow_call_waiter:         (restaurant!.allow_call_waiter as boolean)         ?? false,
-      },
-      ada: {
-        name:    restaurant!.ada_name as string,
-        emoji:   restaurant!.ada_emoji as string,
-        welcome: restaurant!.ada_welcome as string,
-        idle:    restaurant!.ada_idle as string,
-        categoryMessages: catMsgs,
-      },
-      categories: (categories!).map((c: Record<string, unknown>) => ({
-        id:        c.slug as string,
-        name:      c.name as string,
-        emoji:     c.emoji as string,
-        image_url: (c.image_url as string) || null,
-        items: (items!).filter((i: Record<string, unknown>) => i.category_id === c.id).map((i: Record<string, unknown>) => ({
-          id:          i.id as string,
-          name:        i.name as string,
-          price:       i.price as number,
-          description: i.description as string,
-          ada:         i.ada_message as string,
-          available:   i.available as boolean,
-          image_url:   (i.image_url as string) || null,
-        })),
-      })),
-    };
-
-    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) { /* quota */ }
-    return data;
-  }, [db, cacheKey]);
-
-  // ── Boot ───────────────────────────────────────────────────────────────────────
-
-  function applyTheme(r: RestaurantData) {
-    const theme = r.menu_theme || 'nightlife-dark';
-    document.documentElement.setAttribute('data-theme', theme);
-    if (ACCENT_OVERRIDE_THEMES.has(theme)) {
-      document.documentElement.style.setProperty('--accent', r.accentColor || '#4fc3e8');
-    } else {
-      document.documentElement.style.removeProperty('--accent');
-    }
-    setCharImg(THEME_ADA[theme] || '/images/ada.webp');
-  }
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
+  const [categories, setCategories] = useState<MenuCategory[]>([]);
+  const [slides, setSlides] = useState<HeroSlide[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [flyerIdx, setFlyerIdx] = useState(0);
+  const [eventsOpen, setEventsOpen] = useState(false);
+  const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [cart, setCart] = useState<Record<string, CartItem>>({});
+  const [placing, setPlacing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [callBusy, setCallBusy] = useState(false);
+  const [toast, setToast] = useState('');
 
   useEffect(() => {
     (async () => {
-      const { data: restaurantRow, error: slugError } = await db
-        .from('restaurants').select('id').eq('slug', slug).single();
-
-      if (slugError || !restaurantRow) {
-        setDataError('We could not find this menu. Please scan the QR code again.');
-        return;
-      }
-
-      const rid = restaurantRow.id as string;
-      setRestaurantId(rid);
-
-      // Hero slides — fetched fresh on every load, never cached.
-      // Liveness (show_until vs. business day) is enforced by the anon RLS policy.
-      // If this fails or returns nothing, the header stays as today.
-      ;(async () => {
-        try {
-          const { data } = await db.from('hero_slides')
-            .select('id, image_url, caption')
-            .eq('restaurant_id', rid)
-            .order('sort_order')
-            .order('created_at')
-            .limit(8);
-          if (data && data.length > 0) setSlides(data as HeroSlide[]);
-        } catch { /* header stays as today */ }
-      })();
-
-      let cachedRaw: string | null = null;
-      try { cachedRaw = localStorage.getItem(cacheKey); } catch (_) { /* ignore */ }
-      const cached = cachedRaw ? JSON.parse(cachedRaw) as MenuData : null;
-
-      if (cached) {
-        menuDataRef.current = cached;
-        setMenuData(cached);
-        applyTheme(cached.restaurant);
-
-        // Background refresh
-        loadMenuData(rid).then(fresh => {
-          if (JSON.stringify(fresh) !== JSON.stringify(cached)) {
-            menuDataRef.current = fresh;
-            setMenuData(fresh);
-            applyTheme(fresh.restaurant);
-          }
-        }).catch(() => {});
-      } else {
-        try {
-          const data = await loadMenuData(rid);
-          menuDataRef.current = data;
-          setMenuData(data);
-          applyTheme(data.restaurant);
-        } catch {
-          setDataError('Unable to load menu — please reload the page.');
-        }
-      }
-
-      // Ada welcome message after menu is ready
-      const adaName = menuDataRef.current?.ada?.name || 'Ada';
-      const welcome = menuDataRef.current?.ada?.welcome || 'Browse our menu and tap + to order.';
-      setTimeout(() => {
-        adaSpeak(`Hi! I'm ${adaName}. ${welcome}`, 7000);
-        resetIdleTimer();
-      }, 800);
+      const { data: rest, error: rErr } = await db.from('restaurants')
+        .select('id, slug, name, tagline, whatsapp, address, phone, menu_theme, customer_ordering_enabled, allow_call_waiter')
+        .eq('slug', slug).single();
+      if (rErr || !rest) { setError('We could not find this menu. Please scan the QR code again.'); setLoading(false); return; }
+      const r = rest as Restaurant;
+      setRestaurant(r);
+      const [{ data: cats }, { data: items }, { data: sl }] = await Promise.all([
+        db.from('menu_categories').select('*').eq('restaurant_id', r.id).order('sort_order'),
+        db.from('menu_items').select('*').eq('restaurant_id', r.id).order('sort_order'),
+        db.from('hero_slides').select('*').eq('restaurant_id', r.id).order('sort_order').order('created_at').limit(8),
+      ]);
+      const allItems = (items ?? []) as Record<string, unknown>[];
+      const mapped: MenuCategory[] = ((cats ?? []) as Record<string, unknown>[]).map(c => ({
+        id: c.id as string, name: c.name as string, slug: c.slug as string,
+        image_url: (c.image_url as string) || null, sort_order: Number(c.sort_order ?? 0),
+        items: allItems.filter(i => i.category_id === c.id).map(i => ({
+          id: i.id as string, name: i.name as string, price: Number(i.price ?? 0),
+          description: (i.description as string) || '', available: i.available !== false,
+          image_url: (i.image_url as string) || null,
+        })),
+      })).filter(c => c.items.length > 0);
+      setCategories(mapped);
+      setActiveCat(null);
+      setSlides(((sl ?? []) as HeroSlide[]).filter(s => s.is_published !== false));
+      setLoading(false);
     })();
+  }, [slug]);
 
-    return () => {
-      if (adaTimerRef.current) clearTimeout(adaTimerRef.current);
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const theme = restaurant && DESIGNS.includes(restaurant.menu_theme || '') ? restaurant.menu_theme! : 'poolside-pop';
+  const currentSlide = slides[flyerIdx % Math.max(slides.length, 1)] ?? null;
+  const activeCategory = categories.find(c => c.id === activeCat) ?? null;
+  const orderingEnabled = restaurant?.customer_ordering_enabled === true;
+  const callEnabled = restaurant?.allow_call_waiter === true;
+  const cartItems = Object.values(cart);
+  const itemCount = cartItems.reduce((s, i) => s + i.qty, 0);
+  const cartTotal = cartItems.reduce((s, i) => s + i.qty * i.price, 0);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 4000);
   }, []);
 
-  // ── Scroll: hides Ada, collapses away from top, expands back at the top ────
-
-  useEffect(() => {
-    const handler = () => {
-      adaHide();
-      const y = window.scrollY;
-      if (y <= 40) {
-        if (heroSmallRef.current) updateHeroSmall(false);
-      } else if (y > 80) {
-        if (!heroSmallRef.current) updateHeroSmall(true);
-      }
-    };
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
-  }, [adaHide, updateHeroSmall]);
-
-  // ── Publish the hero's current height so the category rail sits below it ────
-
-  useLayoutEffect(() => {
-    if (!useNewHero) return;
-    const hero = heroRef.current;
-    if (!hero) return;
-    const root = document.documentElement;
-    const publish = () => {
-      root.style.setProperty('--menu-hero-height', `${hero.getBoundingClientRect().height}px`);
-    };
-    publish();
-    const ro = new ResizeObserver(publish);
-    ro.observe(hero);
-    window.addEventListener('resize', publish);
-    let rafId = 0;
-    const stopAt = performance.now() + 650;
-    const tick = () => {
-      publish();
-      if (performance.now() < stopAt) rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(rafId);
-      ro.disconnect();
-      window.removeEventListener('resize', publish);
-      root.style.removeProperty('--menu-hero-height');
-    };
-  }, [useNewHero, heroSmall]);
-
-  // ── Hero auto-advance ─────────────────────────────────────────────────────────
-
-  slidesLenRef.current = slides.length;
-
-  useEffect(() => {
-    if (slides.length <= 1) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (slideTimerRef.current) clearInterval(slideTimerRef.current);
-    slideTimerRef.current = setInterval(() => {
-      setSlideIdx(prev => (prev + 1) % slidesLenRef.current);
-    }, 5000);
-    return () => {
-      if (slideTimerRef.current) { clearInterval(slideTimerRef.current); slideTimerRef.current = null; }
-    };
-  }, [slides.length]);
-
-  function handleHeroTouchStart(e: React.TouchEvent) {
-    if (slideTimerRef.current) { clearInterval(slideTimerRef.current); slideTimerRef.current = null; }
-    touchStartXRef.current = e.touches[0].clientX;
+  function changeQty(item: MenuItem, delta: number) {
+    setCart(prev => {
+      const next = { ...prev };
+      const cur = next[item.id] || { qty: 0, price: item.price, item_name: item.name };
+      cur.qty += delta;
+      if (cur.qty <= 0) delete next[item.id]; else next[item.id] = cur;
+      return next;
+    });
   }
 
-  function handleHeroTouchEnd(e: React.TouchEvent) {
-    if (touchStartXRef.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (Math.abs(dx) < 40) return;
-    if (dx < 0) setSlideIdx(prev => (prev + 1) % slidesLenRef.current);
-    else        setSlideIdx(prev => (prev - 1 + slidesLenRef.current) % slidesLenRef.current);
+  async function placeOrder() {
+    if (!restaurant || !cartItems.length) return;
+    setPlacing(true);
+    const { error: err } = await db.rpc('customer_place_order', {
+      p_client_order_id: crypto.randomUUID(),
+      p_restaurant_id: restaurant.id,
+      p_table_number: table ? Number(table) : null,
+      p_items: Object.entries(cart).map(([id, i]) => ({ menu_item_id: id, quantity: i.qty })),
+    });
+    setPlacing(false);
+    if (err) { showToast('Order did not go through. Please try again.'); return; }
+    setCart({}); setConfirming(true);
   }
 
-  // ── Category rail drift (nightlife-dark) ─────────────────────────────────────
-
-  useEffect(() => {
-    if (!useNewHero || !menuData) { setRailLoop(false); return; }
-    if (railLoop) return;
-    const rail = railRef.current;
-    if (!rail) return;
-    const check = () => {
-      if (rail.scrollWidth > rail.clientWidth + 1) setRailLoop(true);
-    };
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [menuData, useNewHero, railLoop]);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let last = 0;
-    let rafId = 0;
-    let stride = 0;
-    let lastBtnCount = -1;
-    function tick(t: number) {
-      if (driftingRef.current) {
-        const rail = railRef.current;
-        if (rail && rail.dataset.loop === 'true') {
-          const buttons = rail.querySelectorAll<HTMLElement>('.cat-tile-btn');
-          if (buttons.length !== lastBtnCount) {
-            lastBtnCount = buttons.length;
-            const perSet = buttons.length / 3;
-            stride = perSet >= 1
-              ? buttons[perSet].offsetLeft - buttons[0].offsetLeft
-              : 0;
-          }
-          if (last && stride > 0) {
-            rail.scrollLeft += (t - last) * 0.035;
-            if (rail.scrollLeft >= stride) rail.scrollLeft %= stride;
-          }
-        }
-      }
-      last = t;
-      rafId = requestAnimationFrame(tick);
-    }
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  useEffect(() => {
-    const release = () => { driftingRef.current = true; };
-    window.addEventListener('pointerup', release);
-    window.addEventListener('pointercancel', release);
-    window.addEventListener('touchend', release);
-    window.addEventListener('touchcancel', release);
-    return () => {
-      window.removeEventListener('pointerup', release);
-      window.removeEventListener('pointercancel', release);
-      window.removeEventListener('touchend', release);
-      window.removeEventListener('touchcancel', release);
-    };
-  }, []);
-
-  // ── Qty change ─────────────────────────────────────────────────────────────────
-
-  const changeQty = useCallback((id: string, item_name: string, price: number, delta: number) => {
-    setOrderState(prev => {
-      const current = prev[id] || { qty: 0, price, item_name };
-      const next    = Math.max(0, current.qty + delta);
-      const updated = { ...prev };
-      if (next === 0) delete updated[id];
-      else updated[id] = { qty: next, price, item_name };
-      return updated;
+  async function callWaiter() {
+    if (!restaurant) return;
+    setCallBusy(true);
+    const { error: err } = await db.from('waiter_calls').insert({
+      restaurant_id: restaurant.id, table_number: Number(table), status: 'pending',
     });
-  }, []);
+    setCallBusy(false);
+    showToast(err ? 'Could not call the waiter. Please try again.' : 'Waiter called. Someone is coming to your table.');
+  }
 
-  // ── Call waiter ────────────────────────────────────────────────────────────────
-
-  const handleCallWaiter = useCallback(async () => {
-    setCallWaiterDisabled(true);
-    const { error } = await db.from('waiter_calls').insert({
-      restaurant_id: restaurantId,
-      table_number:  Number(table),
-      status:        'pending',
-    });
-    setCallWaiterDisabled(false);
-    if (error) {
-      adaSpeak("Hmm, that didn't go through — please try again 🙏", 5500);
-    } else {
-      adaSpeak(table ? `I've called your waiter! 😊 Someone will be at Table ${table} shortly.` : `I've called your waiter! 😊 Someone will be with you shortly.`, 6000);
-    }
-    resetIdleTimer();
-  }, [db, restaurantId, table, adaSpeak, resetIdleTimer]);
-
-  // ── Place order ────────────────────────────────────────────────────────────────
-
-  const handlePlaceOrder = useCallback(async () => {
-    const items = Object.entries(orderState);
-    if (!items.length) {
-      adaSpeak("Your order is empty! Tap Add next to a dish to add it first 😊", 5000);
-      resetIdleTimer();
-      return;
-    }
-    const total         = items.reduce((s, [, i]) => s + i.qty * i.price, 0);
-    const clientOrderId = crypto.randomUUID();
-    setPlaceOrderDisabled(true);
-
-    const { data: dbOrderId, error } = await db.rpc('customer_place_order', {
-      p_client_order_id: clientOrderId,
-      p_restaurant_id:   restaurantId,
-      p_table_number:    table ? Number(table) : null,
-      p_items:           items.map(([id, i]) => ({ menu_item_id: id, quantity: i.qty })),
-    });
-
-    setPlaceOrderDisabled(false);
-
-    if (error || !dbOrderId) {
-      adaSpeak("Hmm, that didn't go through — please try again 🙏", 5500);
-      resetIdleTimer();
-      return;
-    }
-
-    // Persist the database-generated order id so "My orders" survives a page refresh.
-    // Key is per-restaurant so a device visiting multiple restaurants keeps
-    // separate histories. Each entry stores the table for display; entries
-    // older than 24 hours are pruned on the next read.
-    if (restaurantId) {
-      try {
-        const lsKey = `vw_orders_${restaurantId}`;
-        const raw = localStorage.getItem(lsKey);
-        const entries: StoredOrder[] = raw ? JSON.parse(raw) : [];
-        const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-        const fresh = entries.filter(e => e.placedAt > cutoff);
-        fresh.push({ id: dbOrderId as string, table, placedAt: Date.now() });
-        localStorage.setItem(lsKey, JSON.stringify(fresh));
-      } catch (_) { /* storage unavailable or quota full */ }
-    }
-
-    const count = items.reduce((s, [, i]) => s + i.qty, 0);
-    setOrderConfirm({ table, itemCount: count, total });
-    setOrderConfirmVisible(false);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setOrderConfirmVisible(true));
-    });
-    adaSpeak(`Your order has been sent. Sit tight!`, 6000);
-    resetIdleTimer();
-    setOrderState({});
-
-    setTimeout(() => {
-      setOrderConfirmVisible(false);
-      setTimeout(() => setOrderConfirm(null), 400);
-    }, 4000);
-  }, [orderState, db, restaurantId, table, adaSpeak, resetIdleTimer]);
-
-  // ── Demo auto-navigation (activated via ?demo=1) ──────────────────────────────
-
-  const searchParams = useSearchParams();
-  const isDemo = searchParams.get('demo') === '1';
-
-  useEffect(() => {
-    if (!isDemo || !menuData) return;
-
-    const categories = menuData.categories.filter(c => c.items.some(i => i.available !== false));
-    if (categories.length === 0) return;
-
-    // Ghost cursor element
-    const cursor = document.createElement('div');
-    cursor.style.cssText = [
-      'position:fixed', 'width:22px', 'height:22px', 'border-radius:50%',
-      'background:rgba(74,124,30,0.55)', 'border:2px solid rgba(74,124,30,0.9)',
-      'pointer-events:none', 'z-index:99999',
-      'transform:translate(-50%,-50%)',
-      'transition:left 0.55s cubic-bezier(0.4,0,0.2,1),top 0.55s cubic-bezier(0.4,0,0.2,1),opacity 0.3s,transform 0.15s',
-      'opacity:0', 'left:50%', 'top:50%',
-    ].join(';');
-    document.body.appendChild(cursor);
-
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let alive = true;
-
-    function at(el: Element | null) {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      cursor.style.opacity = '1';
-      cursor.style.left = (r.left + r.width / 2) + 'px';
-      cursor.style.top  = (r.top  + r.height / 2) + 'px';
-    }
-
-    function tap(el: Element | null, cb?: () => void) {
-      if (!el) { cb?.(); return; }
-      at(el);
-      timers.push(setTimeout(() => {
-        cursor.style.transform = 'translate(-50%,-50%) scale(0.68)';
-        timers.push(setTimeout(() => {
-          cursor.style.transform = 'translate(-50%,-50%) scale(1)';
-          (el as HTMLElement).click();
-          cb?.();
-        }, 180));
-      }, 600));
-    }
-
-    function step(ms: number, fn: () => void) {
-      const t = setTimeout(fn, ms);
-      timers.push(t);
-    }
-
-    function run() {
-      if (!alive) return;
-
-      const cat1 = categories[0];
-      const cat2 = categories[1] ?? categories[0];
-
-      const tileBtn  = (id: string) => document.getElementById('cat-tile-' + id) as Element | null;
-      const sheetAdd  = () => document.querySelector('#rail-sheet-rows .add-btn') as Element | null;
-      const sheetPlus = () => document.querySelector('#rail-sheet-rows .stepper-btn.stepper-plus') as Element | null;
-      const waiter    = () => document.querySelector('.call-waiter-btn') as Element | null;
-
-      // Select first category tile
-      step(0,     () => at(tileBtn(cat1.id)));
-      step(600,   () => tap(tileBtn(cat1.id)));
-      // Add first item
-      step(2000,  () => at(sheetAdd()));
-      step(2700,  () => tap(sheetAdd()));
-      // Add one more
-      step(4000,  () => tap(sheetPlus()));
-      // Select second category tile
-      step(5500,  () => at(tileBtn(cat2.id)));
-      step(6300,  () => tap(tileBtn(cat2.id)));
-      // Add first item in second category
-      step(7800,  () => at(sheetAdd()));
-      step(8500,  () => tap(sheetAdd()));
-      // Move to call waiter — visual only, no DB write
-      step(10000, () => at(waiter()));
-      step(10700, () => {
-        const btn = waiter();
-        if (btn) at(btn);
-        cursor.style.transform = 'translate(-50%,-50%) scale(0.68)';
-        timers.push(setTimeout(() => {
-          cursor.style.transform = 'translate(-50%,-50%) scale(1)';
-          adaSpeak(table ? `I've called your waiter! 😊 Someone will be at Table ${table} shortly.` : `I've called your waiter! 😊 Someone will be with you shortly.`, 4500);
-        }, 220));
-      });
-      // Hide cursor, reset, loop
-      step(15000, () => {
-        cursor.style.opacity = '0';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setOrderState({});
-        setSelectedCatId(null);
-        updateHeroSmall(false);
-      });
-      step(16500, () => { if (alive) run(); });
-    }
-
-    timers.push(setTimeout(run, 1200));
-
-    return () => {
-      alive = false;
-      timers.forEach(clearTimeout);
-      if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [menuData, isDemo]);
-
-  // ── My orders ──────────────────────────────────────────────────────────────────
-
-  // ── Rendering helpers ──────────────────────────────────────────────────────────
-
-  const restaurant      = menuData?.restaurant;
-  const orderingEnabled = restaurant?.customer_ordering_enabled ?? true;
-
-  function AddControl({ item }: { item: MenuItem }) {
-    if (item.available === false) return <span className="item-sold-out-tag">Sold Out</span>;
-    if (!orderingEnabled) return null;
-    const qty = (orderState[item.id] || {}).qty || 0;
-    if (qty === 0) {
-      return (
-        <button
-          className="add-btn"
-          aria-label={`Add ${item.name}`}
-          onClick={e => { e.stopPropagation(); changeQty(item.id, item.name, item.price, 1); }}
-        >
-          Add
-        </button>
-      );
-    }
+  function itemRow(item: MenuItem, className = '') {
     return (
-      <div className="item-stepper">
-        <button
-          className="stepper-btn stepper-minus"
-          aria-label="Remove one"
-          onClick={e => { e.stopPropagation(); changeQty(item.id, item.name, item.price, -1); }}
-        >−</button>
-        <span className="stepper-count">{qty}</span>
-        <button
-          className="stepper-btn stepper-plus"
-          aria-label="Add one more"
-          onClick={e => { e.stopPropagation(); changeQty(item.id, item.name, item.price, 1); }}
-        >+</button>
+      <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''} ${className}`}>
+        <span className="nm-item-name">{item.name}</span>
+        <span className="nm-item-lead" />
+        <span className="nm-item-price">{item.price > 0 ? fmt(item.price) : ''}</span>
+        {item.available === false ? <span className="nm-soldout">Sold Out</span> : orderingEnabled && (
+          <span className="nm-add-wrap">
+            {cart[item.id]?.qty ? (
+              <span className="nm-stepper">
+                <button type="button" onClick={() => changeQty(item, -1)} aria-label="Remove one">−</button>
+                <b>{cart[item.id].qty}</b>
+                <button type="button" onClick={() => changeQty(item, 1)} aria-label="Add one">+</button>
+              </span>
+            ) : <button type="button" className="nm-add" onClick={() => changeQty(item, 1)} aria-label={`Add ${item.name}`}>+</button>}
+          </span>
+        )}
       </div>
     );
   }
 
-  function ItemRow({ item }: { item: MenuItem }) {
+  function CategoryTile({ cat }: { cat: MenuCategory }) {
+    const active = activeCat === cat.id;
     return (
-      <div
-        className={`item-row${item.available === false ? ' item-sold-out' : ''}`}
-        onClick={() => { if (item.ada) { adaSpeak(item.ada, 5500); resetIdleTimer(); } }}
+      <button
+        type="button"
+        className={`nm-cat ${active ? 'is-active' : ''}`}
+        aria-selected={active}
+        role="tab"
+        onClick={() => setActiveCat(cat.id)}
       >
-        {item.image_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="item-thumb" src={item.image_url} alt={item.name} loading="lazy" />
-        )}
-        <div className="item-info">
-          <p className="item-name">{item.name}</p>
-          {item.description && <p className="item-desc">{item.description}</p>}
-          {item.price > 0 && <p className="item-price">{fmt(item.price)}</p>}
-        </div>
-        <div className="item-controls">
-          <AddControl item={item} />
-        </div>
-      </div>
+        <span className="nm-cat-art" style={{ background: `linear-gradient(140deg, hsl(${(cat.name.charCodeAt(0) * 37) % 360} 62% 48%), hsl(${(cat.name.charCodeAt(0) * 37 + 48) % 360} 48% 24%))` }}>
+          {cat.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={cat.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />
+          )}
+          <span className="nm-cat-initial">{cat.name.slice(0, 1)}</span>
+        </span>
+        <span className="nm-cat-name">{cat.name}</span>
+      </button>
     );
   }
 
-  function CategoryList({ categories }: { categories: MenuCategory[] }) {
-    if (!categories.length) return <div className="mag-empty">Menu coming soon — check back shortly.</div>;
-    return (
-      <div className="cat-list">
-        {categories.filter(c => c.items.length).map(cat => {
-          const isOpen = openCatId === cat.id;
-          return (
-            <div
-              key={cat.id}
-              id={`cat-${cat.id}`}
-              className={`cat-card${isOpen ? ' open' : ''}`}
-              ref={el => { catRefs.current[cat.id] = el; }}
-            >
-              <div className="cat-card-header" onClick={() => toggleCat(cat.id)}>
-                <div className="cat-card-img-wrap">
-                  {cat.image_url
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img className="cat-card-img" src={cat.image_url} alt={cat.name} loading="lazy" />
-                    : <div className="cat-card-emoji-bg">{cat.emoji || '🍽️'}</div>
-                  }
-                </div>
-                <div className="cat-card-row">
-                  <div>
-                    <p className="cat-card-name">{cat.name}</p>
-                    <p className="cat-card-count">{cat.items.filter(i => i.available !== false).length} items</p>
-                  </div>
-                  <span className="cat-card-chevron">▾</span>
-                </div>
-              </div>
-              {isOpen && (
-                <div className="cat-items">
-                  {cat.items.map(item => <ItemRow key={item.name} item={item} />)}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    );
-  }
+  if (loading) return <div className={`nm-root nm-${theme}`}><div className="nm-loading">Loading menu…</div></div>;
+  if (error || !restaurant) return <div className={`nm-root nm-${theme}`}><div className="nm-loading">{error || 'Menu unavailable.'}</div></div>;
 
-  // ── Category rail component (nightlife-dark) ──────────────────────────────────
-
-  const CAT_FALLBACK_GRADIENTS = [
-    'linear-gradient(150deg, #d99b2a, #8a5a11 60%, #3b2606)',
-    'linear-gradient(150deg, #4aa6d8, #1d6190 60%, #082a40)',
-    'linear-gradient(150deg, #d4762f, #8a4213 60%, #3a1a06)',
-    'linear-gradient(150deg, #9c3b23, #5d1f12 60%, #2a0d07)',
-    'linear-gradient(150deg, #3fd1a0, #167f73 60%, #07332f)',
-    'linear-gradient(150deg, #9aa3a8, #5c666c 60%, #232a2e)',
-  ];
-
-  function catColorIdx(id: string): number {
-    let h = 5381;
-    for (let i = 0; i < id.length; i++) h = ((h << 5) + h) ^ id.charCodeAt(i);
-    return Math.abs(h) % CAT_FALLBACK_GRADIENTS.length;
-  }
-
-  function CatRail({ categories }: { categories: MenuCategory[] }) {
-    const visibleCats = categories.filter(c => c.items.length);
-    if (!visibleCats.length) return <div className="mag-empty">Menu coming soon — check back shortly.</div>;
-    const selectedCat = visibleCats.find(c => c.id === selectedCatId) ?? null;
-    const selectedFallback = selectedCat ? CAT_FALLBACK_GRADIENTS[catColorIdx(selectedCat.id)] : '';
-    const copies = railLoop ? 3 : 1;
-
-    return (
-      <>
-        <nav className="cat-rail-wrap" aria-label="Menu categories">
-          <div
-            className="cat-rail"
-            ref={railRef}
-            role="tablist"
-            data-loop={railLoop ? 'true' : 'false'}
-            onPointerDown={pauseDrift}
-            onTouchStart={pauseDrift}
-            onPointerUp={resumeDrift}
-            onTouchEnd={resumeDrift}
-            onPointerCancel={resumeDrift}
-            onTouchCancel={resumeDrift}
-          >
-            {Array.from({ length: copies }).flatMap((_, copy) =>
-              visibleCats.map((cat) => {
-                const fallback = CAT_FALLBACK_GRADIENTS[catColorIdx(cat.id)];
-                const isSelected = cat.id === selectedCatId;
-                const isClone = copy > 0;
-                return (
-                  <button
-                    key={`${cat.id}-${copy}`}
-                    id={isClone ? undefined : `cat-tile-${cat.id}`}
-                    className="cat-tile-btn"
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-label={cat.name}
-                    aria-hidden={isClone ? true : undefined}
-                    tabIndex={isClone ? -1 : undefined}
-                    onClick={e => selectCat(cat.id, e.currentTarget)}
-                  >
-                    <span
-                      className="cat-tile"
-                      style={cat.image_url ? undefined : { background: fallback }}
-                    >
-                      {cat.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cat.image_url} alt="" loading="lazy" />
-                      )}
-                    </span>
-                    <span className="cat-tile-label">{cat.name}</span>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </nav>
-
-        {selectedCat && (
-          <>
-            <div
-              className="cat-banner"
-              style={selectedCat.image_url
-                ? { backgroundImage: `url(${selectedCat.image_url})` }
-                : { background: selectedFallback }
-              }
-            >
-              <div className="cat-banner-veil" />
-              <h2 className="cat-banner-name">{selectedCat.name}</h2>
-            </div>
-
-            <div className="rail-sheet" id="rail-sheet-rows">
-              {selectedCat.items.map(item => (
-                <div
-                  key={item.name}
-                  className={`rail-item-row${item.available === false ? ' item-sold-out' : ''}`}
-                >
-                  <span className="rail-item-name">{item.name}</span>
-                  <span className="rail-item-lead" aria-hidden="true" />
-                  {item.price > 0 && (
-                    <span className="rail-item-price">
-                      <i>₦</i>{Number(item.price).toLocaleString('en-NG')}
-                    </span>
-                  )}
-                  <div className="item-controls">
-                    <AddControl item={item} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </>
-    );
-  }
-
-  // ── JSX ────────────────────────────────────────────────────────────────────────
+  const isSheet = theme === 'poolside-pop' || theme === 'vinyl-lounge';
+  const isStage = theme === 'acid-brutalist';
+  const isInline = theme === 'neon-marquee' || theme === 'after-hours-editorial';
 
   return (
-    <>
-      {/* ── Main App ──────────────────────────────────────────────────── */}
-      <div id="app" className="visible">
+    <div className={`nm-root nm-${theme}`}>
+      <div className="nm-page">
+        <header className="nm-head">
+          <div className="nm-eyebrow"><span>{restaurant.name}</span><span>{THEME_LABEL[theme]}</span></div>
+          <h1 className="nm-venue">{restaurant.name}</h1>
+          {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
+          <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
+        </header>
 
-        {/* Error state */}
-        {dataError && (
-          <div className="mag-empty" style={{ paddingTop: '40vh', fontSize: '1rem', color: 'rgba(255,255,255,0.5)' }}>
-            {dataError}
-          </div>
-        )}
-
-        {/* ── Header ────────────────────────────────────────────────────── */}
-        {useNewHero ? (
-          /* Nightlife-dark: expanding hero that collapses to 88px band on scroll */
-          <div
-            ref={heroRef}
-            className={`menu-hero${heroSmall ? ' menu-hero-small' : ''}`}
-            onTouchStart={slides.length > 1 ? handleHeroTouchStart : undefined}
-            onTouchEnd={slides.length > 1 ? handleHeroTouchEnd : undefined}
-          >
-            <div className="menu-hero-bg" />
-            {slides.map((slide, i) => (
-              <div
-                key={slide.id}
-                className={`menu-hero-slide${i === slideIdx ? ' menu-hero-slide-active' : ''}`}
-                style={{ backgroundImage: `url(${slide.image_url})` }}
-              />
-            ))}
-            {table && orderingEnabled && (
-              <span className="menu-hero-table-pill">Table {table}</span>
-            )}
-            <div className="menu-hero-scrim">
-              {table && <span className="menu-hero-stamp">Table {table}</span>}
-              <h1 className="menu-hero-vname">{restaurant?.name ?? ''}</h1>
-              {(restaurant?.address || restaurant?.phone) && (
-                <p className="menu-hero-meta">
-                  {[restaurant!.address, restaurant!.phone].filter(Boolean).join(' · ')}
-                </p>
-              )}
-              {slides[slideIdx]?.caption && (
-                <p className="menu-hero-caption">{slides[slideIdx].caption}</p>
-              )}
-              {slides.length > 1 && (
-                <div className="menu-hero-dots">
-                  {slides.map((_, i) => (
-                    <span key={i} className={`menu-hero-dot${i === slideIdx ? ' menu-hero-dot-active' : ''}`} />
-                  ))}
-                </div>
-              )}
+        <main className="nm-main">
+          <section className="nm-events" aria-labelledby="nm-events-title">
+            <div className="nm-section-head">
+              <span className="nm-kicker">Upcoming flyer</span>
+              <h2 id="nm-events-title">What&apos;s on</h2>
             </div>
-          </div>
-        ) : restaurant && slides.length > 0 ? (
-          /* Other themes: existing photo hero */
-          <div
-            className="hero-slider"
-            onTouchStart={handleHeroTouchStart}
-            onTouchEnd={handleHeroTouchEnd}
-          >
-            {slides.map((slide, i) => (
-              <div
-                key={slide.id}
-                className={`hero-slide${i === slideIdx ? ' hero-slide-active' : ''}`}
-                style={{ backgroundImage: `url(${slide.image_url})` }}
-              />
-            ))}
-            {table && orderingEnabled && (
-              <span className="hero-table-pill">Table {table}</span>
-            )}
-            <div className="hero-scrim">
-              <span className="hero-venue-name">{restaurant.name}</span>
-              {(restaurant.address || restaurant.phone) && (
-                <p className="hero-venue-sub">
-                  {[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}
-                </p>
-              )}
-              {slides[slideIdx]?.caption && (
-                <p className="hero-caption">{slides[slideIdx].caption}</p>
-              )}
-              {slides.length > 1 && (
-                <div className="hero-dots">
-                  {slides.map((_, i) => (
-                    <span key={i} className={`hero-dot${i === slideIdx ? ' hero-dot-active' : ''}`} />
-                  ))}
+            {currentSlide ? (
+              <>
+                <div className="nm-flyer">
+                  {/* Flyer image is shown whole. Nothing is overlaid on it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={currentSlide.image_url} alt={currentSlide.title || 'Event flyer'} />
                 </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          /* Other themes, no slides: plain header */
-          <header className="mag-header">
-            <div className="mag-header-left">
-              <div className="mag-header-venue">
-                <span className="mag-header-name">{restaurant?.name ?? '—'}</span>
-                {restaurant?.tagline && <p className="restaurant-tagline">{restaurant.tagline}</p>}
-                {(restaurant?.address || restaurant?.phone) && (
-                  <p className="restaurant-info">
-                    {[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}
-                  </p>
+                <div className="nm-event-info">
+                  <p className="nm-when">{windowLabel(currentSlide)}</p>
+                  <h3>{currentSlide.title || currentSlide.caption || 'Upcoming event'}</h3>
+                  {currentSlide.description && <p className="nm-desc">{currentSlide.description}</p>}
+                  {currentSlide.entry_info && <p className="nm-entry">{currentSlide.entry_info}</p>}
+                </div>
+                {slides.length > 1 && (
+                  <div className="nm-pager">
+                    <button type="button" onClick={() => setFlyerIdx(i => (i - 1 + slides.length) % slides.length)}>← Prev</button>
+                    <span>{flyerIdx + 1} of {slides.length}</span>
+                    <button type="button" onClick={() => setFlyerIdx(i => (i + 1) % slides.length)}>Next →</button>
+                  </div>
                 )}
-              </div>
-              {table && restaurant && orderingEnabled && <span className="mag-header-table">Table {table}</span>}
-            </div>
-            <div className="mag-header-right">
-              {SHOW_HEADER_SIGNIN && <a href="https://dashboard.virtualwaitress.com" className="mag-header-signin">Sign In</a>}
-            </div>
-          </header>
-        )}
+                <button type="button" className="nm-btn" onClick={() => setEventsOpen(true)}>See all upcoming events</button>
+              </>
+            ) : (
+              <div className="nm-event-info nm-no-events"><p className="nm-desc">No upcoming events right now.</p></div>
+            )}
+          </section>
 
-        {/* ── Menu content ──────────────────────────────────────────── */}
-        <main id="magContent" className="mag-content">
-          {!menuData && !dataError ? (
-            <div className="menu-content">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="skeleton-item" style={{ marginBottom: 10 }} />
-              ))}
+          <section className="nm-cats-section" aria-labelledby="nm-menu-title">
+            <div className="nm-section-head">
+              <span className="nm-kicker">The menu</span>
+              <h2 id="nm-menu-title">Pick a category</h2>
             </div>
-          ) : menuData ? (
-            useNewHero
-              ? CatRail({ categories: menuData.categories })
-              : <CategoryList categories={menuData.categories} />
-          ) : null}
+            <div className="nm-cats" role="tablist" aria-label="Menu categories">
+              {categories.map(c => <CategoryTile key={c.id} cat={c} />)}
+            </div>
+            {isInline && activeCategory && (
+              <div className="nm-inline-panel" aria-live="polite">
+                <div className="nm-panel-head"><h3>{activeCategory.name}</h3></div>
+                {activeCategory.items.map(i => itemRow(i))}
+              </div>
+            )}
+          </section>
         </main>
 
-        {/* ── Ada character ─────────────────────────────────────────── */}
-        <div className={`ada-container${adaVisible ? ' visible' : ''}${itemCount > 0 ? ' lifted' : ''}`}>
-          <div
-            className={`speech-bubble${adaBubbleVisible ? ' visible' : ''}`}
-            role="status"
-            aria-live="polite"
-          >
-            <p>{adaMessage}</p>
-          </div>
-          <button
-            className={`ada-character${adaSpeaking ? ' speaking' : ''}`}
-            aria-label="Chat with your virtual waitress"
-            onClick={() => {
-              adaSpeak(menuDataRef.current?.ada?.welcome || 'Welcome!', 5500);
-              resetIdleTimer();
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={charImg} alt="Virtual waitress" className="ada-img" />
-          </button>
-        </div>
-
-        {/* ── Order summary bar ─────────────────────────────────────── */}
-        <div className={`order-summary-bar${(itemCount > 0 && orderingEnabled) ? ' visible' : ''}`}>
-          <span id="orderItemCount">{itemCount === 1 ? '1 item' : `${itemCount} items`}</span>
-          {orderTotal > 0 && <span id="orderTotal">{fmt(orderTotal)}</span>}
-        </div>
-
-        {/* ── Action bar ────────────────────────────────────────────── */}
-        {restaurant && <div className="action-bar">
-          {menuData?.restaurant.allow_call_waiter && (
-            <button
-              className="call-waiter-btn"
-              onClick={handleCallWaiter}
-              disabled={callWaiterDisabled}
-            >
-              <span className="btn-icon">📲</span>
-              <span>Call Waiter</span>
-            </button>
-          )}
-          {orderingEnabled ? (
-            <button
-              className="place-order-btn"
-              onClick={handlePlaceOrder}
-              disabled={placeOrderDisabled}
-            >
-              <span className="place-order-badge">{itemCount}</span>
-              <span className="place-order-main">🛒 Place Order</span>
-              <span className="place-order-sub">and get served</span>
-            </button>
-          ) : (
-            <span className="browse-only-notice">To order, please call your waiter.</span>
-          )}
-        </div>}
-
-        {/* ── WhatsApp contact ────────────────────────────────────────── */}
-        {restaurant?.whatsapp && (
-          <div className="vw-whatsapp-contact">
-            <a
-              href={`https://wa.me/${restaurant.whatsapp.replace(/[^0-9+]/g, '')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="vw-whatsapp-link"
-            >
-              Any problem? Chat us on WhatsApp
-            </a>
+        {(orderingEnabled || callEnabled) && (
+          <div className="nm-action-bar">
+            {callEnabled && <button type="button" className="nm-call" onClick={callWaiter} disabled={callBusy}>{callBusy ? 'Calling…' : 'Call Waiter'}</button>}
+            {orderingEnabled && (
+              <button type="button" className="nm-order" onClick={placeOrder} disabled={placing || !itemCount}>
+                {placing ? 'Placing order…' : itemCount ? `Place order · ${itemCount} · ${fmt(cartTotal)}` : 'Place order'}
+              </button>
+            )}
           </div>
         )}
 
-        {/* ── Powered by badge ────────────────────────────────────────── */}
-        <div className="vw-powered-badge">
-          <a
-            href="https://virtualwaitress.com?ref=powered"
-            target="_blank"
-            rel="noopener"
-            className="vw-powered-link"
-          >
-            Powered by <strong>Virtual Waitress</strong>
-          </a>
-        </div>
+        <footer className="nm-foot">
+          {restaurant.whatsapp && <a href={`https://wa.me/${restaurant.whatsapp.replace(/[^0-9+]/g, '')}`} target="_blank" rel="noopener noreferrer">Any problem? Chat us on WhatsApp</a>}
+          <a href="https://virtualwaitress.com?ref=powered" target="_blank" rel="noopener noreferrer">Powered by <strong>Virtual Waitress</strong></a>
+        </footer>
       </div>
 
-      {/* ── Order confirmation overlay ─────────────────────────────────── */}
-      {orderConfirm && (
-        <div className={`oc-overlay${orderConfirmVisible ? ' oc-visible' : ''}`}>
-          <div className="oc-card">
-            <div className="oc-check">✓</div>
-            <h2 className="oc-title">Order Confirmed!</h2>
-            <p className="oc-meta">
-              Table {orderConfirm.table} · {orderConfirm.itemCount} item{orderConfirm.itemCount !== 1 ? 's' : ''}{orderConfirm.total > 0 ? ` · ${fmt(orderConfirm.total)}` : ''}
-            </p>
-            <p className="oc-sub">Your waiter has been notified.<br />Sit back and enjoy!</p>
-            <button
-              className="oc-btn"
-              onClick={() => {
-                setOrderConfirmVisible(false);
-                setTimeout(() => setOrderConfirm(null), 400);
-              }}
-            >
-              Back to Menu
-            </button>
-            <div className="oc-progress">
-              <div className="oc-progress-bar" />
+      {isSheet && activeCategory && (
+        <>
+          <div className="nm-backdrop is-open" onClick={() => setActiveCat(null)} />
+          <aside className="nm-sheet is-open" role="dialog" aria-modal="true" aria-label={activeCategory.name}>
+            <div className="nm-sheet-handle" />
+            <div className="nm-sheet-head">
+              <h3>{activeCategory.name}</h3>
+              <button type="button" onClick={() => setActiveCat(null)} aria-label="Close category">×</button>
             </div>
+            <div className="nm-sheet-items">{activeCategory.items.map(i => itemRow(i))}</div>
+          </aside>
+        </>
+      )}
+
+      {isStage && activeCategory && (
+        <div className="nm-stage is-open" role="dialog" aria-modal="true" aria-label={activeCategory.name}>
+          <div className="nm-stage-inner">
+            <div className="nm-stage-head">
+              <h3>{activeCategory.name}</h3>
+              <button type="button" onClick={() => setActiveCat(null)} aria-label="Close category">×</button>
+            </div>
+            <div className="nm-stage-items">{activeCategory.items.map(i => itemRow(i))}</div>
           </div>
         </div>
       )}
-    </>
+
+      {eventsOpen && (
+        <div className="nm-events-view is-open" role="dialog" aria-modal="true" aria-label="Upcoming events">
+          <div className="nm-events-inner">
+            <div className="nm-events-top">
+              <h2>Upcoming events</h2>
+              <button type="button" onClick={() => setEventsOpen(false)} aria-label="Close events">×</button>
+            </div>
+            {slides.map(s => (
+              <article key={s.id} className="nm-event-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={s.image_url} alt={s.title || 'Event flyer'} />
+                <div className="nm-event-info">
+                  <p className="nm-when">{windowLabel(s)}</p>
+                  <h3>{s.title || s.caption || 'Upcoming event'}</h3>
+                  {s.description && <p className="nm-desc">{s.description}</p>}
+                  {s.entry_info && <p className="nm-entry">{s.entry_info}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {confirming && (
+        <div className="nm-confirm">
+          <div className="nm-confirm-card">
+            <h2>Order sent!</h2>
+            <p>Your waiter has been notified.</p>
+            <button type="button" onClick={() => setConfirming(false)}>Back to menu</button>
+          </div>
+        </div>
+      )}
+      {toast && <div className="nm-toast" role="status">{toast}</div>}
+    </div>
   );
 }

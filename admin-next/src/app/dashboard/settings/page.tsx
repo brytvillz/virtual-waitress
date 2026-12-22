@@ -304,7 +304,6 @@ export default function SettingsPage() {
       address: settings.address || null,
       phone: settings.phone || null,
       max_tables_per_waiter: settings.max_tables_per_waiter,
-      menu_theme: settings.menu_theme,
     }).eq('id', restaurant.id);
 
     if (error) {
@@ -637,7 +636,6 @@ export default function SettingsPage() {
           { key: 'restaurant', label: 'Business',  show: true,             urgent: false },
           { key: 'alerts',     label: 'Alerts',    show: canManageAlerts,  urgent: false },
           { key: 'screens',    label: 'Screens',   show: canManageAlerts,  urgent: false },
-          { key: 'photos',     label: 'Menu header', show: canManageAlerts,  urgent: false },
           { key: 'account',    label: 'Account',   show: true,             urgent: false },
           { key: 'delete',     label: 'Danger',    show: true,             urgent: true  },
         ] as const).filter(t => t.show).map(t => (
@@ -711,24 +709,6 @@ export default function SettingsPage() {
               placeholder="+2348012345678"
               className={inputCls}
             />
-          </Field>
-
-          <Field label="Menu design" hint="How your customer menu looks when they open it">
-            <select
-              value={settings.menu_theme}
-              onChange={e => setSettings(s => ({ ...s, menu_theme: e.target.value }))}
-              className={inputCls}
-            >
-              {MENU_DESIGNS.map(design => (
-                <option key={design.value} value={design.value}>
-                  {design.label}: {design.description}
-                </option>
-              ))}
-            </select>
-            <span className="text-ad-faint text-xs">
-              {MENU_DESIGNS.find(design => design.value === settings.menu_theme)?.description
-                ?? 'Choose the look for your customer menu.'}
-            </span>
           </Field>
 
           {SHOW_TABLES && (
@@ -932,122 +912,6 @@ export default function SettingsPage() {
             </p>
           )}
         </section>
-      )}
-
-      {/* ── Menu header images and flyers ── */}
-      {section === 'photos' && (
-      <section className="bg-ad-surface border border-[var(--ad-border)] rounded-2xl p-6 mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-foreground text-sm font-semibold">Menu header</h2>
-          <span className="text-ad-faint text-xs">{slides.length} / 8</span>
-        </div>
-        <p className="text-ad-muted text-xs leading-relaxed mb-5">
-          These appear at the top of your menu, large, behind your venue name. Use a photograph of your place, or a flyer for a show. A flyer can be given a date and will come down by itself after that.
-        </p>
-
-        {slideError && (
-          <p className="text-ad-urgent text-sm mb-4 bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">{slideError}</p>
-        )}
-
-        {slidesLoading ? (
-          <p className="text-ad-muted text-sm">Loading…</p>
-        ) : (
-          <>
-            {slides.length > 0 && (
-              <div className="flex flex-col gap-3 mb-5">
-                {slides.map((slide, idx) => {
-                  const today = new Date().toISOString().split('T')[0];
-                  const expired = slide.show_until !== null && slide.show_until < today;
-                  const isEditing = editingSlide === slide.id;
-                  return (
-                    <div key={slide.id} className="border border-[var(--ad-border)] rounded-xl p-3 flex gap-3">
-                      <img src={slide.image_url} alt="" className="w-14 h-14 rounded-lg object-cover shrink-0 bg-white/5" />
-                      <div className="flex-1 min-w-0">
-                        {isEditing ? (
-                          <div className="flex flex-col gap-2">
-                            <input type="text" value={editCaption} onChange={e => setEditCaption(e.target.value)} placeholder="Caption (optional)" className={inputCls} />
-                            <input type="date" value={editShowUntil} onChange={e => setEditShowUntil(e.target.value)} className={inputCls} />
-                            <div className="flex gap-2 mt-1">
-                              <button type="button" onClick={() => handleUpdateSlide(slide.id)} className="px-3 py-1.5 text-xs font-semibold bg-brand hover:bg-brand/90 text-white rounded-lg transition-colors">Save</button>
-                              <button type="button" onClick={() => setEditingSlide(null)} className="px-3 py-1.5 text-xs font-medium text-ad-muted border border-[var(--ad-border-hi)] rounded-lg hover:text-foreground transition-colors">Cancel</button>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <p className="text-foreground text-sm truncate">
-                              {slide.caption ? slide.caption : <span className="text-ad-faint italic text-sm">No caption</span>}
-                            </p>
-                            <p className={`text-xs mt-0.5 ${expired ? 'text-amber-500' : 'text-ad-muted'}`}>
-                              {slide.show_until
-                                ? (expired ? `Expired · ${slide.show_until}` : `Until ${slide.show_until}`)
-                                : 'Permanent'}
-                            </p>
-                          </>
-                        )}
-                      </div>
-                      {isOwner && !isEditing && (
-                        <div className="flex flex-col gap-1 items-end shrink-0">
-                          <div className="flex gap-0.5">
-                            <button type="button" onClick={() => handleMoveSlide(slide.id, 'up')} disabled={idx === 0} className="p-1.5 text-ad-muted hover:text-foreground disabled:opacity-25 transition-colors" aria-label="Move up">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
-                            </button>
-                            <button type="button" onClick={() => handleMoveSlide(slide.id, 'down')} disabled={idx === slides.length - 1} className="p-1.5 text-ad-muted hover:text-foreground disabled:opacity-25 transition-colors" aria-label="Move down">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                            </button>
-                          </div>
-                          <button type="button" onClick={() => { setEditingSlide(slide.id); setEditCaption(slide.caption ?? ''); setEditShowUntil(slide.show_until ?? ''); }} className="p-1.5 text-ad-muted hover:text-foreground transition-colors" aria-label="Edit">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                          </button>
-                          {confirmDeleteSlide === slide.id ? (
-                            <div className="flex gap-1">
-                              <button type="button" onClick={() => handleDeleteSlide(slide)} className="px-2 py-1 text-xs font-semibold bg-ad-urgent hover:bg-ad-urgent-hi text-white rounded-lg transition-colors">Remove</button>
-                              <button type="button" onClick={() => setConfirmDeleteSlide(null)} className="px-2 py-1 text-xs font-medium text-ad-muted border border-[var(--ad-border-hi)] rounded-lg transition-colors">Keep</button>
-                            </div>
-                          ) : (
-                            <button type="button" onClick={() => setConfirmDeleteSlide(slide.id)} className="p-1.5 text-ad-muted hover:text-ad-urgent transition-colors" aria-label="Remove photo">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {isOwner && slides.length < 8 && (
-              <div className="border border-dashed border-[var(--ad-border-hi)] rounded-xl p-5">
-                <p className="text-ad-muted text-xs font-medium mb-3">
-                  {slides.length === 0 ? 'No menu header images yet. Add your first one.' : 'Add another photo or flyer'}
-                </p>
-                <div className="flex flex-col gap-3">
-                  <input type="text" value={newCaption} onChange={e => setNewCaption(e.target.value)} placeholder="Caption (optional)" className={inputCls} />
-                  <label className="flex flex-col gap-1">
-                    <span className="text-ad-faint text-xs">Show until (optional — leave blank for a permanent photo)</span>
-                    <input type="date" value={newShowUntil} onChange={e => setNewShowUntil(e.target.value)} className={inputCls} />
-                  </label>
-                  <label className="relative cursor-pointer">
-                    <input type="file" accept="image/*" className="sr-only" disabled={uploadingSlide} onChange={handleSlideUpload} />
-                    <span className={`flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold transition-colors ${uploadingSlide ? 'bg-brand/40 text-white/60 cursor-not-allowed' : 'bg-brand hover:bg-brand/90 text-white'}`}>
-                      {uploadingSlide ? 'Uploading…' : (
-                        <>
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                          Choose photo
-                        </>
-                      )}
-                    </span>
-                  </label>
-                </div>
-              </div>
-            )}
-
-            {isOwner && slides.length >= 8 && (
-              <p className="text-center text-ad-muted text-sm py-3">Maximum 8 photos reached. Remove one to add another.</p>
-            )}
-          </>
-        )}
-      </section>
       )}
 
       {/* ── My Account ── */}

@@ -382,26 +382,6 @@ export default function AnalyticsPage() {
             <Link href="/dashboard/qr" className="text-brand text-xs hover:underline transition-colors">
               Print QR codes
             </Link>
-            {customerOrderingEnabled !== null && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={customerOrderingEnabled}
-                onClick={() => handleOrderingToggle(!customerOrderingEnabled)}
-                className="mt-4 pt-4 border-t border-[var(--ad-border)] w-full flex items-start justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50 rounded-xl"
-              >
-                <p className="text-ad-muted text-xs leading-relaxed">
-                  Also let customers order from their phone without calling a waiter. Most bars leave this off.
-                </p>
-                <span className={`relative shrink-0 w-11 h-6 rounded-full transition-colors ${
-                  customerOrderingEnabled ? 'bg-brand' : 'bg-white/[0.12]'
-                }`}>
-                  <span className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform absolute top-0.5 ${
-                    customerOrderingEnabled ? 'translate-x-5' : 'translate-x-0.5'
-                  }`} />
-                </span>
-              </button>
-            )}
           </div>
         );
       })()}
