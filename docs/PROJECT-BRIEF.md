@@ -180,6 +180,26 @@ should be plainer on the bar screen.
 - **Call Waiter:** incomplete. No routing design exists for which waiter owns an incoming call, and bars do not reliably number tables. Forced off and the control removed from Settings on 20 December. Do not restore the control until call routing is designed.
 - **Lost in the menu redesign:** the "My orders" view in the customer menu, which let a customer see their own orders and running bill. The code that persists the order id still exists; the view that displayed it does not. If customer ordering is ever enabled for a venue, this is missing and needs rebuilding.
 
+## Things that existed on production and in no migration
+
+These were created by hand or by project options rather than by the migration
+chain. A database rebuilt from migrations must account for all of them:
+
+1. The hand-made order policy `"Anyone can place an order"` on `public.orders`.
+   Migration 037 drops it with `DROP POLICY IF EXISTS` so a fresh database does
+   not fail.
+2. `public.rls_auto_enable()` and the `ensure_rls` event trigger.
+3. The two project options: "Enable RLS on new tables automatically" and
+   "Grant API access to new tables automatically".
+4. The three hand-made columns on `public.restaurants`: `billing_cycle`,
+   `plan_started_at`, and `menu_theme`.
+5. The column-scoped SELECT grants on `public.restaurants`, recorded by
+   migration 074.
+6. The `menu-images` storage bucket. Production's bucket was made by hand long
+   ago. It was found missing from the migration chain on 22 December while
+   testing item thumbnails on a rebuilt staging database; migration 081 now
+   creates it with `ON CONFLICT DO NOTHING`.
+
 ## Reaching production from the CLI
 
 - Production is now visible to the CLI because codedbryt@gmail.com was added to the NgwaNgwa Connect organisation on 20 December.
