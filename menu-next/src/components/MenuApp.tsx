@@ -49,6 +49,8 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const [flyerIdx, setFlyerIdx] = useState(0);
   const [eventsOpen, setEventsOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<string | null>(null);
+  const [catOpen, setCatOpen] = useState(false);
+  const catTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [cart, setCart] = useState<Record<string, CartItem>>({});
   const [placing, setPlacing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -198,9 +200,30 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     showToast(err ? 'Could not call the waiter. Please try again.' : 'Waiter called. Someone is coming to your table.');
   }
 
+  function openCategory(id: string) {
+    if (catTimerRef.current) { clearTimeout(catTimerRef.current); catTimerRef.current = null; }
+    if (activeCat === null) {
+      setActiveCat(id);
+      setCatOpen(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => setCatOpen(true)));
+    } else {
+      setActiveCat(id);
+      setCatOpen(true);
+    }
+  }
+  function closeCategory() {
+    setCatOpen(false);
+    if (catTimerRef.current) clearTimeout(catTimerRef.current);
+    catTimerRef.current = setTimeout(() => setActiveCat(null), 430);
+  }
+
   function itemRow(item: MenuItem) {
     return (
       <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''}`}>
+        {item.image_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="nm-item-thumb" src={item.image_url} alt="" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none'; }} />
+        )}
         <span className="nm-item-name">{item.name}</span>
         <span className="nm-item-lead" />
         <span className="nm-item-price">{item.price > 0 ? fmt(item.price) : ''}</span>
@@ -300,7 +323,6 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
             <div className="nm-cats" role="tablist" aria-label="Menu categories">
               {categories.map((cat, i) => {
                 const active = activeCat === cat.id;
-                const hue = (cat.name.charCodeAt(0) * 37) % 360;
                 return (
                   <button
                     key={cat.id}
@@ -309,22 +331,15 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
                     style={{ ['--i' as string]: i }}
                     aria-selected={active}
                     role="tab"
-                    onClick={() => setActiveCat(cat.id)}
+                    onClick={() => openCategory(cat.id)}
                   >
-                    <span className="nm-cat-art" style={{ background: `linear-gradient(140deg, hsl(${hue} 62% 48%), hsl(${(hue + 48) % 360} 48% 24%))` }}>
-                      {cat.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cat.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />
-                      )}
-                      <span className="nm-cat-initial">{cat.name.slice(0, 1)}</span>
-                    </span>
                     <span className="nm-cat-name">{cat.name}</span>
                   </button>
                 );
               })}
             </div>
             {isInline && activeCategory && (
-              <div className="nm-inline-panel" aria-live="polite">
+              <div className={`nm-inline-panel${catOpen ? ' is-open' : ''}`} aria-live="polite">
                 <div className="nm-panel-head"><h3>{activeCategory.name}</h3></div>
                 {activeCategory.items.map(i => itemRow(i))}
               </div>
@@ -351,12 +366,12 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
       {isSheet && activeCategory && (
         <>
-          <div className="nm-backdrop is-open" onClick={() => setActiveCat(null)} />
-          <aside className="nm-sheet is-open" role="dialog" aria-modal="true" aria-label={activeCategory.name}>
+          <div className={`nm-backdrop${catOpen ? ' is-open' : ''}`} onClick={closeCategory} />
+          <aside className={`nm-sheet${catOpen ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={activeCategory.name}>
             <div className="nm-sheet-handle" />
             <div className="nm-sheet-head">
               <h3>{activeCategory.name}</h3>
-              <button type="button" onClick={() => setActiveCat(null)} aria-label="Close category">×</button>
+              <button type="button" onClick={closeCategory} aria-label="Close category">×</button>
             </div>
             <div className="nm-sheet-items">{activeCategory.items.map(i => itemRow(i))}</div>
           </aside>
@@ -364,11 +379,11 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
       )}
 
       {isStage && activeCategory && (
-        <div className="nm-stage is-open" role="dialog" aria-modal="true" aria-label={activeCategory.name}>
+        <div className={`nm-stage${catOpen ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={activeCategory.name}>
           <div className="nm-stage-inner">
             <div className="nm-stage-head">
               <h3>{activeCategory.name}</h3>
-              <button type="button" onClick={() => setActiveCat(null)} aria-label="Close category">×</button>
+              <button type="button" onClick={closeCategory} aria-label="Close category">×</button>
             </div>
             <div className="nm-stage-items">{activeCategory.items.map(i => itemRow(i))}</div>
           </div>

@@ -336,46 +336,6 @@ export default function CategoryModal({ category, restaurantName, onSave, onClos
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-          {/* Photo */}
-          <div className="flex flex-col gap-2">
-            <span className="text-ad-muted text-xs font-medium">Photo</span>
-            <p className="text-ad-faint text-xs -mt-1">
-              This is the small picture on the category button. It does not appear at the top of your menu.
-            </p>
-            {croppedPreview && (
-              <img
-                src={croppedPreview}
-                alt="Category preview"
-                style={{ width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', borderRadius: 10, border: '1px solid #252525' }}
-              />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="px-3 py-2 rounded-xl border border-white/[0.08] text-ad-muted text-xs font-medium hover:bg-white/[0.04] transition-colors"
-              >
-                {croppedPreview ? 'Change photo' : 'Add photo'}
-              </button>
-              {croppedPreview && (
-                <button
-                  type="button"
-                  onClick={handleRemoveImage}
-                  className="px-3 py-2 rounded-xl border border-ad-urgent/20 text-ad-urgent text-xs font-medium hover:bg-ad-urgent/10 transition-colors"
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </div>
-
           <label className="flex flex-col gap-1.5">
             <span className="text-ad-muted text-xs font-medium">Name *</span>
             <input
