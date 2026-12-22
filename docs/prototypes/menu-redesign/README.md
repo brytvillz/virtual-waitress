@@ -8,7 +8,7 @@ Open `index.html` in a browser to compare all five directions:
 
 - `01-neon-marquee.html` — black, hot pink, cyan and acid lime club style.
 - `02-vinyl-lounge.html` — cream, cherry red and teal retro lounge style.
-- `03-poolside-pop.html` — turquoise, coral and sunny yellow poolside style.
+- `03-poolside-pop.html` — turquoise, coral and sunny yellow poolside style. Selected as the default design; category cards open a sliding bottom sheet.
 - `04-after-hours-editorial.html` — charcoal, bone and burnt orange magazine style.
 - `05-acid-brutalist.html` — acid yellow, cobalt blue and raw black brutalist style.
 - `admin-flyers.html` — admin mockup of the dedicated Flyers and Events form.
