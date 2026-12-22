@@ -64,41 +64,6 @@ export function resizeToWebP(
   });
 }
 
-// Crop a region from the source image and resize it to outW × outH.
-// srcX/srcY/srcW/srcH are in the image's natural (unscaled) pixels.
-export function cropAndResize(
-  file: File,
-  srcX: number,
-  srcY: number,
-  srcW: number,
-  srcH: number,
-  outW: number,
-  outH: number,
-  quality = 0.82,
-): Promise<File> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
-      canvas.getContext('2d')!.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
-      canvas.toBlob(
-        blob => {
-          if (!blob) { reject(new Error('crop failed')); return; }
-          resolve(new File([blob], 'image.jpg', { type: 'image/jpeg' }));
-        },
-        'image/jpeg',
-        quality,
-      );
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
-    img.src = url;
-  });
-}
-
 // Center-crop to a square and resize to `size` px, encoding as WebP.
 // Item thumbnails are 96px WebP (38px display slot, ~2.5x for dense screens).
 export function resizeSquareToWebP(

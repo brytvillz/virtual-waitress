@@ -153,7 +153,6 @@ export default function MenuPage() {
 
   async function saveCategory(data: {
     name: string; emoji: string; ada_message: string;
-    file: File | null; removeImage: boolean;
   }) {
     if (!restaurant) return;
     const supabase = createClient();
@@ -165,19 +164,6 @@ export default function MenuPage() {
     };
 
     const catId = categoryModal.open && categoryModal.category ? categoryModal.category.id : null;
-
-    if (data.file) {
-      const uploadId = catId ?? `cat-${Date.now().toString(36)}`;
-      const path = `categories/${restaurant.id}/${uploadId}.jpg`;
-      const { error: uploadError } = await supabase.storage
-        .from('menu-images')
-        .upload(path, data.file, { upsert: true, contentType: 'image/jpeg' });
-      if (!uploadError) {
-        payload.image_url = supabase.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
-      }
-    } else if (data.removeImage) {
-      payload.image_url = null;
-    }
 
     if (catId) {
       const { error } = await supabase.from('menu_categories').update(payload).eq('id', catId);
