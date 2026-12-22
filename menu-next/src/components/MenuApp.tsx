@@ -39,7 +39,7 @@ function windowLabel(s: HeroSlide) {
   return [d, time].filter(Boolean).join(' · ') || 'Upcoming event';
 }
 
-export default function MenuApp({ slug, table }: { slug: string; table: string }) {
+export default function MenuApp({ slug, table, initialTheme }: { slug: string; table: string; initialTheme?: string }) {
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [slides, setSlides] = useState<HeroSlide[]>([]);
@@ -116,7 +116,9 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
     })();
   }, [slug]);
 
-  const theme = restaurant && DESIGNS.includes(restaurant.menu_theme || '') ? restaurant.menu_theme! : 'poolside-pop';
+  const theme = restaurant && DESIGNS.includes(restaurant.menu_theme || '')
+    ? restaurant.menu_theme!
+    : (DESIGNS.includes(initialTheme || '') ? initialTheme! : 'poolside-pop');
   const isPoolside = theme === 'poolside-pop';
   const currentSlide = slides[flyerIdx % Math.max(slides.length, 1)] ?? null;
   const activeCategory = categories.find(c => c.id === activeCat) ?? null;
@@ -245,7 +247,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
 
   if (loading) {
     return (
-      <div className="nm-root nm-poolside-pop">
+      <div className={`nm-root nm-${theme}`}>
         {splashName && (
           <div className="nm-splash" role="status" aria-live="polite">
             <div className="nm-splash-inner">

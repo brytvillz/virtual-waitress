@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import MenuApp from '@/components/MenuApp';
-import { fontStylesheetForTheme, resolveMenuTheme } from '@/lib/menuFonts';
+import { resolveMenuTheme } from '@/lib/menuFonts';
 
 type Props = { params: Promise<{ slug: string; table: string }> };
 
@@ -36,17 +36,5 @@ export default async function MenuPage({ params }: Props) {
 
   const theme = await getMenuTheme(slug);
 
-  const fontHref = fontStylesheetForTheme(theme);
-
-  return (
-    <>
-      <link id="menu-font-stylesheet" rel="stylesheet" href={fontHref} media="print" />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `(function(){var l=document.getElementById('menu-font-stylesheet');if(!l)return;function show(){l.media='all';}if(l.sheet){show();}else{l.addEventListener('load',show);}})();`,
-        }}
-      />
-      <MenuApp slug={slug} table={String(tableNum)} />
-    </>
-  );
+  return <MenuApp slug={slug} table={String(tableNum)} initialTheme={theme} />;
 }

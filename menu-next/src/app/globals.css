@@ -5622,7 +5622,7 @@ body {
 .nm-splash { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:28px; background:radial-gradient(circle at 88% 12%,rgba(255,208,90,.95) 0 54px,transparent 55px),radial-gradient(circle at 94% 25%,rgba(255,108,92,.6) 0 24px,transparent 25px),linear-gradient(160deg,#057582 0%,#056b7d 48%,#044a56 100%); color:#fff; overflow:hidden; }
 .nm-splash-inner { position:relative; text-align:center; max-width:360px; animation:nmSplashIn .55s cubic-bezier(.22,.8,.3,1) both; }
 .nm-splash-kicker { display:block; font-size:11px; font-weight:900; letter-spacing:.2em; text-transform:uppercase; opacity:.85; }
-.nm-splash h1 { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:clamp(48px,16vw,72px); line-height:.95; letter-spacing:-.03em; margin:12px 0 0; color:#fff; }
+.nm-splash h1 { font-family:var(--nm-display); font-weight:700; font-size:clamp(48px,16vw,72px); line-height:.95; letter-spacing:-.03em; margin:12px 0 0; color:#fff; }
 .nm-splash-wave { height:16px; margin-top:26px; background:radial-gradient(14px 14px at 14px 0,transparent 13px,rgba(255,255,255,.5) 14px) 0 0 / 28px 16px repeat-x; animation:nmWave 6s linear infinite; }
 
 @keyframes nmWave { from { transform:translateX(0); } to { transform:translateX(-32px); } }

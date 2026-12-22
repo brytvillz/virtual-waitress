@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import './fonts.css';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -24,8 +25,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <Script id="theme-init" strategy="beforeInteractive">{`(function(){try{var p=location.pathname;if(p.indexOf('/waiter')!==-1||p.indexOf('/bar')!==-1){var s=localStorage.getItem('vw_theme_pref');var d=s==='dark'?true:s==='light'?false:window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#0f0f0f':'#F4F3F0';}}catch(e){}})()`}</Script>
       </head>
       <body>{children}</body>
