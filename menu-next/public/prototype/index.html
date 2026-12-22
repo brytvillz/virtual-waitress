@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ichiban menu redesign prototypes</title>
+<style>
+  :root { --bg: #0b0f14; --card: #121923; --text: #edf4fa; --dim: #93a4b2; --line: rgba(255,255,255,.1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 22px 70px; }
+  .kicker { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #4fc3e8; }
+  h1 { font-family: Georgia, serif; font-size: clamp(36px, 6vw, 54px); line-height: 1; margin: 10px 0 14px; }
+  .lead { color: var(--dim); max-width: 700px; line-height: 1.65; margin: 0 0 10px; font-size: 15px; }
+  .note { color: #7f909e; font-size: 12px; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .swatch { height: 110px; display: flex; }
+  .swatch span { flex: 1; }
+  .card-body { padding: 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .num { font-size: 11px; letter-spacing: .15em; color: #7f909e; font-weight: 700; }
+  .card h2 { margin: 0; font-size: 24px; font-family: Georgia, serif; font-weight: 600; }
+  .card p { margin: 0; color: var(--dim); font-size: 13px; line-height: 1.55; flex: 1; }
+  .open { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: #4fc3e8; color: #04121a; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-top: 6px; }
+  .open:hover { background: #fff; }
+  .admin { margin-top: 28px; background: #121923; border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .admin h2 { margin: 0 0 5px; font-size: 22px; }
+  .admin p { margin: 0; color: var(--dim); font-size: 13px; }
+  .tagline { font-size: 12px; color: #7f909e; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Virtual Waitress · Prototype branch</div>
+  <h1>Menu redesign: five directions</h1>
+  <p class="lead">Five different customer menu layouts for Ichiban Pool Palace. All use Ichiban's real categories, items and prices from production, plus three sample flyers. The flyer image is never cropped and never covered by text; event details sit outside it. The upcoming events button opens the full event list.</p>
+  <p class="note">Prototype only. No app code, database or production menu was changed.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="swatch"><span style="background:#07050c"></span><span style="background:#ff2e93"></span><span style="background:#52e7ff"></span><span style="background:#d8ff3e"></span></div>
+      <div class="card-body">
+        <div class="num">DESIGN 01</div>
+        <h2>Neon Marquee</h2>
+        <p>Late-night club poster energy. Hot pink and acid lime on black, a framed full flyer, then a neon strip of category tiles that open into a separate menu panel below.</p>
+        <a class="open" href="01-neon-marquee.html">Open prototype</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="swatch"><span style="background:#f3e7d4"></span><span style="background:#d8412f"></span><span style="background:#0d6965"></span><span style="background:#c69734"></span></div>
+      <div class="card-body">
+        <div class="num">DESIGN 02</div>
+        <h2>Vinyl Lounge</h2>
+        <p>Warm cream and cherry red with a vintage lounge feel. The flyer is a framed poster on a wall, event details are a torn ticket, and categories are record sleeves that open a sliding bottom menu sheet.</p>
+        <a class="open" href="02-vinyl-lounge.html">Open prototype</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="swatch"><span style="background:#0798ae"></span><span style="background:#ff6c5c"></span><span style="background:#ffd05a"></span><span style="background:#fff8e9"></span></div>
+      <div class="card-body">
+        <div class="num">DESIGN 03</div>
+        <h2>Poolside Pop</h2>
+        <p>Sunny turquoise, coral and cream. Animated wave header, flyer card with details underneath, and big soft category cards that open a sliding bottom sheet with the items.</p>
+        <a class="open" href="03-poolside-pop.html">Open prototype</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="swatch"><span style="background:#0e0d0b"></span><span style="background:#f2e8d5"></span><span style="background:#ff6a3d"></span><span style="background:#a7a27d"></span></div>
+      <div class="card-body">
+        <div class="num">DESIGN 04</div>
+        <h2>After Hours Editorial</h2>
+        <p>Dark magazine layout in charcoal, warm bone and burnt orange. Serif headlines, an editorial event block with the flyer in a bordered plate, and a numbered category list that swaps the menu card below.</p>
+        <a class="open" href="04-after-hours-editorial.html">Open prototype</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="swatch"><span style="background:#0a0a0a"></span><span style="background:#f2ff00"></span><span style="background:#183cff"></span><span style="background:#fafaf5"></span></div>
+      <div class="card-body">
+        <div class="num">DESIGN 05</div>
+        <h2>Acid Brutalist</h2>
+        <p>Loud acid yellow, cobalt blue and raw black borders. Oversized type, stacked category blocks, and tapping a category opens a full-screen category stage with its items.</p>
+        <a class="open" href="05-acid-brutalist.html">Open prototype</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="admin">
+    <div>
+      <h2>Admin flyer upload form</h2>
+      <p>A shared mockup of the dedicated Flyers and Events section in admin settings.</p>
+    </div>
+    <a class="open" href="admin-flyers.html">Open admin mockup</a>
+  </div>
+
+  <p class="tagline">Open each prototype in a phone-sized browser window for the intended feel.</p>
+</div>
+</body>
+</html>

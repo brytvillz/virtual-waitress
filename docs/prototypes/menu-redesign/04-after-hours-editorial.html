@@ -170,14 +170,14 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
-      b.innerHTML = `<span class="cat-num">0${n + 1}</span><img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-name">${Proto.escape(cat.name)}</span><span class="cat-side"><strong>${Proto.itemCount(cat)} items</strong>open</span>`;
+      b.innerHTML = `<span class="cat-num">0${n + 1}</span><img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-name">${Proto.escape(cat.name)}</span><span class="cat-side">open</span>`;
       b.addEventListener('click', () => { active = cat.slug; renderList(); renderDetail(); });
       list.append(b);
     });
   }
   function renderDetail() {
     const cat = data.categories.find(c => c.slug === active);
-    detail.innerHTML = `<div class="detail-head"><h3>${Proto.escape(cat.name)}</h3><span>${Proto.itemCount(cat)} items</span></div>` + cat.items.map(i => Proto.itemRow(i)).join('');
+    detail.innerHTML = `<div class="detail-head"><h3>${Proto.escape(cat.name)}</h3></div>` + cat.items.map(i => Proto.itemRow(i)).join('');
   }
 
   const eventsView = document.getElementById('eventsView');

@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>03 Poolside Pop — Ichiban menu prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aqua: #0798ae;
+    --aqua-deep: #056b7d;
+    --coral: #ff6c5c;
+    --sun: #ffd05a;
+    --cream: #fff8e9;
+    --foam: #e6fbf7;
+    --ink: #10363d;
+    --body: 'Nunito', system-ui, sans-serif;
+    --display: 'Fraunces', Georgia, serif;
+    --ease-out: cubic-bezier(.22,.8,.3,1);
+    --ease-spring: cubic-bezier(.2,.9,.25,1.18);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--aqua-deep); color: var(--ink); font-family: var(--body); }
+  button { font: inherit; color: inherit; }
+  .phone { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--cream); padding-bottom: 46px; overflow: hidden; }
+
+  /* Header */
+  .top { background:
+      radial-gradient(circle at 88% 12%, rgba(255,208,90,.95) 0 34px, transparent 35px),
+      radial-gradient(circle at 94% 25%, rgba(255,108,92,.6) 0 16px, transparent 17px),
+      linear-gradient(160deg, var(--aqua) 0%, #05b4b1 48%, var(--aqua-deep) 100%);
+    color: #fff; padding: 22px 22px 34px; position: relative; border-radius: 0 0 34px 34px;
+    overflow: hidden; animation: headerIn .7s var(--ease-out) both; }
+  .top::before { content: ''; position: absolute; width: 160px; height: 160px; right: -54px; top: -44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); animation: ripple 7s linear infinite; pointer-events: none; }
+  .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px;
+    background: radial-gradient(16px 16px at 16px 0, transparent 15px, var(--cream) 16px) 0 0 / 32px 18px repeat-x; }
+  .top .kicker { font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; opacity: .85; display: flex; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
+  .top h1 { font-family: var(--display); font-weight: 700; font-size: clamp(48px, 16vw, 68px); line-height: .92; letter-spacing: -.03em; margin: 20px 0 8px; position: relative; z-index: 1; animation: titleIn .8s .1s var(--ease-out) both; }
+  .top .tag { font-size: 13px; font-weight: 600; opacity: .9; position: relative; z-index: 1; animation: fadeUp .7s .22s var(--ease-out) both; }
+  .top .venue-meta { margin-top: 13px; font-size: 11px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 14px; opacity: .92; position: relative; z-index: 1; animation: fadeUp .7s .3s var(--ease-out) both; }
+
+  .section { padding: 26px 20px 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; background: var(--sun); color: var(--ink); font-weight: 900; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; margin-bottom: 13px; animation: eyebrowIn .55s var(--ease-out) both; }
+  .eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); animation: pulse 2.2s ease-in-out infinite; }
+  .section h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -.02em; margin: 0 0 14px; animation: fadeUp .6s .08s var(--ease-out) both; }
+
+  /* Flyer */
+  .flyer-card { background: #fff; border-radius: 24px; padding: 10px 10px 0; box-shadow: 0 12px 28px rgba(16,54,61,.14); border: 1px solid rgba(16,54,61,.08); overflow: hidden; animation: cardIn .75s .16s var(--ease-out) both; }
+  .flyer-card img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 16px; }
+  .flyer-card.is-changing img, .flyer-card.is-changing .info > * { animation: swapIn .36s var(--ease-out) both; }
+  .flyer-card.is-changing .info > *:nth-child(2) { animation-delay: .03s; }
+  .flyer-card.is-changing .info > *:nth-child(3) { animation-delay: .06s; }
+  .flyer-card.is-changing .info > *:nth-child(4) { animation-delay: .09s; }
+  .flyer-card .info { padding: 15px 8px 17px; }
+  .flyer-date { color: var(--coral); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+  .flyer-title { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; margin: 5px 0 7px; }
+  .flyer-desc { margin: 0 0 13px; font-size: 13px; line-height: 1.55; color: #416067; }
+  .pill-btn { border: 0; background: var(--aqua); color: #fff; border-radius: 999px; padding: 10px 15px; font-weight: 900; font-size: 12px; cursor: pointer; transition: transform .16s var(--ease-spring), background .18s, box-shadow .18s; box-shadow: 0 4px 0 var(--aqua-deep); }
+  .pill-btn:hover { background: var(--aqua-deep); transform: translateY(-2px); }
+  .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--aqua-deep); }
+  .carousel-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 0 4px; animation: fadeUp .6s .45s var(--ease-out) both; }
+  .mini-btn { border: 2px solid var(--aqua); background: transparent; color: var(--aqua-deep); border-radius: 999px; padding: 5px 12px; font-weight: 900; font-size: 12px; cursor: pointer; transition: background .16s, transform .16s var(--ease-spring); }
+  .mini-btn:hover { background: var(--foam); transform: translateY(-1px); }
+  .mini-btn:active { transform: scale(.95); }
+  .counter { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #58767c; }
+
+  /* Categories */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cat-card { appearance: none; border: 2px solid transparent; background: #fff; border-radius: 20px; padding: 0; overflow: hidden; text-align: left; cursor: pointer; box-shadow: 0 5px 14px rgba(16,54,61,.09); transition: transform .2s var(--ease-spring), border-color .18s, box-shadow .2s; animation: cardIn .55s var(--ease-out) both; animation-delay: calc(.32s + var(--i) * 55ms); }
+  .cat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(16,54,61,.14); }
+  .cat-card:active { transform: scale(.97); }
+  .cat-card[aria-selected="true"] { border-color: var(--coral); }
+  .cat-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .cat-card:hover img { transform: scale(1.05); }
+  .cat-body { padding: 10px 11px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cat-name { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1; }
+  .cat-pill { font-size: 9px; font-weight: 900; background: var(--foam); color: var(--aqua-deep); border-radius: 999px; padding: 4px 6px; white-space: nowrap; }
+  .cat-card[aria-selected="true"] .cat-pill { background: var(--coral); color: #fff; }
+
+  /* Category bottom sheet */
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(5,42,49,.48); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .26s ease; }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 104%); width: min(480px, 100%); max-height: 86vh; overflow-y: auto; background: var(--cream); border-radius: 26px 26px 0 0; z-index: 41; box-shadow: 0 -16px 44px rgba(16,54,61,.26); transition: transform .42s var(--ease-spring); }
+  .sheet.open { transform: translate(-50%, 0); }
+  .sheet-handle { width: 48px; height: 5px; background: rgba(16,54,61,.22); border-radius: 4px; margin: 10px auto 4px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px 15px; border-bottom: 2px solid var(--ink); background: var(--foam); }
+  .sheet-head h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1; color: var(--aqua-deep); }
+  .sheet-sub { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #58767c; margin-left: 6px; }
+  .sheet-close { border: 0; background: var(--aqua-deep); color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 21px; cursor: pointer; flex-shrink: 0; transition: transform .18s var(--ease-spring), background .18s; }
+  .sheet-close:hover { background: var(--coral); transform: rotate(90deg); }
+  .sheet-items { padding: 4px 20px 34px; }
+  .proto-item { display: flex; align-items: baseline; gap: 8px; padding: 13px 0; border-bottom: 1px dotted rgba(16,54,61,.22); animation: rowIn .4s var(--ease-out) both; animation-delay: calc(var(--n) * 28ms); }
+  .proto-item:last-child { border-bottom: 0; }
+  .item-name { font-size: 14px; font-weight: 700; }
+  .item-lead { flex: 1; border-bottom: 1px dotted rgba(255,108,92,.55); min-width: 12px; }
+  .item-price { font-size: 13px; font-weight: 900; color: var(--aqua-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .proto-item.is-sold-out .item-name, .proto-item.is-sold-out .item-price { color: #6f858a; }
+  .sold-out { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; border: 1px solid rgba(16,54,61,.3); padding: 2px 5px; border-radius: 999px; }
+
+  /* Events view */
+  .events-view { position: fixed; inset: 0; z-index: 60; background: var(--aqua-deep); display: none; overflow-y: auto; }
+  .events-view.open { display: block; animation: fadeIn .22s ease both; }
+  .events-inner { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 22px 20px 60px; background: var(--foam); border-radius: 28px 28px 0 0; animation: sheetEnter .36s var(--ease-out) both; }
+  .events-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .events-top h2 { font-family: var(--display); font-weight: 700; font-size: 36px; margin: 0; line-height: 1; }
+  .round-close { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--aqua-deep); color: #fff; font-size: 22px; cursor: pointer; transition: background .18s, transform .18s var(--ease-spring); }
+  .round-close:hover { background: var(--coral); transform: rotate(90deg); }
+  .event-full { background: #fff; border-radius: 22px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 8px 22px rgba(16,54,61,.12); animation: cardIn .55s var(--ease-out) both; animation-delay: calc(var(--i) * 70ms); }
+  .event-full img { display: block; width: 100%; height: auto; object-fit: contain; }
+  .event-full-info { padding: 16px; }
+  .event-full-info h3 { font-family: var(--display); font-weight: 700; font-size: 27px; line-height: 1; margin: 5px 0 7px; }
+  .event-full-info p { margin: 0; font-size: 13px; line-height: 1.55; color: #416067; }
+
+  @keyframes headerIn { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+  @keyframes titleIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(11px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes eyebrowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes swapIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes sheetEnter { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: .55; } }
+  @keyframes ripple { from { transform: scale(.8); opacity: .4; } to { transform: scale(1.35); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="top">
+    <div class="kicker"><span>Ichiban Pool Palace</span><span>Menu</span></div>
+    <h1 id="venue"></h1>
+    <div class="tag" id="tag"></div>
+    <div class="venue-meta"><span id="address"></span><span id="phone"></span></div>
+  </header>
+
+  <section class="section" aria-labelledby="eventsHeading">
+    <span class="eyebrow">The poolside calendar</span>
+    <h2 id="eventsHeading">Catch this next</h2>
+    <div class="flyer-card" id="flyerCard">
+      <img id="flyerImg" alt="">
+      <div class="info">
+        <div class="flyer-date" id="eventWhen"></div>
+        <div class="flyer-title" id="eventTitle"></div>
+        <p class="flyer-desc" id="eventDesc"></p>
+        <button class="pill-btn" id="openEvents">See all upcoming events</button>
+      </div>
+    </div>
+    <div class="carousel-controls">
+      <button class="mini-btn" id="prevFlyer">← Prev</button>
+      <span class="counter" id="counter"></span>
+      <button class="mini-btn" id="nextFlyer">Next →</button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="catsHeading">
+    <span class="eyebrow">The menu board</span>
+    <h2 id="catsHeading">Pick a corner</h2>
+    <div class="cat-grid" id="catGrid" role="tablist" aria-label="Menu categories"></div>
+  </section>
+</div>
+
+<div class="sheet-backdrop" id="backdrop"></div>
+<aside class="sheet" id="sheet" aria-hidden="true" aria-modal="true" role="dialog" aria-labelledby="sheetTitle">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div><h3 id="sheetTitle"></h3></div>
+    <button class="sheet-close" id="sheetClose" aria-label="Close category">×</button>
+  </div>
+  <div class="sheet-items" id="sheetItems"></div>
+</aside>
+
+<div class="events-view" id="eventsView" role="dialog" aria-modal="true" aria-labelledby="eventsTitle">
+  <div class="events-inner">
+    <div class="events-top">
+      <h2 id="eventsTitle">What's on</h2>
+      <button class="round-close" id="closeEvents" aria-label="Close events">×</button>
+    </div>
+    <div id="eventsList"></div>
+  </div>
+</div>
+
+<script src="assets/menu-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const data = window.ICHIBAN;
+  const events = [...data.events].sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('venue').textContent = data.restaurant.name;
+  document.getElementById('tag').textContent = data.restaurant.tagline + ' — pool, drinks, good people';
+  document.getElementById('address').textContent = data.restaurant.address;
+  document.getElementById('phone').textContent = data.restaurant.phone;
+
+  // Flyers: manual navigation only, no auto-advance.
+  let idx = 0;
+  const flyerCard = document.getElementById('flyerCard');
+  function show(i, animate) {
+    idx = (i + events.length) % events.length;
+    const e = events[idx];
+    const apply = () => {
+      document.getElementById('flyerImg').src = e.image;
+      document.getElementById('flyerImg').alt = e.title + ' flyer';
+      document.getElementById('counter').textContent = (idx + 1) + ' of ' + events.length;
+      document.getElementById('eventWhen').textContent = e.dateLabel + ' · ' + e.time;
+      document.getElementById('eventTitle').textContent = e.title;
+      document.getElementById('eventDesc').textContent = e.description;
+    };
+    if (animate) {
+      flyerCard.classList.remove('is-changing');
+      void flyerCard.offsetWidth;
+      apply();
+      flyerCard.classList.add('is-changing');
+      setTimeout(() => flyerCard.classList.remove('is-changing'), 420);
+    } else {
+      apply();
+    }
+  }
+  document.getElementById('prevFlyer').addEventListener('click', () => show(idx - 1, true));
+  document.getElementById('nextFlyer').addEventListener('click', () => show(idx + 1, true));
+
+  // Swipe support for the flyer card, still manual only.
+  let touchStartX = null;
+  flyerCard.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  flyerCard.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) < 42) return;
+    show(idx + (dx < 0 ? 1 : -1), true);
+  }, { passive: true });
+
+  // Categories open a sliding bottom sheet, like Vinyl Lounge.
+  const grid = document.getElementById('catGrid');
+  const sheet = document.getElementById('sheet');
+  const backdrop = document.getElementById('backdrop');
+  const sheetItems = document.getElementById('sheetItems');
+  let active = data.categories[0].slug;
+  let lastFocus = null;
+
+  function closeSheet() {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  function openCategory(cat, btn) {
+    active = cat.slug;
+    lastFocus = btn || document.activeElement;
+    document.getElementById('sheetTitle').textContent = cat.name;
+    sheetItems.innerHTML = cat.items.map((item, n) => {
+      const row = Proto.itemRow(item);
+      return row.replace('class="proto-item', `style="--n:${n}" class="proto-item`);
+    }).join('');
+    sheet.setAttribute('aria-hidden', 'false');
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    [...grid.querySelectorAll('.cat-card')].forEach(c => c.setAttribute('aria-selected', c.dataset.slug === cat.slug ? 'true' : 'false'));
+    document.getElementById('sheetClose').focus();
+  }
+  function renderCats() {
+    grid.innerHTML = '';
+    data.categories.forEach((cat, i) => {
+      const b = document.createElement('button');
+      b.className = 'cat-card';
+      b.type = 'button';
+      b.dataset.slug = cat.slug;
+      b.style.setProperty('--i', i);
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
+      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-body"><span class="cat-name">${Proto.escape(cat.name)}</span></span>`;
+      b.addEventListener('click', () => openCategory(cat, b));
+      grid.append(b);
+    });
+  }
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+  const eventsView = document.getElementById('eventsView');
+  document.getElementById('openEvents').addEventListener('click', () => {
+    document.getElementById('eventsList').innerHTML = events.map((e, i) => `
+      <article class="event-full" style="--i:${i}">
+        <img src="${e.image}" alt="${Proto.escape(e.title)} flyer">
+        <div class="event-full-info">
+          <div class="flyer-date">${Proto.escape(e.dateLabel)} · ${Proto.escape(e.time)}</div>
+          <h3>${Proto.escape(e.title)}</h3>
+          <p>${Proto.escape(e.description)}</p>
+        </div>
+      </article>`).join('');
+    eventsView.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+  document.getElementById('closeEvents').addEventListener('click', () => {
+    eventsView.classList.remove('open');
+    document.body.style.overflow = '';
+  });
+
+  show(0, false);
+  renderCats();
+})();
+</script>
+</body>
+</html>

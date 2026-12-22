@@ -171,7 +171,7 @@
 <aside class="sheet" id="sheet" aria-hidden="true" aria-modal="true" role="dialog" aria-labelledby="sheetTitle">
   <div class="sheet-handle"></div>
   <div class="sheet-head">
-    <div><h3 id="sheetTitle"></h3><span class="sheet-sub" id="sheetCount"></span></div>
+    <div><h3 id="sheetTitle"></h3></div>
     <button class="sheet-close" id="sheetClose" aria-label="Close category">×</button>
   </div>
   <div class="sheet-items" id="sheetItems"></div>
@@ -255,7 +255,6 @@
     active = cat.slug;
     lastFocus = btn || document.activeElement;
     document.getElementById('sheetTitle').textContent = cat.name;
-    document.getElementById('sheetCount').textContent = Proto.itemCount(cat) + ' items';
     sheetItems.innerHTML = cat.items.map((item, n) => {
       const row = Proto.itemRow(item);
       return row.replace('class="proto-item', `style="--n:${n}" class="proto-item`);
@@ -277,7 +276,7 @@
       b.style.setProperty('--i', i);
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
-      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-body"><span class="cat-name">${Proto.escape(cat.name)}</span><span class="cat-pill">${Proto.itemCount(cat)}</span></span>`;
+      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-body"><span class="cat-name">${Proto.escape(cat.name)}</span></span>`;
       b.addEventListener('click', () => openCategory(cat, b));
       grid.append(b);
     });

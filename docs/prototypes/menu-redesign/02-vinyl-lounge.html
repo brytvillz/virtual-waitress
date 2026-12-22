@@ -198,7 +198,7 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
-      b.innerHTML = `<span class="art"><img src="${Proto.catImage(cat)}" alt="" loading="lazy"></span><span class="sleeve-name">${Proto.escape(cat.name)}</span><span class="sleeve-meta">${Proto.itemCount(cat)} items · tap to open</span>`;
+      b.innerHTML = `<span class="art"><img src="${Proto.catImage(cat)}" alt="" loading="lazy"></span><span class="sleeve-name">${Proto.escape(cat.name)}</span><span class="sleeve-meta">tap to open</span>`;
       b.addEventListener('click', () => openCategory(cat.slug));
       sleeves.append(b);
     });

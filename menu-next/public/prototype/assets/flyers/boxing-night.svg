@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071b16"/><stop offset="1" stop-color="#18a558"/></linearGradient></defs>
+<rect width="1080" height="1350" fill="url(#bg)"/>
+<circle cx="900" cy="180" r="330" fill="#ffcf33" opacity=".16"/>
+<circle cx="120" cy="1200" r="420" fill="#000" opacity=".18"/>
+<rect x="54" y="54" width="972" height="1242" fill="none" stroke="#ffcf33" stroke-width="4" opacity=".7"/>
+<text x="540" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="36" letter-spacing="8" fill="#ffcf33">FIGHT NIGHT · LIVE</text>
+<text x="540" y="430" text-anchor="middle" font-family="Impact, Arial Narrow, sans-serif" font-size="210" fill="#fff">BOXING</text>
+<text x="540" y="640" text-anchor="middle" font-family="Impact, Arial Narrow, sans-serif" font-size="174" fill="#ffcf33">NIGHT LIVE</text>
+<line x1="160" y1="740" x2="920" y2="740" stroke="#ffcf33" stroke-width="4"/>
+<text x="540" y="850" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="62" letter-spacing="4" fill="#fff">SAT 3 JAN 2027</text>
+<text x="540" y="940" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="44" letter-spacing="3" fill="#ffcf33">8:00 PM TILL LATE</text>
+<rect x="170" y="1030" width="740" height="110" rx="55" fill="#ffcf33"/>
+<text x="540" y="1098" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="3" fill="#071b16">BIG SCREENS · FULL BAR · POOL OPEN</text>
+<text x="540" y="1220" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" letter-spacing="5" fill="rgba(255,255,255,.7)">ICHIBAN POOL PALACE · 5 METU UZODIKE, OTOLO, NNEWI</text>
+</svg>

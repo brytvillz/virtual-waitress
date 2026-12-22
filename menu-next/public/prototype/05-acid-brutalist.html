@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>05 Acid Brutalist — Ichiban menu prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --acid: #f2ff00;
+    --blue: #183cff;
+    --ink: #0a0a0a;
+    --paper: #fafaf5;
+    --display: 'Anton', Impact, sans-serif;
+    --mono: 'Space Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--blue); color: var(--ink); font-family: var(--mono); }
+  button { font: inherit; color: inherit; }
+  .phone { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--paper); padding-bottom: 42px; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); }
+
+  .top { background: var(--ink); color: var(--acid); padding: 20px 18px 16px; border-bottom: 5px solid var(--ink); }
+  .strip { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid rgba(242,255,0,.35); padding-bottom: 11px; }
+  .top h1 { font-family: var(--display); font-weight: 400; font-size: clamp(68px, 22vw, 100px); line-height: .82; letter-spacing: .01em; margin: 18px 0 10px; color: #fff; }
+  .top h1 span { color: var(--acid); }
+  .top .meta { color: #c9ff00; font-size: 11px; line-height: 1.55; }
+  .top .meta b { color: #fff; font-weight: 700; }
+
+  .block { padding: 22px 18px 0; }
+  .tag { display: inline-block; background: var(--blue); color: #fff; border: 3px solid var(--ink); padding: 5px 8px; font-family: var(--display); font-size: 20px; line-height: 1; letter-spacing: .03em; margin-bottom: 14px; }
+
+  .flyer-stage { background: #fff; border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--blue); padding: 10px; }
+  .flyer-stage img { display: block; width: 100%; height: auto; object-fit: contain; border: 2px solid var(--ink); }
+  .flyer-controls { display: flex; justify-content: space-between; margin-top: 10px; gap: 8px; }
+  .raw-btn { background: var(--acid); border: 3px solid var(--ink); padding: 7px 11px; font-family: var(--mono); font-weight: 700; font-size: 11px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .raw-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+  .raw-btn.blue { background: var(--blue); color: #fff; }
+  .raw-btn.white { background: #fff; }
+
+  .event-block { margin-top: 20px; background: var(--ink); color: #fff; border: 4px solid var(--ink); padding: 16px; box-shadow: 10px 10px 0 var(--acid); }
+  .event-block .when { color: var(--acid); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .event-block h2 { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: .9; margin: 8px 0 10px; }
+  .event-block p { font-size: 12px; line-height: 1.6; color: #d8d8d0; margin: 0 0 16px; }
+  .mega-btn { display: inline-block; background: var(--acid); color: var(--ink); border: 3px solid var(--acid); padding: 11px 13px; font-family: var(--display); font-size: 22px; line-height: 1; cursor: pointer; }
+  .mega-btn:hover { background: #fff; border-color: #fff; }
+
+  .cat-stack { display: grid; gap: 10px; }
+  .cat-block { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 13px; background: #fff; border: 3px solid var(--ink); padding: 7px; cursor: pointer; text-align: left; box-shadow: 5px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; appearance: none; }
+  .cat-block:hover { transform: translate(-2px,-2px); box-shadow: 8px 8px 0 var(--blue); }
+  .cat-block img { display: block; width: 70px; height: 70px; object-fit: cover; border: 2px solid var(--ink); }
+  .cat-block .name { font-family: var(--display); font-weight: 400; font-size: 27px; line-height: .9; }
+  .cat-block .num { font-size: 10px; color: var(--blue); font-weight: 700; display: block; margin-bottom: 4px; }
+  .cat-block .count { font-size: 10px; font-weight: 700; background: var(--acid); border: 2px solid var(--ink); padding: 4px 6px; white-space: nowrap; }
+
+  .stage { position: fixed; inset: 0; z-index: 70; background: var(--blue); display: none; overflow-y: auto; }
+  .stage.open { display: block; }
+  .stage-inner { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--paper); border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); padding-bottom: 50px; }
+  .stage-head { background: var(--ink); color: var(--acid); padding: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 4px solid var(--ink); }
+  .stage-head h2 { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: .9; margin: 0; color: #fff; }
+  .stage-close { background: var(--acid); border: 3px solid var(--acid); color: var(--ink); width: 42px; height: 42px; font-family: var(--mono); font-weight: 700; font-size: 20px; cursor: pointer; }
+  .stage-items { padding: 12px 18px 20px; }
+  .proto-item { display: flex; align-items: baseline; gap: 8px; padding: 14px 0; border-bottom: 2px solid var(--ink); }
+  .proto-item:last-child { border-bottom: 0; }
+  .item-name { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .item-lead { flex: 1; border-bottom: 2px dotted var(--ink); min-width: 12px; }
+  .item-price { font-size: 13px; font-weight: 700; color: var(--blue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .proto-item.is-sold-out .item-name, .proto-item.is-sold-out .item-price { color: #777; }
+  .sold-out { font-size: 9px; font-weight: 700; text-transform: uppercase; border: 2px solid var(--ink); padding: 2px 5px; }
+
+  .events-view { position: fixed; inset: 0; z-index: 60; background: var(--acid); display: none; overflow-y: auto; }
+  .events-view.open { display: block; }
+  .events-inner { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--paper); border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); padding: 18px 18px 60px; }
+  .events-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid var(--ink); padding-bottom: 15px; margin-bottom: 18px; }
+  .events-top h2 { font-family: var(--display); font-weight: 400; font-size: 45px; line-height: .9; margin: 0; }
+  .event-full { border: 4px solid var(--ink); background: #fff; margin-bottom: 22px; box-shadow: 9px 9px 0 var(--blue); }
+  .event-full img { display: block; width: 100%; height: auto; object-fit: contain; border-bottom: 4px solid var(--ink); }
+  .event-full-info { padding: 15px; }
+  .event-full-info .when { font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; }
+  .event-full-info h3 { font-family: var(--display); font-weight: 400; font-size: 31px; line-height: .9; margin: 6px 0 7px; }
+  .event-full-info p { margin: 0; font-size: 12px; line-height: 1.6; color: #3d3d3d; }
+  .tiny { font-size: 10px; color: #555; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="top">
+    <div class="strip"><span>Ichiban Pool Palace</span><span>Nnewi · 001</span></div>
+    <h1 id="venue"></h1>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="block" aria-labelledby="flyerHeading">
+    <div class="tag" id="flyerHeading">FLYER / 001</div>
+    <div class="flyer-stage">
+      <img id="flyerImg" alt="">
+      <div class="flyer-controls">
+        <button class="raw-btn white" id="prevFlyer">← PREV</button>
+        <button class="raw-btn blue" id="nextFlyer">NEXT →</button>
+      </div>
+    </div>
+    <div class="event-block">
+      <div class="when" id="eventWhen"></div>
+      <h2 id="eventTitle"></h2>
+      <p id="eventDesc"></p>
+      <button class="mega-btn" id="openEvents">ALL EVENTS →</button>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="menuHeading">
+    <div class="tag" id="menuHeading">MENU / PICK ONE</div>
+    <div class="cat-stack" id="catStack" role="tablist" aria-label="Menu categories"></div>
+  </section>
+</div>
+
+<div class="stage" id="categoryStage" role="dialog" aria-modal="true" aria-labelledby="stageTitle">
+  <div class="stage-inner">
+    <div class="stage-head">
+      <h2 id="stageTitle"></h2>
+      <button class="stage-close" id="stageClose" aria-label="Close category">×</button>
+    </div>
+    <div class="stage-items" id="stageItems"></div>
+  </div>
+</div>
+
+<div class="events-view" id="eventsView" role="dialog" aria-modal="true" aria-labelledby="eventsTitle">
+  <div class="events-inner">
+    <div class="events-top">
+      <h2 id="eventsTitle">ALL EVENTS</h2>
+      <button class="stage-close" id="closeEvents" aria-label="Close events">×</button>
+    </div>
+    <div id="eventsList"></div>
+  </div>
+</div>
+
+<script src="assets/menu-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const data = window.ICHIBAN;
+  const events = [...data.events].sort((a, b) => a.date.localeCompare(b.date));
+  const name = data.restaurant.name;
+  document.getElementById('venue').innerHTML = name.slice(0, 4) + '<span>' + name.slice(4) + '</span>';
+  document.getElementById('meta').innerHTML = `<b>${Proto.escape(data.restaurant.address)}</b><br>${data.restaurant.tagline} · ${Proto.escape(data.restaurant.phone)}`;
+
+  let idx = 0;
+  function show(i) {
+    idx = (i + events.length) % events.length;
+    const e = events[idx];
+    document.getElementById('flyerImg').src = e.image;
+    document.getElementById('flyerImg').alt = e.title + ' flyer';
+    document.getElementById('eventWhen').textContent = e.dateLabel + ' / ' + e.time;
+    document.getElementById('eventTitle').textContent = e.title;
+    document.getElementById('eventDesc').textContent = e.description;
+  }
+  document.getElementById('prevFlyer').addEventListener('click', () => show(idx - 1));
+  document.getElementById('nextFlyer').addEventListener('click', () => show(idx + 1));
+
+  const stack = document.getElementById('catStack');
+  const stage = document.getElementById('categoryStage');
+  let lastFocus = null;
+  function openCategory(cat) {
+    lastFocus = document.activeElement;
+    document.getElementById('stageTitle').textContent = cat.name;
+    document.getElementById('stageItems').innerHTML = cat.items.map(i => Proto.itemRow(i)).join('');
+    stage.classList.add('open');
+    document.getElementById('stageClose').focus();
+  }
+  function closeCategory() {
+    stage.classList.remove('open');
+    if (lastFocus) lastFocus.focus();
+  }
+  data.categories.forEach((cat, n) => {
+    const b = document.createElement('button');
+    b.className = 'cat-block';
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span><span class="num">${String(n + 1).padStart(2, '0')} / CATEGORY</span><span class="name">${Proto.escape(cat.name)}</span></span>`;
+    b.addEventListener('click', () => openCategory(cat));
+    stack.append(b);
+  });
+  document.getElementById('stageClose').addEventListener('click', closeCategory);
+  stage.addEventListener('click', e => { if (e.target === stage) closeCategory(); });
+
+  const eventsView = document.getElementById('eventsView');
+  document.getElementById('openEvents').addEventListener('click', () => {
+    document.getElementById('eventsList').innerHTML = events.map(e => `
+      <article class="event-full">
+        <img src="${e.image}" alt="${Proto.escape(e.title)} flyer">
+        <div class="event-full-info">
+          <div class="when">${Proto.escape(e.dateLabel)} / ${Proto.escape(e.time)}</div>
+          <h3>${Proto.escape(e.title)}</h3>
+          <p>${Proto.escape(e.description)}</p>
+        </div>
+      </article>`).join('');
+    eventsView.classList.add('open');
+  });
+  document.getElementById('closeEvents').addEventListener('click', () => eventsView.classList.remove('open'));
+
+  show(0);
+})();
+</script>
+</body>
+</html>

@@ -176,7 +176,7 @@
     b.className = 'cat-block';
     b.type = 'button';
     b.setAttribute('role', 'tab');
-    b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span><span class="num">${String(n + 1).padStart(2, '0')} / CATEGORY</span><span class="name">${Proto.escape(cat.name)}</span></span><span class="count">${Proto.itemCount(cat)} ITEMS</span>`;
+    b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span><span class="num">${String(n + 1).padStart(2, '0')} / CATEGORY</span><span class="name">${Proto.escape(cat.name)}</span></span>`;
     b.addEventListener('click', () => openCategory(cat));
     stack.append(b);
   });

@@ -186,14 +186,14 @@
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
-      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-name">${Proto.escape(cat.name)}</span><span class="cat-count">${Proto.itemCount(cat)} items</span>`;
+      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-name">${Proto.escape(cat.name)}</span>`;
       b.addEventListener('click', () => { active = cat.slug; renderCategories(); renderMenu(); });
       grid.append(b);
     });
   }
   function renderMenu() {
     const cat = data.categories.find(c => c.slug === active);
-    box.innerHTML = `<div class="menu-box-head"><h3 class="menu-box-title">${Proto.escape(cat.name)}</h3><span class="menu-box-sub">${Proto.itemCount(cat)} items</span></div>` +
+    box.innerHTML = `<div class="menu-box-head"><h3 class="menu-box-title">${Proto.escape(cat.name)}</h3></div>` +
       cat.items.map(item => Proto.itemRow(item)).join('');
   }
 
