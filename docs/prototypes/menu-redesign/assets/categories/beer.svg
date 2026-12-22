@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6b73c"/><stop offset="1" stop-color="#8a4b12"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#g)"/>
+<circle cx="300" cy="90" r="110" fill="rgba(255,255,255,.14)"/>
+<circle cx="90" cy="330" r="130" fill="rgba(0,0,0,.14)"/>
+<path d="M0 280 Q100 210 200 280 T400 280 V400 H0Z" fill="rgba(255,255,255,.12)"/>
+<text x="200" y="225" text-anchor="middle" font-family="Impact, Arial Narrow, sans-serif" font-size="96" fill="rgba(255,255,255,.92)">B</text>
+<text x="200" y="300" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="5" fill="rgba(255,255,255,.78)">BEER</text>
+</svg>

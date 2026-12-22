@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>02 Vinyl Lounge — Ichiban menu prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f3e7d4;
+    --cream-2: #ead9bf;
+    --ink: #281711;
+    --red: #d8412f;
+    --teal: #0d6965;
+    --gold: #c69734;
+    --line: rgba(40,23,17,.2);
+    --body: 'DM Sans', system-ui, sans-serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #dbc8ae; color: var(--ink); font-family: var(--body); }
+  button { font: inherit; color: inherit; }
+  .page { max-width: 480px; margin: 0 auto; min-height: 100vh; background:
+      radial-gradient(rgba(40,23,17,.06) 1px, transparent 1px) 0 0 / 7px 7px,
+      var(--cream);
+    padding-bottom: 42px; box-shadow: 0 0 60px rgba(40,23,17,.18); }
+
+  .masthead { padding: 22px 22px 14px; border-bottom: 3px double var(--ink); display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  .small-caps { font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
+  .venue { font-family: var(--serif); font-weight: 400; font-size: clamp(58px, 19vw, 86px); line-height: .86; margin: 8px 0 2px; letter-spacing: -.02em; }
+  .venue em { color: var(--red); }
+  .mast-issue { text-align: right; font-family: var(--cond); font-size: 14px; line-height: 1.15; text-transform: uppercase; letter-spacing: .08em; color: var(--teal); }
+  .mast-meta { grid-column: 1 / -1; font-size: 11px; color: rgba(40,23,17,.72); display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; }
+
+  .section { padding: 24px 22px 0; }
+  .label-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .label-row::after { content: ''; height: 1px; background: var(--line); flex: 1; }
+  .label { font-family: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: 16px; color: var(--red); }
+
+  .poster-wall { background: var(--cream-2); border: 1px solid var(--line); padding: 16px; border-radius: 4px; box-shadow: 8px 8px 0 rgba(40,23,17,.1); }
+  .flyer-poster { display: block; width: 100%; height: auto; object-fit: contain; border: 1px solid rgba(40,23,17,.35); box-shadow: 0 8px 18px rgba(40,23,17,.18); background: #fff; }
+  .poster-pager { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; }
+  .poster-pager button { border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 5px 12px; font-family: var(--cond); font-size: 14px; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+  .poster-pager button:hover { background: var(--ink); color: var(--cream); }
+  .poster-pager span { font-family: var(--cond); font-size: 14px; letter-spacing: .08em; color: var(--teal); }
+
+  .ticket { position: relative; margin-top: 18px; background: var(--ink); color: var(--cream); border-radius: 3px; padding: 17px 18px 18px; }
+  .ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 14px; height: 14px; background: var(--cream); border-radius: 50%; transform: translateY(-50%); }
+  .ticket::before { left: -7px; }
+  .ticket::after { right: -7px; }
+  .ticket-when { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+  .ticket h2 { font-family: var(--serif); font-weight: 400; font-size: 35px; line-height: .95; margin: 7px 0 7px; }
+  .ticket p { margin: 0 0 14px; color: #dbc8ae; font-size: 13px; line-height: 1.55; }
+  .ticket-btn { background: var(--red); border: 0; color: #fff; font-family: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; padding: 10px 16px; border-radius: 2px; cursor: pointer; }
+  .ticket-btn:hover { background: var(--gold); color: var(--ink); }
+
+  .sleeves { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .sleeve { appearance: none; border: 0; padding: 0; background: transparent; cursor: pointer; text-align: left; position: relative; }
+  .sleeve .art { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--ink); background: var(--cream-2); box-shadow: 4px 4px 0 rgba(40,23,17,.14); transition: transform .18s, box-shadow .18s; }
+  .sleeve .art::after { content: ''; position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); right: 7%; top: 50%; transform: translateY(-50%); border: 3px solid var(--cream-2); opacity: .85; }
+  .sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sleeve:hover .art { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 rgba(40,23,17,.18); }
+  .sleeve[aria-selected="true"] .art { outline: 3px solid var(--red); outline-offset: 2px; }
+  .sleeve-name { display: block; font-family: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 18px; margin-top: 8px; line-height: 1; }
+  .sleeve-meta { display: block; font-size: 10px; color: rgba(40,23,17,.66); margin-top: 3px; }
+
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(40,23,17,.55); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .22s; }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 102%); width: min(480px, 100%); max-height: 86vh; overflow-y: auto; background: var(--cream); border-radius: 18px 18px 0 0; z-index: 41; transition: transform .28s cubic-bezier(.22,.8,.36,1); box-shadow: 0 -12px 40px rgba(40,23,17,.25); }
+  .sheet.open { transform: translate(-50%, 0); }
+  .sheet-handle { width: 44px; height: 4px; background: rgba(40,23,17,.25); border-radius: 4px; margin: 10px auto 4px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px 14px; border-bottom: 2px solid var(--ink); }
+  .sheet-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 35px; line-height: 1; }
+  .sheet-close { border: 1px solid var(--ink); background: transparent; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+  .sheet-items { padding: 4px 20px 30px; }
+  .proto-item { display: flex; align-items: baseline; gap: 8px; padding: 13px 0; border-bottom: 1px dotted rgba(40,23,17,.3); }
+  .proto-item:last-child { border-bottom: 0; }
+  .item-name { font-size: 14px; font-weight: 600; }
+  .item-lead { flex: 1; border-bottom: 1px dotted rgba(40,23,17,.28); min-width: 12px; }
+  .item-price { font-family: var(--cond); font-size: 16px; font-weight: 800; color: var(--teal); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .proto-item.is-sold-out .item-name, .proto-item.is-sold-out .item-price { color: #786a61; }
+  .sold-out { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #786a61; border: 1px solid rgba(40,23,17,.35); padding: 2px 5px; }
+
+  .events-view { position: fixed; inset: 0; background: var(--cream); z-index: 60; display: none; overflow-y: auto; }
+  .events-view.open { display: block; }
+  .events-inner { max-width: 480px; margin: 0 auto; padding: 18px 22px 60px; }
+  .events-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double var(--ink); padding-bottom: 14px; margin-bottom: 18px; }
+  .events-bar h2 { font-family: var(--serif); font-weight: 400; font-size: 38px; margin: 0; line-height: .9; }
+  .event-card { margin-bottom: 26px; border: 1px solid var(--line); background: var(--cream-2); padding: 12px; }
+  .event-card img { display: block; width: 100%; height: auto; object-fit: contain; border: 1px solid rgba(40,23,17,.3); }
+  .event-card-info { padding: 14px 2px 2px; }
+  .event-card-info h3 { font-family: var(--serif); font-weight: 400; font-size: 29px; line-height: .95; margin: 5px 0 6px; }
+  .event-card-info p { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(40,23,17,.78); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div>
+      <div class="small-caps">Pool palace · Nnewi</div>
+      <h1 class="venue" id="venue"></h1>
+    </div>
+    <div class="mast-issue">Menu<br>No. 01</div>
+    <div class="mast-meta"><span id="address"></span><span id="phone"></span></div>
+  </header>
+
+  <section class="section" aria-labelledby="flyerLabel">
+    <div class="label-row"><span class="label" id="flyerLabel">This week's poster</span></div>
+    <div class="poster-wall">
+      <img id="flyerImg" class="flyer-poster" alt="">
+      <div class="poster-pager">
+        <button id="prevFlyer">← Previous</button>
+        <span id="flyerCounter"></span>
+        <button id="nextFlyer">Next →</button>
+      </div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-when" id="eventWhen"></div>
+      <h2 id="eventTitle"></h2>
+      <p id="eventDesc"></p>
+      <button class="ticket-btn" id="openEvents">See all upcoming shows</button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sleevesLabel">
+    <div class="label-row"><span class="label" id="sleevesLabel">The record wall</span></div>
+    <div class="sleeves" id="sleeves" role="tablist" aria-label="Menu categories"></div>
+  </section>
+</div>
+
+<div class="sheet-backdrop" id="backdrop"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <h3 id="sheetTitle"></h3>
+    <button class="sheet-close" id="sheetClose" aria-label="Close category">×</button>
+  </div>
+  <div class="sheet-items" id="sheetItems"></div>
+</aside>
+
+<div class="events-view" id="eventsView" role="dialog" aria-modal="true" aria-labelledby="eventsTitle">
+  <div class="events-inner">
+    <div class="events-bar">
+      <h2 id="eventsTitle">Upcoming shows</h2>
+      <button class="sheet-close" id="closeEvents" aria-label="Close events">×</button>
+    </div>
+    <div id="eventsList"></div>
+  </div>
+</div>
+
+<script src="assets/menu-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const data = window.ICHIBAN;
+  const events = [...data.events].sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('venue').innerHTML = data.restaurant.name.charAt(0) + data.restaurant.name.slice(1, 4).toLowerCase() + '<em>' + data.restaurant.name.slice(4).toLowerCase() + '</em>';
+  document.getElementById('address').textContent = data.restaurant.address;
+  document.getElementById('phone').textContent = data.restaurant.phone;
+
+  let idx = 0;
+  function show(i) {
+    idx = (i + events.length) % events.length;
+    const e = events[idx];
+    document.getElementById('flyerImg').src = e.image;
+    document.getElementById('flyerImg').alt = e.title + ' flyer';
+    document.getElementById('flyerCounter').textContent = (idx + 1) + ' / ' + events.length;
+    document.getElementById('eventWhen').textContent = e.dateLabel + ' · ' + e.time;
+    document.getElementById('eventTitle').textContent = e.title;
+    document.getElementById('eventDesc').textContent = e.description;
+  }
+  document.getElementById('prevFlyer').addEventListener('click', () => show(idx - 1));
+  document.getElementById('nextFlyer').addEventListener('click', () => show(idx + 1));
+
+  const sleeves = document.getElementById('sleeves');
+  const sheet = document.getElementById('sheet');
+  const backdrop = document.getElementById('backdrop');
+  let active = data.categories[0].slug;
+  function closeSheet() { sheet.classList.remove('open'); backdrop.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+  function openCategory(slug) {
+    active = slug;
+    const cat = data.categories.find(c => c.slug === slug);
+    document.getElementById('sheetTitle').textContent = cat.name;
+    document.getElementById('sheetItems').innerHTML = cat.items.map(item => Proto.itemRow(item)).join('');
+    sheet.classList.add('open');
+    backdrop.classList.add('open');
+    sheet.setAttribute('aria-hidden', 'false');
+    renderSleeves();
+  }
+  function renderSleeves() {
+    sleeves.innerHTML = '';
+    data.categories.forEach(cat => {
+      const b = document.createElement('button');
+      b.className = 'sleeve';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
+      b.innerHTML = `<span class="art"><img src="${Proto.catImage(cat)}" alt="" loading="lazy"></span><span class="sleeve-name">${Proto.escape(cat.name)}</span><span class="sleeve-meta">${Proto.itemCount(cat)} items · tap to open</span>`;
+      b.addEventListener('click', () => openCategory(cat.slug));
+      sleeves.append(b);
+    });
+  }
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+
+  const eventsView = document.getElementById('eventsView');
+  document.getElementById('openEvents').addEventListener('click', () => {
+    document.getElementById('eventsList').innerHTML = events.map(e => `
+      <article class="event-card">
+        <img src="${e.image}" alt="${Proto.escape(e.title)} flyer">
+        <div class="event-card-info">
+          <div class="ticket-when">${Proto.escape(e.dateLabel)} · ${Proto.escape(e.time)}</div>
+          <h3>${Proto.escape(e.title)}</h3>
+          <p>${Proto.escape(e.description)}</p>
+        </div>
+      </article>`).join('');
+    eventsView.classList.add('open');
+  });
+  document.getElementById('closeEvents').addEventListener('click', () => eventsView.classList.remove('open'));
+
+  show(0);
+  renderSleeves();
+})();
+</script>
+</body>
+</html>

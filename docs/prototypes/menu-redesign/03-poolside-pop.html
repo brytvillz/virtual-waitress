@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>03 Poolside Pop — Ichiban menu prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --aqua: #0798ae;
+    --aqua-deep: #056b7d;
+    --coral: #ff6c5c;
+    --sun: #ffd05a;
+    --cream: #fff8e9;
+    --foam: #e6fbf7;
+    --ink: #10363d;
+    --body: 'Nunito', system-ui, sans-serif;
+    --display: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--aqua-deep); color: var(--ink); font-family: var(--body); }
+  button { font: inherit; color: inherit; }
+  .phone { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--cream); padding-bottom: 46px; overflow: hidden; }
+  .top { background:
+      radial-gradient(circle at 88% 12%, rgba(255,208,90,.95) 0 34px, transparent 35px),
+      radial-gradient(circle at 94% 25%, rgba(255,108,92,.6) 0 16px, transparent 17px),
+      linear-gradient(160deg, var(--aqua) 0%, #05b4b1 48%, var(--aqua-deep) 100%);
+    color: #fff; padding: 22px 22px 34px; position: relative; border-radius: 0 0 34px 34px; }
+  .top::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 18px;
+    background: radial-gradient(16px 16px at 16px 0, transparent 15px, var(--cream) 16px) 0 0 / 32px 18px repeat-x; }
+  .top .kicker { font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; opacity: .85; display: flex; justify-content: space-between; gap: 10px; }
+  .top h1 { font-family: var(--display); font-weight: 700; font-size: clamp(48px, 16vw, 68px); line-height: .92; letter-spacing: -.03em; margin: 20px 0 8px; }
+  .top .tag { font-size: 13px; font-weight: 600; opacity: .9; }
+  .top .venue-meta { margin-top: 13px; font-size: 11px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 14px; opacity: .92; }
+
+  .section { padding: 26px 20px 0; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; background: var(--sun); color: var(--ink); font-weight: 900; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; margin-bottom: 13px; }
+  .section h2 { font-family: var(--display); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -.02em; margin: 0 0 14px; }
+
+  .flyer-card { background: #fff; border-radius: 24px; padding: 10px 10px 0; box-shadow: 0 12px 28px rgba(16,54,61,.14); border: 1px solid rgba(16,54,61,.08); overflow: hidden; }
+  .flyer-card img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 16px; }
+  .flyer-card .info { padding: 15px 8px 17px; }
+  .flyer-date { color: var(--coral); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+  .flyer-title { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1; margin: 5px 0 7px; }
+  .flyer-desc { margin: 0 0 13px; font-size: 13px; line-height: 1.55; color: #416067; }
+  .pill-btn { border: 0; background: var(--aqua); color: #fff; border-radius: 999px; padding: 10px 15px; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .pill-btn:hover { background: var(--aqua-deep); }
+  .carousel-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 0 4px; }
+  .mini-btn { border: 2px solid var(--aqua); background: transparent; color: var(--aqua-deep); border-radius: 999px; padding: 5px 12px; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .mini-btn:hover { background: var(--foam); }
+  .counter { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #58767c; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cat-card { appearance: none; border: 2px solid transparent; background: #fff; border-radius: 20px; padding: 0; overflow: hidden; text-align: left; cursor: pointer; box-shadow: 0 5px 14px rgba(16,54,61,.09); transition: transform .16s, border-color .16s; }
+  .cat-card:hover { transform: translateY(-2px); }
+  .cat-card[aria-selected="true"] { border-color: var(--coral); }
+  .cat-card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .cat-body { padding: 10px 11px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cat-name { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1; }
+  .cat-pill { font-size: 9px; font-weight: 900; background: var(--foam); color: var(--aqua-deep); border-radius: 999px; padding: 4px 6px; white-space: nowrap; }
+  .cat-card[aria-selected="true"] .cat-pill { background: var(--coral); color: #fff; }
+
+  .menu-panel { margin-top: 16px; background: var(--aqua-deep); color: #fff; border-radius: 26px; padding: 20px 18px 12px; }
+  .menu-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.22); padding-bottom: 13px; margin-bottom: 4px; }
+  .menu-panel-head h3 { font-family: var(--display); font-weight: 700; font-size: 32px; margin: 0; line-height: 1; }
+  .menu-panel-head span { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sun); }
+  .proto-item { display: flex; align-items: baseline; gap: 8px; padding: 12px 0; border-bottom: 1px dotted rgba(255,255,255,.25); }
+  .proto-item:last-child { border-bottom: 0; }
+  .item-name { font-size: 14px; font-weight: 700; }
+  .item-lead { flex: 1; border-bottom: 1px dotted rgba(255,208,90,.55); min-width: 12px; }
+  .item-price { font-size: 13px; font-weight: 900; color: var(--sun); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .proto-item.is-sold-out .item-name, .proto-item.is-sold-out .item-price { color: #a9c7cb; }
+  .sold-out { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; border: 1px solid rgba(255,255,255,.35); padding: 2px 5px; border-radius: 999px; }
+
+  .events-view { position: fixed; inset: 0; z-index: 60; background: var(--foam); display: none; overflow-y: auto; }
+  .events-view.open { display: block; }
+  .events-inner { max-width: 480px; margin: 0 auto; padding: 22px 20px 60px; }
+  .events-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .events-top h2 { font-family: var(--display); font-weight: 700; font-size: 36px; margin: 0; line-height: 1; }
+  .round-close { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--aqua-deep); color: #fff; font-size: 22px; cursor: pointer; }
+  .event-full { background: #fff; border-radius: 22px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 8px 22px rgba(16,54,61,.12); }
+  .event-full img { display: block; width: 100%; height: auto; object-fit: contain; }
+  .event-full-info { padding: 16px; }
+  .event-full-info h3 { font-family: var(--display); font-weight: 700; font-size: 27px; line-height: 1; margin: 5px 0 7px; }
+  .event-full-info p { margin: 0; font-size: 13px; line-height: 1.55; color: #416067; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="top">
+    <div class="kicker"><span>Ichiban Pool Palace</span><span>Menu</span></div>
+    <h1 id="venue"></h1>
+    <div class="tag" id="tag"></div>
+    <div class="venue-meta"><span id="address"></span><span id="phone"></span></div>
+  </header>
+
+  <section class="section" aria-labelledby="eventsHeading">
+    <span class="eyebrow">The poolside calendar</span>
+    <h2 id="eventsHeading">Catch this next</h2>
+    <div class="flyer-card">
+      <img id="flyerImg" alt="">
+      <div class="info">
+        <div class="flyer-date" id="eventWhen"></div>
+        <div class="flyer-title" id="eventTitle"></div>
+        <p class="flyer-desc" id="eventDesc"></p>
+        <button class="pill-btn" id="openEvents">See all upcoming events</button>
+      </div>
+    </div>
+    <div class="carousel-controls">
+      <button class="mini-btn" id="prevFlyer">← Prev</button>
+      <span class="counter" id="counter"></span>
+      <button class="mini-btn" id="nextFlyer">Next →</button>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="catsHeading">
+    <span class="eyebrow">The menu board</span>
+    <h2 id="catsHeading">Pick a corner</h2>
+    <div class="cat-grid" id="catGrid" role="tablist" aria-label="Menu categories"></div>
+    <div class="menu-panel" id="menuPanel" aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="events-view" id="eventsView" role="dialog" aria-modal="true" aria-labelledby="eventsTitle">
+  <div class="events-inner">
+    <div class="events-top">
+      <h2 id="eventsTitle">What's on</h2>
+      <button class="round-close" id="closeEvents" aria-label="Close events">×</button>
+    </div>
+    <div id="eventsList"></div>
+  </div>
+</div>
+
+<script src="assets/menu-data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const data = window.ICHIBAN;
+  const events = [...data.events].sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('venue').textContent = data.restaurant.name;
+  document.getElementById('tag').textContent = data.restaurant.tagline + ' — pool, drinks, good people';
+  document.getElementById('address').textContent = data.restaurant.address;
+  document.getElementById('phone').textContent = data.restaurant.phone;
+
+  let idx = 0;
+  function show(i) {
+    idx = (i + events.length) % events.length;
+    const e = events[idx];
+    document.getElementById('flyerImg').src = e.image;
+    document.getElementById('flyerImg').alt = e.title + ' flyer';
+    document.getElementById('counter').textContent = (idx + 1) + ' of ' + events.length;
+    document.getElementById('eventWhen').textContent = e.dateLabel + ' · ' + e.time;
+    document.getElementById('eventTitle').textContent = e.title;
+    document.getElementById('eventDesc').textContent = e.description;
+  }
+  document.getElementById('prevFlyer').addEventListener('click', () => show(idx - 1));
+  document.getElementById('nextFlyer').addEventListener('click', () => show(idx + 1));
+
+  let active = data.categories[0].slug;
+  const grid = document.getElementById('catGrid');
+  const panel = document.getElementById('menuPanel');
+  function renderCats() {
+    grid.innerHTML = '';
+    data.categories.forEach(cat => {
+      const b = document.createElement('button');
+      b.className = 'cat-card';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', cat.slug === active ? 'true' : 'false');
+      b.innerHTML = `<img src="${Proto.catImage(cat)}" alt="" loading="lazy"><span class="cat-body"><span class="cat-name">${Proto.escape(cat.name)}</span><span class="cat-pill">${Proto.itemCount(cat)}</span></span>`;
+      b.addEventListener('click', () => { active = cat.slug; renderCats(); renderMenu(); });
+      grid.append(b);
+    });
+  }
+  function renderMenu() {
+    const cat = data.categories.find(c => c.slug === active);
+    panel.innerHTML = `<div class="menu-panel-head"><h3>${Proto.escape(cat.name)}</h3><span>${Proto.itemCount(cat)} items</span></div>` + cat.items.map(i => Proto.itemRow(i)).join('');
+  }
+
+  const eventsView = document.getElementById('eventsView');
+  document.getElementById('openEvents').addEventListener('click', () => {
+    document.getElementById('eventsList').innerHTML = events.map(e => `
+      <article class="event-full">
+        <img src="${e.image}" alt="${Proto.escape(e.title)} flyer">
+        <div class="event-full-info">
+          <div class="flyer-date">${Proto.escape(e.dateLabel)} · ${Proto.escape(e.time)}</div>
+          <h3>${Proto.escape(e.title)}</h3>
+          <p>${Proto.escape(e.description)}</p>
+        </div>
+      </article>`).join('');
+    eventsView.classList.add('open');
+  });
+  document.getElementById('closeEvents').addEventListener('click', () => eventsView.classList.remove('open'));
+
+  show(0);
+  renderCats();
+  renderMenu();
+})();
+</script>
+</body>
+</html>
