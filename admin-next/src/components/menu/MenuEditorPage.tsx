@@ -6,7 +6,7 @@ import { useRestaurant } from '@/components/DashboardShell';
 import CategoryModal from '@/components/menu/CategoryModal';
 import ItemModal from '@/components/menu/ItemModal';
 import type { Category, MenuItem } from '@/types/menu';
-import { resizeImage } from '@/lib/image';
+import { resizeImage, resizeSquareToWebP } from '@/lib/image';
 import { fmtNaira } from '@/lib/fmt';
 
 function slugify(name: string) {
@@ -218,14 +218,30 @@ export default function MenuPage() {
 
     if (data.file) {
       const resized = await resizeImage(data.file, 1200, 1200);
+      let thumb: File | null = null;
+      try {
+        thumb = await resizeSquareToWebP(data.file, 96, 0.72);
+      } catch {
+        thumb = null;
+      }
       const itemId = itemModal.item?.id ?? Date.now().toString();
       const path = `${restaurant.id}/${itemId}.jpg`;
       const { error: uploadError } = await supabase.storage.from('menu-images').upload(path, resized, { upsert: true, contentType: 'image/jpeg' });
       if (!uploadError) {
         payload.image_url = supabase.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
+        if (thumb) {
+          const thumbPath = `${restaurant.id}/${itemId}_thumb.webp`;
+          const { error: thumbError } = await supabase.storage.from('menu-images').upload(thumbPath, thumb, { upsert: true, contentType: 'image/webp' });
+          payload.thumbnail_url = thumbError
+            ? null
+            : supabase.storage.from('menu-images').getPublicUrl(thumbPath).data.publicUrl;
+        } else {
+          payload.thumbnail_url = null;
+        }
       }
     } else if (data.removeImage) {
       payload.image_url = null;
+      payload.thumbnail_url = null;
     }
 
     if (itemModal.item) {

@@ -16,6 +16,7 @@ export type MenuItem = {
   description: string;
   ada_message: string;
   image_url: string | null;
+  thumbnail_url: string | null;
   available: boolean;
   category_id: string;
   restaurant_id: string;

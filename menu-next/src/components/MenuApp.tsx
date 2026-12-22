@@ -11,7 +11,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 
 const DESIGNS = ['poolside-pop', 'vinyl-lounge', 'neon-marquee', 'after-hours-editorial', 'acid-brutalist'];
 
-interface MenuItem { id: string; name: string; price: number; description: string; available: boolean; image_url: string | null; }
+interface MenuItem { id: string; name: string; price: number; description: string; available: boolean; image_url: string | null; thumbnail_url: string | null; }
 interface MenuCategory { id: string; name: string; slug: string; image_url: string | null; sort_order: number; items: MenuItem[]; }
 interface HeroSlide {
   id: string; image_url: string; caption: string | null; title: string | null;
@@ -60,7 +60,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   const headRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const cacheKey = `vw_new_menu_cache_v1_${slug}`;
+    const cacheKey = `vw_new_menu_cache_v2_${slug}`;
     let cached: CachedMenu | null = null;
     try {
       const raw = localStorage.getItem(cacheKey);
@@ -102,6 +102,7 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
           id: i.id as string, name: i.name as string, price: Number(i.price ?? 0),
           description: (i.description as string) || '', available: i.available !== false,
           image_url: (i.image_url as string) || null,
+          thumbnail_url: (i.thumbnail_url as string) || null,
         })),
       })).filter(c => c.items.length > 0);
       setRestaurant(r);
@@ -220,6 +221,10 @@ export default function MenuApp({ slug, table }: { slug: string; table: string }
   function itemRow(item: MenuItem) {
     return (
       <div key={item.id} className={`nm-item ${item.available === false ? 'is-soldout' : ''}`}>
+        {item.thumbnail_url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="nm-item-thumb" src={item.thumbnail_url} alt="" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none'; }} />
+        )}
         <span className="nm-item-name">{item.name}</span>
         <span className="nm-item-lead" />
         <span className="nm-item-price">{item.price > 0 ? fmt(item.price) : ''}</span>
