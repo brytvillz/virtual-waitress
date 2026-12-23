@@ -28,6 +28,7 @@ export default function FlyersEventsPanel() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [existingImage, setExistingImage] = useState('');
+  const [pendingRemove, setPendingRemove] = useState<Slide | null>(null);
 
   const load = useCallback(async (rid: string) => {
     const supabase = createClient();
@@ -210,26 +211,51 @@ export default function FlyersEventsPanel() {
         ) : (
           <div className="flex flex-col gap-3">
             {slides.map((s, idx) => (
-              <div key={s.id} className="border border-[var(--ad-border)] rounded-xl p-3 flex gap-3">
-                <img src={s.image_url} alt="" className="w-14 h-20 rounded-lg object-contain bg-background shrink-0 border border-[var(--ad-border)]" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-foreground text-sm font-medium truncate">{s.title || s.caption || 'Untitled flyer'}</p>
-                  <p className="text-ad-muted text-xs mt-0.5">{s.event_date || 'No date'}{s.start_time ? ` · ${s.start_time}` : ''}{s.is_published === false ? ' · Hidden' : ''}</p>
-                  {s.description && <p className="text-ad-faint text-xs mt-1 line-clamp-2">{s.description}</p>}
-                </div>
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <div className="flex gap-1">
-                    <button type="button" onClick={() => move(s, -1)} disabled={idx === 0} className="px-2 py-1 text-xs text-ad-muted border border-[var(--ad-border)] rounded-lg disabled:opacity-30">↑</button>
-                    <button type="button" onClick={() => move(s, 1)} disabled={idx === slides.length - 1} className="px-2 py-1 text-xs text-ad-muted border border-[var(--ad-border)] rounded-lg disabled:opacity-30">↓</button>
+              <div key={s.id} className="border border-[var(--ad-border)] rounded-xl p-3 flex flex-col sm:flex-row gap-3">
+                <div className="flex gap-3 min-w-0 flex-1">
+                  <img src={s.image_url} alt="" className="w-14 h-20 rounded-lg object-contain bg-background shrink-0 border border-[var(--ad-border)]" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-foreground text-sm font-medium truncate">{s.title || s.caption || 'Untitled flyer'}</p>
+                    <p className="text-ad-muted text-xs mt-0.5">{s.event_date || 'No date'}{s.start_time ? ` · ${s.start_time}` : ''}{s.is_published === false ? ' · Hidden' : ''}</p>
+                    {s.description && <p className="text-ad-faint text-xs mt-1 line-clamp-2">{s.description}</p>}
                   </div>
-                  <button type="button" onClick={() => edit(s)} className="text-xs text-ad-muted hover:text-foreground">Edit</button>
-                  <button type="button" onClick={() => remove(s)} className="text-xs text-ad-urgent hover:underline">Remove</button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-stretch sm:shrink-0">
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => move(s, -1)} disabled={idx === 0} aria-label={`Move ${s.title || 'flyer'} up`} className="min-h-11 min-w-11 px-2 py-2 text-xs text-ad-muted border border-[var(--ad-border)] rounded-lg disabled:opacity-30 flex items-center justify-center">↑</button>
+                    <button type="button" onClick={() => move(s, 1)} disabled={idx === slides.length - 1} aria-label={`Move ${s.title || 'flyer'} down`} className="min-h-11 min-w-11 px-2 py-2 text-xs text-ad-muted border border-[var(--ad-border)] rounded-lg disabled:opacity-30 flex items-center justify-center">↓</button>
+                  </div>
+                  <button type="button" onClick={() => edit(s)} className="min-h-11 px-3 py-2 text-xs text-ad-muted border border-[var(--ad-border-hi)] rounded-lg hover:bg-[var(--ad-hover)] hover:text-foreground flex items-center justify-center">Edit</button>
+                  <button type="button" onClick={() => setPendingRemove(s)} className="min-h-11 px-3 py-2 text-xs text-ad-urgent border border-ad-urgent/30 rounded-lg hover:bg-ad-urgent/10 flex items-center justify-center">Remove</button>
                 </div>
               </div>
             ))}
           </div>
         )}
       </section>
+
+      {pendingRemove && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true" aria-label="Remove flyer">
+          <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6">
+            <h2 className="text-foreground text-lg font-semibold mb-2">Remove flyer?</h2>
+            <p className="text-ad-muted text-sm mb-5">
+              Remove “{pendingRemove.title || pendingRemove.caption || 'this flyer'}”? It will disappear from the customer menu. This cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button type="button" onClick={() => setPendingRemove(null)} className="flex-1 min-h-11 px-4 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] transition-colors">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { const s = pendingRemove; setPendingRemove(null); remove(s); }}
+                className="flex-1 min-h-11 px-4 rounded-xl border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-sm font-semibold hover:bg-ad-urgent/20 transition-colors"
+              >
+                Remove flyer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

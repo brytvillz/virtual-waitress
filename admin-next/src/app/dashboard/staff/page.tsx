@@ -602,13 +602,13 @@ export default function StaffPage() {
                     <div className="flex items-center gap-2 ml-auto">
                       <button
                         onClick={() => { setConfirmSuspend(member.id); setSuspendWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-ad-urgent/20 text-ad-urgent hover:bg-ad-urgent/10 transition-colors"
+                        className="min-h-11 px-3 py-2 rounded-lg text-xs font-medium border border-ad-urgent/20 text-ad-urgent hover:bg-ad-urgent/10 transition-colors flex items-center justify-center"
                       >
                         Suspend
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors"
+                        className="min-h-11 px-3 py-2 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors flex items-center justify-center"
                       >
                         Remove…
                       </button>
@@ -621,13 +621,13 @@ export default function StaffPage() {
                       <button
                         onClick={() => handleSuspend(member)}
                         disabled={!!suspending[member.id]}
-                        className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors"
+                        className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors min-h-11 flex items-center justify-center"
                       >
                         {suspending[member.id] ? 'Suspending…' : 'Yes, suspend'}
                       </button>
                       <button
                         onClick={() => setConfirmSuspend(null)}
-                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
+                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors min-h-11 flex items-center justify-center"
                       >
                         Cancel
                       </button>
@@ -638,13 +638,13 @@ export default function StaffPage() {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => { setConfirmReactivate(member.id); setReactivateWarning(null); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-ad-paid/30 text-ad-paid hover:bg-ad-paid/10 transition-colors"
+                        className="min-h-11 px-3 py-2 rounded-lg text-xs font-medium border border-ad-paid/30 text-ad-paid hover:bg-ad-paid/10 transition-colors flex items-center justify-center"
                       >
                         Reactivate…
                       </button>
                       <button
                         onClick={() => { setConfirmRemove(member.id); setRemoveWarning(null); checkRemoveEligibility(member.id); setDialogVenueId(restaurant?.id ?? null); }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors"
+                        className="min-h-11 px-3 py-2 rounded-lg text-xs font-medium border border-[var(--ad-border-hi)] text-ad-muted hover:text-ad-muted hover:bg-[var(--ad-hover)] transition-colors flex items-center justify-center"
                       >
                         Remove…
                       </button>
@@ -657,13 +657,13 @@ export default function StaffPage() {
                       <button
                         onClick={() => handleReactivate(member)}
                         disabled={!!reactivating[member.id]}
-                        className="border border-ad-paid/50 bg-ad-paid/10 text-ad-paid text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-paid/20 disabled:opacity-50 transition-colors"
+                        className="border border-ad-paid/50 bg-ad-paid/10 text-ad-paid text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-paid/20 disabled:opacity-50 transition-colors min-h-11 flex items-center justify-center"
                       >
                         {reactivating[member.id] ? 'Reactivating…' : 'Yes, reactivate'}
                       </button>
                       <button
                         onClick={() => setConfirmReactivate(null)}
-                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
+                        className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors min-h-11 flex items-center justify-center"
                       >
                         Cancel
                       </button>
@@ -685,13 +685,13 @@ export default function StaffPage() {
                           <button
                             onClick={() => handleRemove(member)}
                             disabled={!!removing[member.id]}
-                            className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors"
+                            className="border border-ad-urgent/50 bg-ad-urgent/10 text-ad-urgent text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-ad-urgent/20 disabled:opacity-50 transition-colors min-h-11 flex items-center justify-center"
                           >
                             {removing[member.id] ? 'Deleting…' : 'Yes, delete permanently'}
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
+                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors min-h-11 flex items-center justify-center"
                           >
                             Cancel
                           </button>
@@ -706,13 +706,13 @@ export default function StaffPage() {
                           <button
                             onClick={() => handleRemove(member)}
                             disabled={!!removing[member.id]}
-                            className="border border-amber-500/50 bg-amber-500/10 text-amber-400 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-amber-500/20 disabled:opacity-50 transition-colors"
+                            className="border border-amber-500/50 bg-amber-500/10 text-amber-400 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-amber-500/20 disabled:opacity-50 transition-colors min-h-11 flex items-center justify-center"
                           >
                             {removing[member.id] ? 'Removing…' : 'Yes, remove'}
                           </button>
                           <button
                             onClick={() => { setConfirmRemove(null); setRemoveEligibility(prev => { const n = { ...prev }; delete n[member.id]; return n; }); }}
-                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors"
+                            className="text-ad-muted text-xs px-2 py-1.5 rounded-lg hover:text-ad-muted-hi transition-colors min-h-11 flex items-center justify-center"
                           >
                             Cancel
                           </button>
