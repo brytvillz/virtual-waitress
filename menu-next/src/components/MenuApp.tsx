@@ -289,6 +289,42 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
         </header>
 
         <main className="nm-main">
+          <section className="nm-cats-section" aria-labelledby="nm-menu-title">
+            <div className="nm-section-head">
+              <span className="nm-kicker">The menu board</span>
+              <h2 id="nm-menu-title">Pick a corner</h2>
+            </div>
+            <div className="nm-cats" role="tablist" aria-label="Menu categories">
+              {categories.map((cat, i) => {
+                const active = activeCat === cat.id;
+                const minPrice = isPoolside ? (() => {
+                  const ps = cat.items.filter(it => it.price > 0).map(it => it.price);
+                  return ps.length ? Math.min(...ps) : null;
+                })() : null;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    className={`nm-cat${active ? ' is-active' : ''}`}
+                    style={{ ['--i' as string]: i }}
+                    aria-selected={active}
+                    role="tab"
+                    onClick={() => openCategory(cat.id)}
+                  >
+                    <span className="nm-cat-name">{cat.name}</span>
+                    {isPoolside && minPrice !== null && <span className="nm-cat-from">from {fmt(minPrice)}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {isInline && activeCategory && (
+              <div className={`nm-inline-panel${catOpen ? ' is-open' : ''}`} aria-live="polite">
+                <div className="nm-panel-head"><h3>{activeCategory.name}</h3></div>
+                {activeCategory.items.map(i => itemRow(i))}
+              </div>
+            )}
+          </section>
+
           {slides.length > 0 && currentSlide && (
             <section className="nm-events" aria-labelledby="nm-events-title">
               <div className="nm-section-head">
@@ -317,37 +353,6 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
               )}
             </section>
           )}
-
-          <section className="nm-cats-section" aria-labelledby="nm-menu-title">
-            <div className="nm-section-head">
-              <span className="nm-kicker">The menu board</span>
-              <h2 id="nm-menu-title">Pick a corner</h2>
-            </div>
-            <div className="nm-cats" role="tablist" aria-label="Menu categories">
-              {categories.map((cat, i) => {
-                const active = activeCat === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={`nm-cat${active ? ' is-active' : ''}`}
-                    style={{ ['--i' as string]: i }}
-                    aria-selected={active}
-                    role="tab"
-                    onClick={() => openCategory(cat.id)}
-                  >
-                    <span className="nm-cat-name">{cat.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {isInline && activeCategory && (
-              <div className={`nm-inline-panel${catOpen ? ' is-open' : ''}`} aria-live="polite">
-                <div className="nm-panel-head"><h3>{activeCategory.name}</h3></div>
-                {activeCategory.items.map(i => itemRow(i))}
-              </div>
-            )}
-          </section>
         </main>
 
         {(orderingEnabled || callEnabled) && (
