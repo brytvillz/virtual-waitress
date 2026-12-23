@@ -123,10 +123,26 @@ function fallbackTodayDate() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function playBeep() {
+// ── Shared AudioContext (one per tab, never closed) ───────────────────────────
+let sharedAudioCtx: AudioContext | null = null;
+
+function getAudioCtx(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const ctx = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
-    const osc = ctx.createOscillator();
+    if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+      sharedAudioCtx = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
+    }
+    return sharedAudioCtx;
+  } catch (e) { console.warn('[audio] context init failed', e); return null; }
+}
+
+function playBeep(alertSoundEnabled: boolean, onBlocked: () => void) {
+  if (!alertSoundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') { onBlocked(); return; }
+  try {
+    const osc  = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.frequency.value = 880;
     osc.connect(gain);
@@ -134,7 +150,7 @@ function playBeep() {
     gain.gain.setValueAtTime(0.12, ctx.currentTime);
     osc.start();
     osc.stop(ctx.currentTime + 0.15);
-  } catch { /* audio unavailable */ }
+  } catch (e) { console.warn('[audio] playBeep failed', e); }
 }
 
 function urlBase64ToUint8Array(b64: string) {
@@ -460,9 +476,11 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const othersRef  = useRef<Set<number>>(new Set());
   const rtRef      = useRef<ReturnType<typeof db.channel> | null>(null);
   const restaurantTimezoneRef = useRef<string>('Africa/Lagos');
+  const alertSoundEnabledRef  = useRef(true);
   type DayWindow = { starts_at: string; ends_at: string; assigned_date: string };
   const windowRef  = useRef<DayWindow | null>(null);
   const [dayWindow, setDayWindow] = useState<DayWindow | null>(null);
+  const [audioBlocked, setAudioBlocked] = useState(false);
 
   type ThemePref = 'system' | 'light' | 'dark';
   const [themePref, setThemePref] = useState<ThemePref>('system');
@@ -473,6 +491,24 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   useEffect(() => {
     const iv = setInterval(() => setTick(t => t + 1), 1000);
     return () => clearInterval(iv);
+  }, []);
+
+  // Resume the shared AudioContext on the first user gesture.
+  useEffect(() => {
+    function resume() {
+      const ctx = getAudioCtx();
+      if (ctx?.state === 'suspended') {
+        ctx.resume().then(() => setAudioBlocked(false)).catch(() => {});
+      } else {
+        setAudioBlocked(false);
+      }
+    }
+    window.addEventListener('pointerdown', resume, { once: true });
+    window.addEventListener('keydown',     resume, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('keydown',     resume);
+    };
   }, []);
 
   // Load acknowledged order IDs from localStorage before first fetchOrders runs
@@ -592,7 +628,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       o.status === 'ready' && !acknowledgedRef.current.has(o.id)
     );
     if (newReady.length > 0) {
-      playBeep();
+      playBeep(alertSoundEnabledRef.current, () => setAudioBlocked(true));
       newReady.forEach((o: any) => acknowledgedRef.current.add(o.id));
     }
   }
@@ -730,7 +766,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     rtRef.current = db.channel('waiter-' + rid)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders',
           filter: `restaurant_id=eq.${rid}` }, (payload) => {
-        playBeep();
+        playBeep(alertSoundEnabledRef.current, () => setAudioBlocked(true));
         addToast({ type: 'order', label: 'New order', body: orderLabel(payload.new as any) });
         fetchOrders(rid);
       })
@@ -740,7 +776,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           (payload.new as any).status === 'ready' &&
           (payload.old as any)?.status !== 'ready'
         ) {
-          playBeep();
+          playBeep(alertSoundEnabledRef.current, () => setAudioBlocked(true));
         }
         if (
           (payload.new as any).status === 'served' &&
@@ -752,7 +788,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       })
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'waiter_calls',
           filter: `restaurant_id=eq.${rid}` }, (payload) => {
-        playBeep();
+        playBeep(alertSoundEnabledRef.current, () => setAudioBlocked(true));
         addToast({ type: 'call', label: 'Waiter called', body: orderLabel({ table_number: (payload.new as any).table_number }) });
         fetchCalls(rid);
       })
@@ -806,10 +842,11 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   async function startDashboard(rid: string) {
     ridRef.current = rid;
     // Seed timezone before loadAssignments derives assigned_date from the window.
-    const { data: tzData } = await db.from('restaurants').select('timezone, name, allow_call_waiter').eq('id', rid).single();
+    const { data: tzData } = await db.from('restaurants').select('timezone, name, allow_call_waiter, alert_sound').eq('id', rid).single();
     if (tzData?.timezone) restaurantTimezoneRef.current = tzData.timezone;
     if (tzData?.name) setRestaurantName(tzData.name);
     if (tzData?.allow_call_waiter != null) setAllowCallWaiter(tzData.allow_call_waiter);
+    alertSoundEnabledRef.current = tzData?.alert_sound !== false;
     await loadAssignments(rid);
     await Promise.all([
       loadProfile(rid),
@@ -1323,6 +1360,24 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           </div>
         ))}
       </div>
+
+      {/* Sound-blocked banner */}
+      {audioBlocked && (
+        <button
+          className="w-audio-blocked-btn"
+          style={{ display: 'block', width: '100%', padding: '10px 16px', background: 'rgba(234,179,8,0.12)', border: '1px solid rgba(234,179,8,0.35)', borderRadius: 8, color: '#fbbf24', fontSize: 14, fontWeight: 600, textAlign: 'center', cursor: 'pointer', marginBottom: 8 }}
+          onClick={() => {
+            const ctx = getAudioCtx();
+            if (ctx?.state === 'suspended') {
+              ctx.resume().then(() => setAudioBlocked(false)).catch(() => {});
+            } else {
+              setAudioBlocked(false);
+            }
+          }}
+        >
+          Sound is off — tap here to enable alerts
+        </button>
+      )}
 
       {/* Business-day window error — blocks the UI; waiter must retry */}
       {windowError && (

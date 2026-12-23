@@ -84,10 +84,24 @@ interface DetailRow {
 }
 
 // ── Audio ─────────────────────────────────────────────────────────────────────
-function playChime() {
+let sharedAudioCtx: AudioContext | null = null;
+
+function getAudioCtx(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const AudioCtx = (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    const ctx = new (window.AudioContext ?? AudioCtx!)();
+    if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+      const W = window as typeof window & { webkitAudioContext?: typeof AudioContext };
+      sharedAudioCtx = new (window.AudioContext ?? W.webkitAudioContext!)();
+    }
+    return sharedAudioCtx;
+  } catch (e) { console.warn('[audio] context init failed', e); return null; }
+}
+
+function playChime(alertSoundEnabled: boolean) {
+  if (!alertSoundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx || ctx.state === 'suspended') return;
+  try {
     [880, 1100].forEach((freq, i) => {
       const osc  = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -102,7 +116,7 @@ function playChime() {
       osc.start(t);
       osc.stop(t + 0.55);
     });
-  } catch { /* audio unavailable */ }
+  } catch (e) { console.warn('[audio] playChime failed', e); }
 }
 
 // ── Utils ─────────────────────────────────────────────────────────────────────
@@ -305,9 +319,10 @@ export default function BarApp() {
   const [counterDetailLoading, setCounterDetailLoading] = useState(false);
   const [staffNames, setStaffNames]                     = useState<Record<string, string>>({});
 
-  const rtRef            = useRef<ReturnType<typeof db.channel> | null>(null);
-  const prevCountRef     = useRef(0);
-  const audioUnlockedRef = useRef(false);
+  const rtRef              = useRef<ReturnType<typeof db.channel> | null>(null);
+  const prevCountRef       = useRef(0);
+  const audioUnlockedRef   = useRef(false);
+  const alertSoundEnabledRef = useRef(true);
   const cleanupRef       = useRef<(() => void) | null>(null);
   const counterSavingRef = useRef(false);
   const undoTimerRef     = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -328,7 +343,7 @@ export default function BarApp() {
       if (!session) { setPhase('pair'); return; }
       const { data: device } = await db
         .from('devices')
-        .select('id, name, restaurant_id, revoked_at, station_type, restaurants(name, timezone)')
+        .select('id, name, restaurant_id, revoked_at, station_type, restaurants(name, timezone, alert_sound)')
         .eq('auth_user_id', session.user.id)
         .maybeSingle();
       if (!device || device.revoked_at) {
@@ -339,12 +354,13 @@ export default function BarApp() {
       setDeviceId(device.id);
       setRestaurantId(device.restaurant_id);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      setRestaurantName((device.restaurants as any)?.name ?? '');
+      const r0 = device.restaurants as any;
+      setRestaurantName(r0?.name ?? '');
       setDeviceName(device.name ?? '');
       setStationType(device.station_type ?? '');
       restaurantIdRef.current = device.restaurant_id;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      tzRef.current = (device.restaurants as any)?.timezone ?? '';
+      tzRef.current = r0?.timezone ?? '';
+      alertSoundEnabledRef.current = r0?.alert_sound !== false;
       await loadBusinessDay(device.restaurant_id);
       setPhase('live');
     })();
@@ -407,7 +423,7 @@ export default function BarApp() {
 
     if (enriched.length > prevCount) {
       if (audioUnlockedRef.current) {
-        playChime();
+        playChime(alertSoundEnabledRef.current);
       } else {
         setPendingChime(true);
       }
@@ -588,16 +604,18 @@ export default function BarApp() {
       if (newSess) {
         const { data: dev } = await db
           .from('devices')
-          .select('id, name, restaurant_id, station_type, restaurants(name)')
+          .select('id, name, restaurant_id, station_type, restaurants(name, alert_sound)')
           .eq('auth_user_id', newSess.user.id)
           .maybeSingle();
         if (dev) {
           setDeviceId(dev.id);
           setRestaurantId(dev.restaurant_id);
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          setRestaurantName((dev.restaurants as any)?.name ?? '');
+          const r1 = dev.restaurants as any;
+          setRestaurantName(r1?.name ?? '');
           setDeviceName(dev.name ?? '');
           setStationType(dev.station_type ?? '');
+          alertSoundEnabledRef.current = r1?.alert_sound !== false;
         }
       }
       setPhase('live');
@@ -611,8 +629,9 @@ export default function BarApp() {
   function unlockAudio() {
     audioUnlockedRef.current = true;
     setAudioUnlocked(true);
+    getAudioCtx()?.resume().catch(() => {});
     if (pendingChime) {
-      playChime();
+      playChime(alertSoundEnabledRef.current);
       setPendingChime(false);
     }
   }

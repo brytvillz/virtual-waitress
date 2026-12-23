@@ -93,18 +93,44 @@ function startOfToday() {
   return d.toISOString();
 }
 
-function playBeep() {
+// ── Shared AudioContext (one per tab, never closed) ───────────────────────────
+let sharedAudioCtx: AudioContext | null = null;
+
+function getAudioCtx(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   try {
-    const ctx = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = 660;
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.18);
-  } catch { /* audio unavailable */ }
+    if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+      sharedAudioCtx = new ((window as any).AudioContext || (window as any).webkitAudioContext)();
+    }
+    return sharedAudioCtx;
+  } catch (e) { console.warn('[audio] context init failed', e); return null; }
+}
+
+// Three ascending pulses at 880→1047→1319 Hz, square wave, gain 0.5.
+// Square wave harmonics cut through bar noise far better than a pure sine.
+// Ascending pattern reads as urgent; 0.84s total is long enough to register
+// while a waiter is moving across a noisy floor.
+function playBeep(alertSoundEnabled: boolean, onBlocked: () => void) {
+  if (!alertSoundEnabled) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') { onBlocked(); return; }
+  try {
+    [880, 1047, 1319].forEach((freq, i) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const t = ctx.currentTime + i * 0.28;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.5, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.start(t);
+      osc.stop(t + 0.22);
+    });
+  } catch (e) { console.warn('[audio] playBeep failed', e); }
 }
 
 const ORDER_SELECT = 'id, status, source, total, table_number, tab_id, tab_number, created_at, handled_by, ordered_by, is_paid, paid_at, paid_by, payment_method, is_test, test_marked_by, order_items(item_name, quantity, price)';
@@ -167,10 +193,30 @@ export default function OrdersPage() {
 
   const [completedOpen, setCompletedOpen] = useState(true);
   const [cancelledOpen, setCancelledOpen] = useState(true);
+  const [audioBlocked, setAudioBlocked]   = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setTick(n => n + 1), 60_000);
     return () => clearInterval(t);
+  }, []);
+
+  // Resume the shared AudioContext on the first user gesture so alerts
+  // can play without an explicit "tap to enable" step.
+  useEffect(() => {
+    function resume() {
+      const ctx = getAudioCtx();
+      if (ctx?.state === 'suspended') {
+        ctx.resume().then(() => setAudioBlocked(false)).catch(() => {});
+      } else {
+        setAudioBlocked(false);
+      }
+    }
+    window.addEventListener('pointerdown', resume, { once: true });
+    window.addEventListener('keydown',     resume, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', resume);
+      window.removeEventListener('keydown',     resume);
+    };
   }, []);
 
   const load = useCallback(async (restaurantId: string) => {
@@ -340,7 +386,7 @@ export default function OrdersPage() {
           (payload) => {
             const r = payload.new as CancellationRequest;
             if (r.status === 'pending') {
-              playBeep();
+              playBeep(restaurant?.alert_sound !== false, () => setAudioBlocked(true));
               setCancelReqs(prev => [...prev, r]);
             }
           }
@@ -627,6 +673,25 @@ export default function OrdersPage() {
 
   return (
     <div className="p-4 md:p-8 max-w-5xl mx-auto">
+
+      {/* Sound-blocked banner — appears if the browser suspended the AudioContext
+          before a user gesture. Tapping anywhere on the page resumes it, but this
+          gives a visible affordance if that hasn't happened yet. */}
+      {audioBlocked && (
+        <button
+          className="w-full mb-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-sm font-medium hover:bg-amber-500/20 transition-colors"
+          onClick={() => {
+            const ctx = getAudioCtx();
+            if (ctx?.state === 'suspended') {
+              ctx.resume().then(() => setAudioBlocked(false)).catch(() => {});
+            } else {
+              setAudioBlocked(false);
+            }
+          }}
+        >
+          Sound is off — tap here to enable alerts
+        </button>
+      )}
 
       {/* Header + view mode toggle */}
       <div className="flex items-center justify-between mb-6">
