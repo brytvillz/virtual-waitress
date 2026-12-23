@@ -297,10 +297,6 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
             <div className="nm-cats" role="tablist" aria-label="Menu categories">
               {categories.map((cat, i) => {
                 const active = activeCat === cat.id;
-                const minPrice = isPoolside ? (() => {
-                  const ps = cat.items.filter(it => it.price > 0).map(it => it.price);
-                  return ps.length ? Math.min(...ps) : null;
-                })() : null;
                 return (
                   <button
                     key={cat.id}
@@ -312,7 +308,6 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
                     onClick={() => openCategory(cat.id)}
                   >
                     <span className="nm-cat-name">{cat.name}</span>
-                    {isPoolside && minPrice !== null && <span className="nm-cat-from">from {fmt(minPrice)}</span>}
                   </button>
                 );
               })}

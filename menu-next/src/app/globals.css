@@ -5414,9 +5414,9 @@ body {
 
 .nm-item { display:flex; align-items:baseline; gap:8px; padding:12px 0; border-bottom:1px dotted var(--nm-line); animation:nmRow .32s both; }
 .nm-item:last-child { border-bottom:0; }
-.nm-item-name { font-size:14px; font-weight:700; }
+.nm-item-name { font-size:17px; font-weight:700; }
 .nm-item-lead { flex:1; border-bottom:1px dotted var(--nm-line); min-width:10px; }
-.nm-item-price { font-size:13px; font-weight:900; color:var(--nm-accent); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.nm-item-price { font-size:17px; font-weight:900; color:var(--nm-accent); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .nm-item.is-soldout .nm-item-name, .nm-item.is-soldout .nm-item-price { color:#7f9298; }
 .nm-soldout { font-size:9px; font-weight:800; text-transform:uppercase; border:1px solid currentColor; border-radius:999px; padding:2px 6px; color:#7f9298; }
 .nm-add-wrap { align-self:center; display:flex; }
@@ -5635,12 +5635,11 @@ body {
 .nm-item { align-items:baseline; }
 
 .nm-poolside-pop .nm-cats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.nm-poolside-pop .nm-cat { display:flex; flex-direction:column; justify-content:space-between; background:#fff; border:2px solid transparent; border-radius:20px; box-shadow:0 5px 14px rgba(16,54,61,.09); padding:20px 14px; min-height:86px; }
+.nm-poolside-pop .nm-cat { display:flex; align-items:center; background:#fff; border:2px solid transparent; border-radius:20px; box-shadow:0 5px 14px rgba(16,54,61,.09); padding:18px 14px; min-height:64px; }
 .nm-poolside-pop .nm-cat-name { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:22px; line-height:1.05; }
-.nm-poolside-pop .nm-cat-from { font-size:12px; font-weight:700; color:#0798ae; margin-top:6px; }
 .nm-poolside-pop .nm-cat.is-active { border-color:#ff6c5c; box-shadow:0 0 0 1px #ff6c5c,0 8px 18px rgba(255,108,92,.18); }
 .nm-poolside-pop .nm-cat.is-active .nm-cat-name { color:#ff6c5c; }
-.nm-poolside-pop .nm-cat.is-active .nm-cat-from { color:#ff6c5c; }
+.nm-poolside-pop .nm-item-price { color:#056b7d; }
 
 .nm-vinyl-lounge .nm-cats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .nm-vinyl-lounge .nm-cat { background:transparent; border:1px solid #281711; border-radius:0; box-shadow:4px 4px 0 rgba(40,23,17,.14); padding:18px 12px; min-height:78px; }
