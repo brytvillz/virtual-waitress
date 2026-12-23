@@ -97,24 +97,29 @@ function getAudioCtx(): AudioContext | null {
   } catch (e) { console.warn('[audio] context init failed', e); return null; }
 }
 
+// Three ascending pulses at 880→1047→1319 Hz, square wave, gain 0.35.
+// Square wave is rich in odd harmonics and cuts through the low-frequency mix of
+// a noisy bar. Gain 0.35 (not 0.5) — a square wave carries far more perceptual
+// energy than a sine at the same amplitude, so 0.35 is loud without buzzing.
+// 0.84 s total is long enough to be heard across a room.
 function playChime(alertSoundEnabled: boolean) {
   if (!alertSoundEnabled) return;
   const ctx = getAudioCtx();
   if (!ctx || ctx.state === 'suspended') return;
   try {
-    [880, 1100].forEach((freq, i) => {
+    [880, 1047, 1319].forEach((freq, i) => {
       const osc  = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
+      osc.type = 'square';
       osc.frequency.value = freq;
       osc.connect(gain);
       gain.connect(ctx.destination);
-      const t = ctx.currentTime + i * 0.12;
+      const t = ctx.currentTime + i * 0.28;
       gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+      gain.gain.linearRampToValueAtTime(0.35, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.start(t);
-      osc.stop(t + 0.55);
+      osc.stop(t + 0.22);
     });
   } catch (e) { console.warn('[audio] playChime failed', e); }
 }
@@ -627,12 +632,22 @@ export default function BarApp() {
   }
 
   function unlockAudio() {
-    audioUnlockedRef.current = true;
-    setAudioUnlocked(true);
-    getAudioCtx()?.resume().catch(() => {});
-    if (pendingChime) {
-      playChime(alertSoundEnabledRef.current);
-      setPendingChime(false);
+    const ctx = getAudioCtx();
+    const afterResume = () => {
+      // Set the ref first so loadOrders knows the context is live.
+      audioUnlockedRef.current = true;
+      // Only hide the button once we know the context is actually running.
+      // If resume() failed we never reach here — button stays visible to retry.
+      if (!ctx || ctx.state === 'running') setAudioUnlocked(true);
+      if (pendingChime) {
+        playChime(alertSoundEnabledRef.current);
+        setPendingChime(false);
+      }
+    };
+    if (ctx) {
+      ctx.resume().then(afterResume).catch(() => {});
+    } else {
+      afterResume();
     }
   }
 

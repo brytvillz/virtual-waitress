@@ -106,29 +106,29 @@ function getAudioCtx(): AudioContext | null {
   } catch (e) { console.warn('[audio] context init failed', e); return null; }
 }
 
-// Three ascending pulses at 880→1047→1319 Hz, square wave, gain 0.5.
-// Square wave harmonics cut through bar noise far better than a pure sine.
-// Ascending pattern reads as urgent; 0.84s total is long enough to register
-// while a waiter is moving across a noisy floor.
+// Two-tone notification at 660 + 880 Hz, sine wave, gain 0.2, 0.3 s each.
+// The dashboard is a laptop someone is already watching — audible is enough.
+// Sine wave, not square, so it doesn't startle. Gain 0.2 matches a typical
+// notification sound. Two descending tones give a soft "ding-dong" feel.
 function playBeep(alertSoundEnabled: boolean, onBlocked: () => void) {
   if (!alertSoundEnabled) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   if (ctx.state === 'suspended') { onBlocked(); return; }
   try {
-    [880, 1047, 1319].forEach((freq, i) => {
+    [880, 660].forEach((freq, i) => {
       const osc  = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'square';
+      osc.type = 'sine';
       osc.frequency.value = freq;
       osc.connect(gain);
       gain.connect(ctx.destination);
-      const t = ctx.currentTime + i * 0.28;
+      const t = ctx.currentTime + i * 0.2;
       gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.5, t + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      gain.gain.linearRampToValueAtTime(0.2, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
       osc.start(t);
-      osc.stop(t + 0.22);
+      osc.stop(t + 0.3);
     });
   } catch (e) { console.warn('[audio] playBeep failed', e); }
 }
