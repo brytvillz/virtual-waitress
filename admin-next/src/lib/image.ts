@@ -63,10 +63,15 @@ export function resizeImage(
   });
 }
 
-// Resize to WebP, scaling so the longest edge is at most maxLongEdge px.
-export function resizeToWebP(
+// Flyers display at most about 438px wide (main flyer 324-328px at 390px
+// viewport, 414-418px at 1440px; Upcoming events view up to ~438px at 1440px).
+// 880px gives roughly 2x for dense screens without storing a 1600px photo.
+export const FLYER_MAX_WIDTH = 880;
+
+// Resize a flyer to the menu's display width, preserving aspect ratio.
+export function resizeFlyerImage(
   file: File,
-  maxLongEdge = 1600,
+  maxWidth = FLYER_MAX_WIDTH,
   quality = 0.82,
 ): Promise<File> {
   return new Promise((resolve, reject) => {
@@ -74,7 +79,7 @@ export function resizeToWebP(
     const url = URL.createObjectURL(file);
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const scale = Math.min(1, maxLongEdge / img.naturalWidth, maxLongEdge / img.naturalHeight);
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
       const w = Math.round(img.naturalWidth * scale);
       const h = Math.round(img.naturalHeight * scale);
       const canvas = document.createElement('canvas');
@@ -83,8 +88,8 @@ export function resizeToWebP(
       canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
       encodeCanvas(canvas, quality).then(({ blob, format }) => {
         resolve(format === 'webp'
-          ? new File([blob], 'slide.webp', { type: 'image/webp' })
-          : new File([blob], 'slide.jpg', { type: 'image/jpeg' }));
+          ? new File([blob], 'flyer.webp', { type: 'image/webp' })
+          : new File([blob], 'flyer.jpg', { type: 'image/jpeg' }));
       }).catch(reject);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };

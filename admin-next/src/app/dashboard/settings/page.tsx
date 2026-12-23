@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useOwnedRestaurants } from '@/components/DashboardShell';
 import { setActiveRestaurant } from '@/app/dashboard/actions';
 import { SHOW_TABLES } from '@/lib/features';
-import { resizeToWebP } from '@/lib/image';
+import { resizeFlyerImage } from '@/lib/image';
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -537,7 +537,7 @@ export default function SettingsPage() {
     setUploadingSlide(true);
     setSlideError('');
     try {
-      const resized = await resizeToWebP(file, 1600, 0.82);
+      const resized = await resizeFlyerImage(file);
       const supabase = createClient();
       const fileId = crypto.randomUUID();
       const isWebp = resized.type === 'image/webp';

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
-import { resizeToWebP } from '@/lib/image';
+import { resizeFlyerImage } from '@/lib/image';
 
 type Slide = {
   id: string; image_url: string; caption: string | null; title: string | null;
@@ -63,7 +63,7 @@ export default function FlyersEventsPanel() {
       const supabase = createClient();
       let imageUrl = existingImage;
       if (file) {
-        const resized = await resizeToWebP(file, 1600, 0.82);
+        const resized = await resizeFlyerImage(file);
         const isWebp = resized.type === 'image/webp';
         const path = `venue/${restaurant.id}/${crypto.randomUUID()}.${isWebp ? 'webp' : 'jpg'}`;
         const contentType = isWebp ? 'image/webp' : 'image/jpeg';
