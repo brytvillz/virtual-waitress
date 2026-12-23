@@ -1,5 +1,36 @@
 // Canvas-based image utilities for upload preprocessing.
 
+type EncodedImage = { blob: Blob; format: 'webp' | 'jpeg' };
+
+// Try WebP first; if the browser cannot encode it (older Safari/WebKit either
+// returns null or silently hands back PNG), re-encode as JPEG so callers can
+// name and label the upload with the real format.
+function encodeCanvas(canvas: HTMLCanvasElement, quality: number): Promise<EncodedImage> {
+  return new Promise((resolve, reject) => {
+    const toJpeg = () => {
+      canvas.toBlob(
+        jpeg => {
+          if (!jpeg) { reject(new Error('resize failed')); return; }
+          resolve({ blob: jpeg, format: 'jpeg' });
+        },
+        'image/jpeg',
+        quality,
+      );
+    };
+    canvas.toBlob(
+      webp => {
+        if (webp && webp.type === 'image/webp') {
+          resolve({ blob: webp, format: 'webp' });
+          return;
+        }
+        toJpeg();
+      },
+      'image/webp',
+      quality,
+    );
+  });
+}
+
 export function resizeImage(
   file: File,
   maxW: number,
@@ -50,14 +81,11 @@ export function resizeToWebP(
       canvas.width = w;
       canvas.height = h;
       canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
-      canvas.toBlob(
-        blob => {
-          if (!blob) { reject(new Error('resize failed')); return; }
-          resolve(new File([blob], 'slide.webp', { type: 'image/webp' }));
-        },
-        'image/webp',
-        quality,
-      );
+      encodeCanvas(canvas, quality).then(({ blob, format }) => {
+        resolve(format === 'webp'
+          ? new File([blob], 'slide.webp', { type: 'image/webp' })
+          : new File([blob], 'slide.jpg', { type: 'image/jpeg' }));
+      }).catch(reject);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
     img.src = url;
@@ -83,14 +111,11 @@ export function resizeSquareToWebP(
       canvas.width = size;
       canvas.height = size;
       canvas.getContext('2d')!.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-      canvas.toBlob(
-        blob => {
-          if (!blob) { reject(new Error('thumbnail failed')); return; }
-          resolve(new File([blob], 'thumb.webp', { type: 'image/webp' }));
-        },
-        'image/webp',
-        quality,
-      );
+      encodeCanvas(canvas, quality).then(({ blob, format }) => {
+        resolve(format === 'webp'
+          ? new File([blob], 'thumb.webp', { type: 'image/webp' })
+          : new File([blob], 'thumb.jpg', { type: 'image/jpeg' }));
+      }).catch(reject);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
     img.src = url;

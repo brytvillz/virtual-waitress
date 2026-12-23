@@ -216,8 +216,10 @@ export default function MenuPage() {
       if (!uploadError) {
         payload.image_url = supabase.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
         if (thumb) {
-          const thumbPath = `${restaurant.id}/${itemId}_thumb.webp`;
-          const { error: thumbError } = await supabase.storage.from('menu-images').upload(thumbPath, thumb, { upsert: true, contentType: 'image/webp' });
+          const thumbIsWebp = thumb.type === 'image/webp';
+          const thumbPath = `${restaurant.id}/${itemId}_thumb.${thumbIsWebp ? 'webp' : 'jpg'}`;
+          const thumbContentType = thumbIsWebp ? 'image/webp' : 'image/jpeg';
+          const { error: thumbError } = await supabase.storage.from('menu-images').upload(thumbPath, thumb, { upsert: true, contentType: thumbContentType });
           payload.thumbnail_url = thumbError
             ? null
             : supabase.storage.from('menu-images').getPublicUrl(thumbPath).data.publicUrl;

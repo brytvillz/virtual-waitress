@@ -63,8 +63,10 @@ export default function FlyersEventsPanel() {
       let imageUrl = existingImage;
       if (file) {
         const resized = await resizeToWebP(file, 1600, 0.82);
-        const path = `venue/${restaurant.id}/${crypto.randomUUID()}.webp`;
-        const { error: upErr } = await supabase.storage.from('menu-images').upload(path, resized, { contentType: 'image/webp' });
+        const isWebp = resized.type === 'image/webp';
+        const path = `venue/${restaurant.id}/${crypto.randomUUID()}.${isWebp ? 'webp' : 'jpg'}`;
+        const contentType = isWebp ? 'image/webp' : 'image/jpeg';
+        const { error: upErr } = await supabase.storage.from('menu-images').upload(path, resized, { contentType });
         if (upErr) throw upErr;
         imageUrl = supabase.storage.from('menu-images').getPublicUrl(path).data.publicUrl;
       }

@@ -540,10 +540,12 @@ export default function SettingsPage() {
       const resized = await resizeToWebP(file, 1600, 0.82);
       const supabase = createClient();
       const fileId = crypto.randomUUID();
-      const path = `venue/${restaurant.id}/${fileId}.webp`;
+      const isWebp = resized.type === 'image/webp';
+      const path = `venue/${restaurant.id}/${fileId}.${isWebp ? 'webp' : 'jpg'}`;
+      const contentType = isWebp ? 'image/webp' : 'image/jpeg';
       const { error: uploadError } = await supabase.storage
         .from('menu-images')
-        .upload(path, resized, { contentType: 'image/webp' });
+        .upload(path, resized, { contentType });
       if (uploadError) throw uploadError;
       const { data: { publicUrl } } = supabase.storage.from('menu-images').getPublicUrl(path);
       const nextOrder = slides.reduce((m, s) => Math.max(m, s.sort_order), -1) + 1;
