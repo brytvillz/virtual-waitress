@@ -5581,7 +5581,7 @@ body {
 .nm-poolside-pop .nm-head.nm-hero[data-nm-has-photo="true"] { background:none; }
 .nm-poolside-pop .nm-head.nm-hero[data-nm-has-photo="true"]::before { display:none; }
 .nm-poolside-pop[data-nm-theme="dark"] .nm-head.nm-hero[data-nm-has-photo="true"] { background:none; }
-.nm-poolside-pop .nm-venue-shimmer { animation:nmGoldGlow 6s ease-in-out infinite; }
+.nm-poolside-pop .nm-venue-shimmer { animation:nmPaletteGlow 18s linear infinite; }
 .nm-poolside-pop .nm-main { padding:0; }
 .nm-poolside-pop .nm-events,
 .nm-poolside-pop .nm-cats-section { padding:26px 20px 0; margin:0; }
@@ -5623,9 +5623,15 @@ body {
 
 @keyframes nmWave { from { transform:translateX(0); } to { transform:translateX(-32px); } }
 @keyframes nmRipple { from { transform:scale(.8); opacity:.4; } to { transform:scale(1.35); opacity:0; } }
-@keyframes nmGoldGlow {
-  0%, 100% { color:#ffffff; text-shadow:0 0 18px rgba(255,208,90,.18); }
-  50% { color:#fff7dc; text-shadow:0 0 26px rgba(255,208,90,.55); }
+@keyframes nmPaletteGlow {
+  /* each colour gets 6 s: ease-in to peak, ease-out back to neutral */
+  0%     { color:#fff; text-shadow:0 0 20px rgba(7,152,174,.0),0 0 48px rgba(7,152,174,.0); animation-timing-function:ease-in; }
+  16.7%  { color:#e8f9fb; text-shadow:0 0 32px rgba(7,152,174,.78),0 0 56px rgba(7,152,174,.36); animation-timing-function:ease-out; }
+  33.3%  { color:#fff; text-shadow:0 0 20px rgba(255,108,92,.0),0 0 48px rgba(255,108,92,.0); animation-timing-function:ease-in; }
+  50%    { color:#fff1ef; text-shadow:0 0 32px rgba(255,108,92,.78),0 0 56px rgba(255,108,92,.36); animation-timing-function:ease-out; }
+  66.7%  { color:#fff; text-shadow:0 0 20px rgba(255,208,90,.0),0 0 48px rgba(255,208,90,.0); animation-timing-function:ease-in; }
+  83.3%  { color:#fffae8; text-shadow:0 0 32px rgba(255,208,90,.80),0 0 56px rgba(255,208,90,.38); animation-timing-function:ease-out; }
+  100%   { color:#fff; text-shadow:0 0 20px rgba(7,152,174,.0),0 0 48px rgba(7,152,174,.0); }
 }
 @keyframes nmSplashIn { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
 @keyframes headerIn { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
