@@ -5680,3 +5680,73 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .nm-backdrop,.nm-sheet,.nm-inline-panel,.nm-stage,.nm-stage-inner { transition:none !important; animation:none !important; }
 }
+
+/* ── poolside-pop: ghost-outline category cards, watermark, theme toggle ──── */
+
+/* Ghost outline cards — no fill, accent border, works in both light and dark */
+.nm-poolside-pop .nm-cat { background:transparent; border:2.5px solid var(--nm-accent); border-radius:16px; box-shadow:none; padding:15px; min-height:86px; align-items:center; justify-content:center; }
+.nm-poolside-pop .nm-cat-art { display:none; }
+.nm-poolside-pop .nm-cat-name { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:20px; line-height:1.1; text-align:center; color:var(--nm-text); }
+.nm-poolside-pop .nm-cat.is-active { border-color:var(--nm-accent2); box-shadow:none; }
+.nm-poolside-pop .nm-cat.is-active .nm-cat-name { color:var(--nm-accent2); }
+
+/* Venue-name watermark — sits behind the transparent cards */
+.nm-poolside-pop .nm-cats-section { position:relative; overflow:hidden; }
+.nm-poolside-pop .nm-cats { position:relative; z-index:1; }
+.nm-cat-watermark { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-42deg); font-family:'Fraunces',Georgia,serif; font-weight:900; font-size:185px; white-space:nowrap; color:var(--nm-accent); opacity:.055; pointer-events:none; user-select:none; z-index:0; line-height:1; aria-hidden:true; }
+
+/* Theme toggle button in the sticky hero header */
+.nm-theme-toggle { position:absolute; top:16px; right:16px; z-index:3; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.3); border-radius:50%; cursor:pointer; font-size:17px; color:#fff; touch-action:manipulation; flex-shrink:0; transition:background .18s,border-color .18s; }
+.nm-theme-toggle:active { background:rgba(255,255,255,.32); }
+
+/* ── poolside-pop dark mode ───────────────────────────────────────────────── */
+
+/* Token overrides — all --nm-* vars cascade to every child */
+.nm-poolside-pop[data-nm-theme="dark"] { --nm-bg:#101418; --nm-panel:#1a1f24; --nm-text:#F2F4F7; --nm-dim:#95A0AC; --nm-accent:#2FC4D8; --nm-accent2:#FF8A73; --nm-line:rgba(242,244,247,.14); }
+
+/* Header background — accent glow bubble preserved, linearised to dark */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-head.nm-hero { background:radial-gradient(circle at 88% 12%,rgba(47,196,216,.22) 0 34px,transparent 35px),linear-gradient(160deg,#1c2b30 0%,#101418 100%); }
+/* Wave scallop must match the page ground in dark */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-wave { background:radial-gradient(16px 16px at 16px 0,transparent 15px,#101418 16px) 0 0 / 32px 18px repeat-x; }
+
+/* Toggle button in dark */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-theme-toggle { background:rgba(47,196,216,.18); border-color:rgba(47,196,216,.4); }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-theme-toggle:active { background:rgba(47,196,216,.32); }
+
+/* Kicker pill */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-kicker { background:#2FC4D8; color:#101418; }
+
+/* Event block — hardcoded light colours in the original */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-event-main { background:#1a1f24; border-color:rgba(47,196,216,.2); box-shadow:0 12px 28px rgba(0,0,0,.4); }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-when { color:#FF8A73; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-event-info h3 { color:#F2F4F7; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-desc { color:#95A0AC; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-entry { color:#2FC4D8; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-btn { background:#2FC4D8; color:#101418; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-btn:hover { background:#26b0c3; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-pager button { border-color:#2FC4D8; color:#2FC4D8; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-pager span { color:#95A0AC; }
+
+/* All-events modal */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-events-view { background:#101418; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-events-inner { background:#1a1f24; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-events-top button { background:#2FC4D8; color:#101418; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-event-card { box-shadow:0 8px 22px rgba(0,0,0,.4); }
+
+/* Bottom sheet */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-sheet { background:#1a1f24; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-sheet-head { background:#1f252b; border-bottom-color:rgba(47,196,216,.3); }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-sheet-head h3 { color:#2FC4D8; }
+.nm-poolside-pop[data-nm-theme="dark"] .nm-sheet-head button { background:#2FC4D8; color:#101418; }
+
+/* Item price — poolside overrides the variable with a literal; re-assert for dark */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-item-price { color:#2FC4D8; }
+
+/* Backdrop */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-backdrop { background:rgba(0,0,0,.7); }
+
+/* Toast */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-toast { background:#1f252b; color:#F2F4F7; }
+
+/* Footer links */
+.nm-poolside-pop[data-nm-theme="dark"] .nm-foot a { color:#95A0AC; }

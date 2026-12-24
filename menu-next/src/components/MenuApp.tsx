@@ -58,6 +58,7 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
   const [toast, setToast] = useState('');
   const [heroSmall, setHeroSmall] = useState(false);
   const headRef = useRef<HTMLElement | null>(null);
+  const [colorMode, setColorMode] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     const cacheKey = `vw_new_menu_cache_v2_${slug}`;
@@ -164,6 +165,24 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
     };
   }, [isPoolside, heroSmall]);
 
+  // Read the customer's saved theme preference once on mount.
+  // Scoped to poolside-pop; storage key holds only "light" or "dark".
+  // Wrapped in try/catch — private-mode browsers throw on localStorage access.
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('vw_theme_pref');
+      if (saved === 'dark' || saved === 'light') setColorMode(saved);
+    } catch { /* ignore */ }
+  }, []);
+
+  function toggleColorMode() {
+    setColorMode(prev => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('vw_theme_pref', next); } catch { /* ignore */ }
+      return next;
+    });
+  }
+
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(''), 4000);
@@ -267,7 +286,7 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
   const isInline = theme === 'neon-marquee' || theme === 'after-hours-editorial';
 
   return (
-    <div className={`nm-root nm-${theme}`}>
+    <div className={`nm-root nm-${theme}`} data-nm-theme={isPoolside ? colorMode : undefined}>
       <div className="nm-page">
         <header ref={headRef} className={`nm-head${isPoolside ? ' nm-hero' : ''}${isPoolside && heroSmall ? ' is-small' : ''}`}>
           {isPoolside ? (
@@ -277,6 +296,14 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
               {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
               <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
               <div className="nm-wave" aria-hidden="true" />
+              <button
+                type="button"
+                className="nm-theme-toggle"
+                aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                onClick={toggleColorMode}
+              >
+                {colorMode === 'dark' ? '☀' : '☽'}
+              </button>
             </>
           ) : (
             <>
@@ -290,6 +317,9 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
 
         <main className="nm-main">
           <section className="nm-cats-section" aria-labelledby="nm-menu-title">
+            {isPoolside && (
+              <span className="nm-cat-watermark" aria-hidden="true">{restaurant.name}</span>
+            )}
             <div className="nm-section-head">
               <span className="nm-kicker">The menu board</span>
               <h2 id="nm-menu-title">Pick a corner</h2>
