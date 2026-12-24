@@ -291,19 +291,22 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
         <header ref={headRef} className={`nm-head${isPoolside ? ' nm-hero' : ''}${isPoolside && heroSmall ? ' is-small' : ''}`}>
           {isPoolside ? (
             <>
-              <div className="nm-eyebrow"><span>Menu</span></div>
+              <div className="nm-eyebrow"><span>The menu at</span></div>
               <h1 className="nm-venue nm-venue-shimmer">{restaurant.name}</h1>
               {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
               <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
+              <div className="nm-toggle-row">
+                <button
+                  type="button"
+                  className="nm-theme-toggle"
+                  aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  onClick={toggleColorMode}
+                >
+                  <span aria-hidden="true">{colorMode === 'dark' ? '☀' : '☽'}</span>
+                  <span>{colorMode === 'dark' ? 'Light' : 'Dark'}</span>
+                </button>
+              </div>
               <div className="nm-wave" aria-hidden="true" />
-              <button
-                type="button"
-                className="nm-theme-toggle"
-                aria-label={colorMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                onClick={toggleColorMode}
-              >
-                {colorMode === 'dark' ? '☀' : '☽'}
-              </button>
             </>
           ) : (
             <>
