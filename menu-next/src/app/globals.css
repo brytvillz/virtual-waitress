@@ -4752,6 +4752,7 @@ body {
 }
 
 .w-dest-newtab .w-dest-option-label { color: var(--w-green, #4caf50); }
+.w-dest-option:disabled { opacity: 0.42; cursor: default; }
 
 .w-dest-divider {
   font-size: 0.72rem;

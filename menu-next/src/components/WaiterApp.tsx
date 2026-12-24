@@ -979,7 +979,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   // ── New order / destination picker ───────────────────────────────────────────
 
   function openNewOrder() {
-    if (!SHOW_TABS) { proceedToMenu(null); return; }
     setDestPickerOpen(true);
   }
 
@@ -1436,12 +1435,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               <span className="w-dest-option-sub">No tab — pay per round</span>
             </button>
 
-            {SHOW_TABS && (
-              <button className="w-dest-option w-dest-newtab" onClick={openNewTabSheet}>
-                <span className="w-dest-option-label">+ New tab</span>
-                <span className="w-dest-option-sub">Open a tab for this group</span>
-              </button>
-            )}
+            <button className="w-dest-option w-dest-newtab" onClick={openNewTabSheet} disabled={!SHOW_TABS}>
+              <span className="w-dest-option-label">+ New tab</span>
+              <span className="w-dest-option-sub">
+                {SHOW_TABS ? 'Open a tab for this group' : 'Available soon'}
+              </span>
+            </button>
 
 
             <button className="w-dest-cancel" onClick={() => setDestPickerOpen(false)}>Cancel</button>
