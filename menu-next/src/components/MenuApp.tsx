@@ -61,6 +61,13 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
   const headRef = useRef<HTMLElement | null>(null);
   const [colorMode, setColorMode] = useState<'light' | 'dark'>('light');
 
+  // Register the service worker so customers get an offline page instead of a blank screen.
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
   useEffect(() => {
     const cacheKey = `vw_new_menu_cache_v2_${slug}`;
     let cached: CachedMenu | null = null;
