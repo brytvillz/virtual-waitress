@@ -1975,14 +1975,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
                           {elapsedStr(order.created_at, nowMs)}
                         </span>
                       </div>
-                      <div className="w-actions">
-                        <button
-                          className="w-action-btn primary"
-                          onClick={() => updateOrderStatus(order.id, 'served')}
-                        >
-                          Mark served
-                        </button>
-                      </div>
+                      {isReady && (
+                        <div className="w-actions">
+                          <button
+                            className="w-action-btn primary"
+                            onClick={() => updateOrderStatus(order.id, 'served')}
+                          >
+                            Mark served
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
