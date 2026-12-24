@@ -11,7 +11,7 @@
 - Login page: if Supabase returns "Email not confirmed", send a fresh 8-digit code and show the code screen instead of an error
 - Must be done AFTER custom SMTP (Resend) is live — the built-in mailer's 3 emails/hour cap makes this unreliable at any real signup volume
 
-## Admin panel restructure (agreed 30 Sept)
+## Admin panel restructure
 
 Two governing principles:
 
@@ -53,19 +53,23 @@ page and table assignment must disappear from the admin navigation entirely.
 
 ## Known gaps — plan before fixing
 
+- **No staging environment and no staging waiter login.** Every change deploys directly to production. There is no staging Supabase project, no staging Vercel environment, and no staging access code for the waiter login. A production incident caused by this is the reason this entry exists. Plan: a staging Supabase project, a staging Vercel branch pointed at it, and a staging access code that only reaches the staging board.
+
+- **No way for an owner to create a manager account from the dashboard.** `staff.role` supports `'waiter'` and `'manager'`. Manager accounts get elevated access: `can_manage_restaurant_images()`, the admin dashboard staff page, and other functions recognise the role. But the `create-waiter` edge function hardcodes `role: 'waiter'`, and the admin staff page shows existing managers with no "Add manager" form or button. Creating a manager today requires a direct database insert.
+
 - **Pro plan expiry drops owner straight to view-only with no warning.** The 2-day grace period and the trial-warning countdown both run off `trial_ends_at`, which is already expired by the time a paid plan runs out. The fix is a second countdown banner driven by `plan_expires_at` — same logic as the `trial-warning` branch in `getTrialStatus`, checking `(plan_expires_at - now) ≤ 7 days`. Pilot codes will use `duration_days = null` (no expiry) so no pilot venue hits this wall.
+
+- **No warning to the owner when the last active flyer expires.** The customer-facing events section is driven by `hero_slides.show_until` (a date column; NULL means permanent). Whether a slide is live is decided by `hero_slide_is_live(restaurant_id, show_until)`, which compares `show_until` against `order_business_day()` — not the calendar date — so a slide stays visible through the whole of its last day and through the early hours after midnight (a bar's business day begins at 06:00). When all slides pass their `show_until` date, the events section disappears from the customer menu without alerting the owner. The owner's own RLS policy deliberately shows them expired slides, which is why the owner cannot tell from the dashboard that customers have stopped seeing the events section. The fix is a banner in the admin dashboard driven by a query on `hero_slides.show_until`, shown when no active slides remain.
 
 ---
 
 ## Known and accepted
 
-- **`menu-images` write policies are not scoped to the caller's own restaurant.** The INSERT, UPDATE, and DELETE policies on `storage.objects` for the `menu-images` bucket check only `bucket_id = 'menu-images'`. They do not verify that the caller owns or works at the venue whose images they are touching. Any authenticated user on the platform — owner, waiter, or device — can upload to this bucket, and can update or delete any object in it, including another venue's menu photographs. Reads being public is expected. Writes being unscoped is not. Delete is the worse half: a waiter at one venue could remove another venue's images, and nothing in the current policies would attribute it. Must be scoped (e.g. `(storage.foldername(name))[1]` tied to `restaurant_id`) before any venue that is not mine goes live.
-
 - **"Anyone can view menu items" (menu_items, role: public, qual: true).** Any anonymous caller — including unauthenticated browsers and paired devices — can SELECT all rows from `menu_items`, including names, prices, and photos, for every venue on the platform. This is intentional: the customer-facing menu screen runs anonymously, and a menu is a public document. No changes planned.
 
-- **`menu_item_id` FK accepts cross-venue items (order_items, fk to menu_items).** The `menu_item_id` column is a plain FK to `menu_items(id)` with no restaurant-level scope check. A client that sends a `menu_item_id` belonging to a different venue will have it accepted by the database. After the BarApp menu filter fix the interface will never offer a cross-venue item, but the database would still accept one sent directly. No constraint built tonight. Needs a CHECK or trigger before any venue that is not mine goes live.
+- **Tabs section is muted behind `SHOW_TABS = false` in WaiterApp.tsx.** The underlying data model is complete: tabs, `tab_id` on orders, running totals, and the Served and Shift screens all handle tab orders correctly. The UI is hidden because the design for two groups sharing one physical table, and for splitting the bill between them, has not been settled. To re-enable: flip `SHOW_TABS = true`. The muted button renders as `disabled` with "Available soon" subtext so customers are not confused.
 
-- **PRE-PILOT BLOCKER — Order board is open to flooding. Any caller with a venue's menu URL can insert orders with items onto that venue's board, as fast as the API allows, with no account, no verification, and no limit. Nothing in RLS, no trigger, and no application code prevents or limits this. The `anon_insert_orders` policy requires only that `customer_ordering_enabled = true`, which is true for every live venue by definition. Migration 037 closed nothing for enabled venues; the trigger (`trg_customer_ordering_gate`, migration 023) only gates disabled venues and does not apply here. The bar screen is the product's enforcement point. A board that can be flooded is a product failure, not only a security one: a waiter managing 40 real orders and 400 fake ones cannot work. This must be closed before any venue that is not mine goes live. Design the throttle deliberately — do not bolt it on.**
+- **Served section "Mark paid" has no explicit status gate.** The button's safety relies entirely on `fetchServed` returning only `served` orders, not on a status check at render time. This is not a live bug, but it is an implicit dependency: unlike the Order section's "Mark served" (gated on `isReady`), the Served button would fire on any order status that ever appeared in that list. Acceptable for now; note it if the query ever changes.
 
 ---
 
@@ -77,11 +81,8 @@ Staff suspension has no history. Reactivating clears `suspended_at`, so only the
 
 - **Junk-dismissal reason convention for cancel_order.** The admin dashboard already calls `cancel_order(order_id, reason)`, which records the cancellation in `order_history` with `changed_by` and the reason. Once the close-of-night screen exists, it should show dismissals (flood junk cleared by owner or manager) on their own line, separate from legitimate cancellations. A simple convention: agree on a reserved reason string (e.g. `'__dismiss__'`) so the report can count them without a schema change. Do not build this now — wait until the report screen is designed.
 
-## Service worker
-
-- **`sw.js` fetch handler has no `.catch()`.** The handler in `public/sw.js` is `caches.match(req).then(cached => cached || fetch(req))` with no `.catch()`. If a same-origin resource is not in the cache and the network is down, `fetch` rejects, the `FetchEvent` rejects, and the browser shows a generic network error page — not a cached fallback or a readable error. This happens in any bar with intermittent wifi. The customer currently sees whatever the browser renders for a failed FetchEvent (typically a "No internet" error page). Fix by adding `.catch(() => caches.match('/offline.html'))` or equivalent, and ensuring an offline fallback page is pre-cached in the `install` handler.
-
 ## Customer menu — plan before changing
 
+- **Menu renders nothing when JavaScript is disabled or the bundle fails to load.** The customer menu is a client-rendered app that fetches from Supabase in the browser. A customer whose browser has JavaScript blocked or whose connection drops the JS bundle sees a blank page, not a menu. This is an architectural gap: the menu needs server rendering or at minimum a meaningful `<noscript>` fallback, because the menu is the product's only customer-facing screen.
 - Item descriptions don't show. Ichiban CSV has no description column, so likely no bug; decide whether descriptions are needed.
 - Past bug: +/- buttons didn't work on first tap, and the pop-up appeared before any item was added. Design the button and pop-up behaviour properly before touching this code.
