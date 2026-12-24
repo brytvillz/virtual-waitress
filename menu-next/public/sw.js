@@ -1,8 +1,8 @@
 // Virtual Waitress — Service Worker
-// Navigation pages:  network-first — customers always get current code when online.
-// Everything else:   cache-first   — static assets are fast from cache.
+// Navigation pages:  network-first with 3 s fallback when a cached page exists.
+// Everything else:   cache-first — static assets are fast from cache.
 
-const CACHE = 'vw-v70';
+const CACHE = 'vw-v71';
 // Files precached on install. Each earns its place:
 //   '/manifest.json' — PWA install prompt and home-screen icon (500 bytes)
 //   '/icons/icon.svg'— referenced directly in the push handler below (310 bytes)
@@ -42,36 +42,55 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin || e.request.method !== 'GET') return;
 
   if (e.request.mode === 'navigate') {
-    // Network-first for page navigations: always try the live server so
-    // returning customers get current code, not whatever was cached.
-    // On network failure, fall back to the last-cached page, then offline.html.
-    // Strip cache-control before storing: Next.js sends no-store, which the
-    // Cache API spec rejects outright.
+    // Start the network request immediately — it always runs regardless of what we
+    // end up serving. On success, the response is stored in cache so the next load
+    // is current. Strip cache-control before storing: Next.js sends no-store, which
+    // the Cache API spec rejects outright.
+    const networkFetch = fetch(e.request).then(response => {
+      if (response.ok) {
+        const toCache = response.clone();
+        caches.open(CACHE).then(c => {
+          const headers = new Headers(toCache.headers);
+          headers.delete('cache-control');
+          headers.delete('pragma');
+          return c.put(e.request, new Response(toCache.body, {
+            status: toCache.status,
+            statusText: toCache.statusText,
+            headers
+          }));
+        }).catch(() => {});
+      }
+      return response;
+    });
+
+    // Keep the SW alive until the background network fetch (and its cache update)
+    // finishes, even when the 3 s timer returns the cached page first.
+    e.waitUntil(networkFetch.catch(() => {}));
+
     e.respondWith(
-      fetch(e.request)
-        .then(response => {
-          if (response.ok) {
-            const toCache = response.clone();
-            caches.open(CACHE).then(c => {
-              const headers = new Headers(toCache.headers);
-              headers.delete('cache-control');
-              headers.delete('pragma');
-              return c.put(e.request, new Response(toCache.body, {
-                status: toCache.status,
-                statusText: toCache.statusText,
-                headers
-              }));
-            }).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() =>
-          caches.match(e.request).then(cached =>
-            cached ||
-            caches.match('/offline.html').then(r => r || new Response('Offline', { status: 503 }))
-          )
-        )
+      caches.match(e.request).then(cached => {
+        if (cached) {
+          // Race the network against a 3 s timer. Whichever resolves first is
+          // served to the customer. The network request keeps running in the
+          // background (via e.waitUntil above) and still updates the cache.
+          //
+          // safeFetch resolves to null instead of rejecting, so a network failure
+          // before the timer fires also falls back to the cached page without an
+          // unhandled rejection.
+          const safeFetch = networkFetch.catch(() => null);
+          const timer = new Promise(resolve => setTimeout(() => resolve(null), 3000));
+          return Promise.race([safeFetch, timer]).then(result => result || cached);
+        }
+
+        // No cached page: a first-time visitor who has signal should wait for the
+        // real menu, not see offline.html just because the network is slow. Only
+        // fall back when the network actually fails (rejects), not when it is slow.
+        return networkFetch.catch(() =>
+          caches.match('/offline.html').then(r => r || new Response('Offline', { status: 503 }))
+        );
+      })
     );
+
     return;
   }
 
