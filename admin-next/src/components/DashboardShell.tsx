@@ -23,6 +23,9 @@ function getTrialStatus(r: NonNullable<Restaurant>) {
   const isPro = r.plan === 'pro' && r.plan_status === 'active' && (!planExpiry || planExpiry > now);
   if (isPro) return { type: 'pro' as const, daysLeft: 0 };
 
+  // No trial end and no plan expiry: permanent free access — nothing to show.
+  if (!r.trial_ends_at && !r.plan_expires_at) return { type: 'permanent' as const, daysLeft: 0 };
+
   const trialEnd = r.trial_ends_at ? new Date(r.trial_ends_at) : null;
   if (trialEnd && trialEnd > now) {
     const daysLeft = Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
@@ -228,15 +231,15 @@ export default function DashboardShell({
                 {restaurant?.name ?? 'Virtual Waitress'}
               </p>
             )}
-            <p className="text-ad-faint text-[12px] font-medium capitalize">
-              {trialStatus?.type === 'pro'
-                ? 'Pro plan'
-                : (trialStatus?.type === 'trial-early' || trialStatus?.type === 'trial-warning')
-                ? `Trial — ${trialStatus.daysLeft}d left`
-                : (trialStatus?.type === 'expired-grace' || trialStatus?.type === 'locked')
-                ? 'Trial ended'
-                : 'Trial'}
-            </p>
+            {trialStatus && trialStatus.type !== 'permanent' && (
+              <p className="text-ad-faint text-[12px] font-medium capitalize">
+                {trialStatus.type === 'pro'
+                  ? 'Pro plan'
+                  : (trialStatus.type === 'trial-early' || trialStatus.type === 'trial-warning')
+                  ? `Trial — ${trialStatus.daysLeft}d left`
+                  : 'Trial ended'}
+              </p>
+            )}
           </div>
         </div>
         {/* Close button — mobile only */}

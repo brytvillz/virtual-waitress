@@ -165,7 +165,12 @@ Deno.serve(async (req) => {
       ? new Date(Date.now() + promoRow.duration_days * 86400000).toISOString()
       : null;
 
-    const trialEndsAt = new Date(Date.now() + 14 * 86400000).toISOString();
+    // Only set a trial expiry for limited-duration access codes; permanent codes
+    // (duration_days null) leave trial_ends_at null so the venue is treated as
+    // having permanent access.
+    const trialEndsAt = promoRow?.duration_days
+      ? new Date(Date.now() + 14 * 86400000).toISOString()
+      : null;
 
     const restaurantRow: Record<string, unknown> = {
       name: restaurant_name.trim(),
