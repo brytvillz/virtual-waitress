@@ -26,6 +26,13 @@ function getTrialStatus(r: NonNullable<Restaurant>) {
   // No trial end and no plan expiry: permanent free access — nothing to show.
   if (!r.trial_ends_at && !r.plan_expires_at) return { type: 'permanent' as const, daysLeft: 0 };
 
+  // plan_expires_at set and lapsed, no trial: a paying venue whose plan ran out.
+  // Shows nothing today (same as permanent) but kept as a distinct type so future
+  // plan-gating code can tell a lapsed payer from a permanently free venue.
+  if (!r.trial_ends_at && planExpiry && planExpiry <= now) {
+    return { type: 'plan-expired' as const, daysLeft: 0 };
+  }
+
   const trialEnd = r.trial_ends_at ? new Date(r.trial_ends_at) : null;
   if (trialEnd && trialEnd > now) {
     const daysLeft = Math.ceil((trialEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
@@ -231,7 +238,7 @@ export default function DashboardShell({
                 {restaurant?.name ?? 'Virtual Waitress'}
               </p>
             )}
-            {trialStatus && trialStatus.type !== 'permanent' && (
+            {trialStatus && trialStatus.type !== 'permanent' && trialStatus.type !== 'plan-expired' && (
               <p className="text-ad-faint text-[12px] font-medium capitalize">
                 {trialStatus.type === 'pro'
                   ? 'Pro plan'
