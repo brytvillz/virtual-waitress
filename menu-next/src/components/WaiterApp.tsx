@@ -1894,7 +1894,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           className={`w-tab${activeTab === 'shift' ? ' active' : ''}`}
           onClick={() => handleTabChange('shift')}
         >
-          My shift
+          Shift
         </button>
       </nav>
 

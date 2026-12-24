@@ -3045,11 +3045,9 @@ body {
 .w-tabs {
   display: flex;
   border-bottom: 1px solid var(--w-border);
-  padding: 0 20px;
+  padding: 0 4px;
   background: var(--w-bar);
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -3058,17 +3056,16 @@ body {
 .w-tab {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   flex-shrink: 0;
-  scroll-snap-align: start;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--w-muted);
-  font-size: 0.9375rem;
+  font-size: 0.84rem;
   font-weight: 600;
   font-family: var(--w-font);
-  padding: 13px 14px;
+  padding: 12px 8px;
   min-height: 2.75rem;
   cursor: pointer;
   transition: color 0.15s;
@@ -4839,7 +4836,7 @@ body {
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1;
-  margin-left: 5px;
+  margin-left: 3px;
   vertical-align: middle;
 }
 
