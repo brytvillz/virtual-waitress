@@ -1,7 +1,8 @@
 // Virtual Waitress — Service Worker
-// Caches all assets so the menu works even with poor network (common in restaurants)
+// Navigation pages:  network-first — customers always get current code when online.
+// Everything else:   cache-first   — static assets are fast from cache.
 
-const CACHE = 'vw-v69';
+const CACHE = 'vw-v70';
 // Files precached on install. Each earns its place:
 //   '/manifest.json' — PWA install prompt and home-screen icon (500 bytes)
 //   '/icons/icon.svg'— referenced directly in the push handler below (310 bytes)
@@ -9,7 +10,7 @@ const CACHE = 'vw-v69';
 //
 // '/' is intentionally absent: the root route redirects to the marketing site,
 // so cache.addAll(['/', ...]) would reject the entire install step.
-// Menu pages (/slug/table) are cached dynamically as they are visited.
+// Menu pages (/slug/table) are cached dynamically when fetched from the network.
 const ASSETS = [
   '/manifest.json',
   '/icons/icon.svg',
@@ -34,24 +35,22 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Fetch: serve from cache first, fall back to network —
-// but only for our own static assets. Supabase calls (API + Realtime) must
-// always go live, never be cached, or the dashboard/orders would go stale.
-// Navigation responses are stored in cache when fetched so returning visitors
-// see the last-known menu even with no signal.
+// Fetch: different strategies by request type.
+// Supabase calls are excluded entirely because their origin differs from ours.
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin || e.request.method !== 'GET') return;
 
-  e.respondWith(
-    caches.match(e.request)
-      .then(cached => {
-        if (cached) return cached;
-        return fetch(e.request).then(response => {
-          // Cache page navigations so returning visitors are served offline.
-          // Strip cache-control before storing: the server may send no-store
-          // (Next.js does in dev) which the Cache API spec rejects outright.
-          if (e.request.mode === 'navigate' && response.ok) {
+  if (e.request.mode === 'navigate') {
+    // Network-first for page navigations: always try the live server so
+    // returning customers get current code, not whatever was cached.
+    // On network failure, fall back to the last-cached page, then offline.html.
+    // Strip cache-control before storing: Next.js sends no-store, which the
+    // Cache API spec rejects outright.
+    e.respondWith(
+      fetch(e.request)
+        .then(response => {
+          if (response.ok) {
             const toCache = response.clone();
             caches.open(CACHE).then(c => {
               const headers = new Headers(toCache.headers);
@@ -65,17 +64,26 @@ self.addEventListener('fetch', e => {
             }).catch(() => {});
           }
           return response;
-        });
+        })
+        .catch(() =>
+          caches.match(e.request).then(cached =>
+            cached ||
+            caches.match('/offline.html').then(r => r || new Response('Offline', { status: 503 }))
+          )
+        )
+    );
+    return;
+  }
+
+  // Cache-first for everything else (fonts, icons, manifest).
+  // These assets never change between deploys; the speed is worth having.
+  e.respondWith(
+    caches.match(e.request)
+      .then(cached => {
+        if (cached) return cached;
+        return fetch(e.request);
       })
-      .catch(() => {
-        // For page navigations with no cached copy, show the offline page.
-        // For images, fonts and other sub-resources, return a plain 503 —
-        // an HTML page where an image was expected causes its own problems.
-        if (e.request.mode === 'navigate') {
-          return caches.match('/offline.html').then(r => r || new Response('Offline', { status: 503 }));
-        }
-        return new Response('', { status: 503, statusText: 'Offline' });
-      })
+      .catch(() => new Response('', { status: 503, statusText: 'Offline' }))
   );
 });
 
