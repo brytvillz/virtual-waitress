@@ -4752,7 +4752,9 @@ body {
 }
 
 .w-dest-newtab .w-dest-option-label { color: var(--w-green, #4caf50); }
-.w-dest-option:disabled { opacity: 0.42; cursor: default; }
+.w-dest-option:disabled { cursor: default; }
+.w-dest-newtab:disabled .w-dest-option-label { color: rgba(76, 175, 80, 0.45); }
+.w-dest-newtab:disabled .w-dest-option-sub  { color: #9BA3B5; }
 
 .w-dest-divider {
   font-size: 0.72rem;
