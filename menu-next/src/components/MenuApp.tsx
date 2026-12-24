@@ -310,10 +310,6 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
                   </>
                 );
               })()}
-              <div className="nm-eyebrow"><span>The menu at</span></div>
-              <h1 className="nm-venue nm-venue-shimmer">{restaurant.name}</h1>
-              {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
-              <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
               <div className="nm-toggle-row">
                 <button
                   type="button"
@@ -325,6 +321,10 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
                   <span>{colorMode === 'dark' ? 'Light' : 'Dark'}</span>
                 </button>
               </div>
+              <div className="nm-eyebrow"><span>The menu at</span></div>
+              <h1 className="nm-venue nm-venue-shimmer">{restaurant.name}</h1>
+              {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}
+              <p className="nm-meta">{[restaurant.address, restaurant.phone].filter(Boolean).join(' · ')}</p>
               <div className="nm-wave" aria-hidden="true" />
             </>
           ) : (
