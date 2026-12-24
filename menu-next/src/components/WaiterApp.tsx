@@ -387,6 +387,8 @@ function HourlyChart({ orders }: { orders: Order[] }) {
 // ── Main component ─────────────────────────────────────────────────────────────
 // Set to true to restore the live orders/calls feed in the Menu tab.
 const SHOW_LIVE_FEED = true;
+// Set to true to re-enable the Tabs nav section and + New tab choice.
+const SHOW_TABS = false;
 
 export default function WaiterApp({ slug }: { slug: string | null }) {
   const [isLoggedIn,   setIsLoggedIn]   = useState(false);
@@ -977,6 +979,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   // ── New order / destination picker ───────────────────────────────────────────
 
   function openNewOrder() {
+    if (!SHOW_TABS) { proceedToMenu(null); return; }
     setDestPickerOpen(true);
   }
 
@@ -1433,10 +1436,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               <span className="w-dest-option-sub">No tab — pay per round</span>
             </button>
 
-            <button className="w-dest-option w-dest-newtab" onClick={openNewTabSheet}>
-              <span className="w-dest-option-label">+ New tab</span>
-              <span className="w-dest-option-sub">Open a tab for this group</span>
-            </button>
+            {SHOW_TABS && (
+              <button className="w-dest-option w-dest-newtab" onClick={openNewTabSheet}>
+                <span className="w-dest-option-label">+ New tab</span>
+                <span className="w-dest-option-sub">Open a tab for this group</span>
+              </button>
+            )}
 
 
             <button className="w-dest-cancel" onClick={() => setDestPickerOpen(false)}>Cancel</button>
@@ -1879,16 +1884,18 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
             <span className="w-tab-badge">{servedOrders.filter(o => !o.is_paid).length}</span>
           )}
         </button>
-        <button
-          ref={activeTab === 'tabs' ? activeNavRef : null}
-          className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
-          onClick={() => handleTabChange('tabs')}
-        >
-          Tabs
-          {openTabs.length > 0 && (
-            <span className="w-tab-badge">{openTabs.length}</span>
-          )}
-        </button>
+        {SHOW_TABS && (
+          <button
+            ref={activeTab === 'tabs' ? activeNavRef : null}
+            className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
+            onClick={() => handleTabChange('tabs')}
+          >
+            Tabs
+            {openTabs.length > 0 && (
+              <span className="w-tab-badge">{openTabs.length}</span>
+            )}
+          </button>
+        )}
         <button
           ref={activeTab === 'shift' ? activeNavRef : null}
           className={`w-tab${activeTab === 'shift' ? ' active' : ''}`}
@@ -2225,8 +2232,8 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       })()}
 
       {/* ── Shift view ── */}
-      {/* ── TABS tab — open tabs list ── */}
-      {activeTab === 'tabs' && (
+      {/* ── TABS tab — open tabs list (hidden when SHOW_TABS=false) ── */}
+      {SHOW_TABS && activeTab === 'tabs' && (
         <div className="w-tabs-list">
           {sortedTabs.length === 0 ? (
             <p className="w-empty" style={{ padding: '32px 16px' }}>No open tabs right now.</p>
