@@ -404,7 +404,7 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
   const [menuItems,  setMenuItems]  = useState<MenuItem[]>([]);
   const [shiftHistory, setShiftHistory] = useState<Order[]>([]);
   const [settledOrders, setSettledOrders] = useState<Order[]>([]);
-  const [activeTab,  setActiveTab]  = useState<'order' | 'bar' | 'unpaid' | 'shift'>('order');
+  const [activeTab,  setActiveTab]  = useState<'order' | 'bar' | 'unpaid' | 'tabs' | 'shift'>('order');
   const [servedOrders, setServedOrders] = useState<Order[]>([]);
   const [barOwed, setBarOwed] = useState<{ bottles: number; total_owed: number } | null>(null);
   const [barOwedLoading, setBarOwedLoading] = useState(false);
@@ -1230,11 +1230,12 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
     const rid = ridRef.current; if (rid) fetchCalls(rid);
   }
 
-  async function handleTabChange(tab: 'order' | 'bar' | 'unpaid' | 'shift') {
+  async function handleTabChange(tab: 'order' | 'bar' | 'unpaid' | 'tabs' | 'shift') {
     setActiveTab(tab);
     const rid = ridRef.current; if (!rid) return;
     if (tab === 'shift')  { fetchShiftHistory(rid); fetchBarOwed(rid); fetchBarOwedRange(rid, barRangeFrom, barRangeTo); }
     if (tab === 'order')  fetchTabs(rid);
+    if (tab === 'tabs')   fetchTabs(rid);
     if (tab === 'unpaid') fetchServed(rid);
   }
 
@@ -1437,28 +1438,6 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
               <span className="w-dest-option-sub">Open a tab for this group</span>
             </button>
 
-            {sortedTabs.length > 0 && (
-              <>
-                <div className="w-dest-divider">Open tabs</div>
-                {sortedTabs.map(tab => {
-                  const total  = tabRunningTotal(tab);
-                  const rounds = tabRoundCount(tab);
-                  const isOwn  = tab.opened_by === currentUserId;
-                  return (
-                    <button key={tab.id} className="w-dest-option w-dest-tab-row" onClick={() => proceedToMenu(tab.id)}>
-                      <span className="w-dest-option-label">
-                        Tab {tab.tab_number}
-                        {tab.note ? <span className="w-dest-tab-note"> · {tab.note}</span> : null}
-                      </span>
-                      <span className="w-dest-option-sub">
-                        {rounds} round{rounds !== 1 ? 's' : ''} · {fmt(total)}
-                        {!isOwn && staffMap[tab.opened_by] ? ` · by ${staffMap[tab.opened_by]}` : ''}
-                      </span>
-                    </button>
-                  );
-                })}
-              </>
-            )}
 
             <button className="w-dest-cancel" onClick={() => setDestPickerOpen(false)}>Cancel</button>
           </div>
@@ -1901,6 +1880,16 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
           )}
         </button>
         <button
+          ref={activeTab === 'tabs' ? activeNavRef : null}
+          className={`w-tab${activeTab === 'tabs' ? ' active' : ''}`}
+          onClick={() => handleTabChange('tabs')}
+        >
+          Tabs
+          {openTabs.length > 0 && (
+            <span className="w-tab-badge">{openTabs.length}</span>
+          )}
+        </button>
+        <button
           ref={activeTab === 'shift' ? activeNavRef : null}
           className={`w-tab${activeTab === 'shift' ? ' active' : ''}`}
           onClick={() => handleTabChange('shift')}
@@ -2236,6 +2225,38 @@ export default function WaiterApp({ slug }: { slug: string | null }) {
       })()}
 
       {/* ── Shift view ── */}
+      {/* ── TABS tab — open tabs list ── */}
+      {activeTab === 'tabs' && (
+        <div className="w-tabs-list">
+          {sortedTabs.length === 0 ? (
+            <p className="w-empty" style={{ padding: '32px 16px' }}>No open tabs right now.</p>
+          ) : sortedTabs.map(tab => {
+            const total  = tabRunningTotal(tab);
+            const rounds = tabRoundCount(tab);
+            const isOwn  = tab.opened_by === currentUserId;
+            return (
+              <button
+                key={tab.id}
+                className={`w-tab-card${isOwn ? ' mine' : ''}`}
+                onClick={() => proceedToMenu(tab.id)}
+              >
+                <div className="w-tab-card-top">
+                  <span className="w-tab-num">Tab {tab.tab_number}</span>
+                </div>
+                {tab.note && <p className="w-tab-note-text">{tab.note}</p>}
+                {!isOwn && staffMap[tab.opened_by] && (
+                  <p className="w-tab-owner-label">{staffMap[tab.opened_by]}'s tab</p>
+                )}
+                <div className="w-tab-meta">
+                  <span>{rounds} round{rounds !== 1 ? 's' : ''}</span>
+                  <span className="w-tab-meta-total">{fmt(total)}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {activeTab === 'shift' && (
         <div className="w-shift">
 
