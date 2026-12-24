@@ -23,6 +23,7 @@ interface Restaurant {
   id: string; slug: string; name: string; tagline: string | null; whatsapp: string | null;
   address: string | null; phone: string | null; menu_theme: string | null;
   customer_ordering_enabled: boolean | null; allow_call_waiter: boolean | null;
+  venue_photo_url: string | null;
 }
 interface CartItem { qty: number; price: number; item_name: string; }
 interface CachedMenu { restaurant: Restaurant; categories: MenuCategory[]; }
@@ -77,7 +78,7 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
 
     (async () => {
       const { data: rest, error: rErr } = await db.from('restaurants')
-        .select('id, slug, name, tagline, whatsapp, address, phone, menu_theme, customer_ordering_enabled, allow_call_waiter')
+        .select('id, slug, name, tagline, whatsapp, address, phone, menu_theme, customer_ordering_enabled, allow_call_waiter, venue_photo_url')
         .eq('slug', slug).single();
       if (rErr || !rest) {
         if (!cached) { setError('We could not find this menu. Please scan the QR code again.'); setLoading(false); }
@@ -288,9 +289,27 @@ export default function MenuApp({ slug, table, initialTheme }: { slug: string; t
   return (
     <div className={`nm-root nm-${theme}`} data-nm-theme={isPoolside ? colorMode : undefined}>
       <div className="nm-page">
-        <header ref={headRef} className={`nm-head${isPoolside ? ' nm-hero' : ''}${isPoolside && heroSmall ? ' is-small' : ''}`}>
+        <header ref={headRef} className={`nm-head${isPoolside ? ' nm-hero' : ''}${isPoolside && heroSmall ? ' is-small' : ''}`} data-nm-has-photo={isPoolside && !!restaurant.venue_photo_url ? 'true' : undefined}>
           {isPoolside ? (
             <>
+              {restaurant.venue_photo_url && (() => {
+                const smUrl = restaurant.venue_photo_url.replace(/(venue-photo)(\.(webp|jpg|jpeg))/, '$1-sm$2');
+                return (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className="nm-hero-photo"
+                      src={restaurant.venue_photo_url}
+                      srcSet={`${smUrl} 800w, ${restaurant.venue_photo_url} 1600w`}
+                      sizes="100vw"
+                      alt=""
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                    <div className="nm-hero-scrim" aria-hidden="true" />
+                  </>
+                );
+              })()}
               <div className="nm-eyebrow"><span>The menu at</span></div>
               <h1 className="nm-venue nm-venue-shimmer">{restaurant.name}</h1>
               {restaurant.tagline && <p className="nm-tagline">{restaurant.tagline}</p>}

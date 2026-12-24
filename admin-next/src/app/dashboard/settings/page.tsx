@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRestaurant, useOwnedRestaurants } from '@/components/DashboardShell';
 import { setActiveRestaurant } from '@/app/dashboard/actions';
 import { SHOW_TABLES } from '@/lib/features';
-import { resizeFlyerImage } from '@/lib/image';
+import { resizeFlyerImage, resizeVenuePhoto, VENUE_PHOTO_FULL_WIDTH, VENUE_PHOTO_SM_WIDTH } from '@/lib/image';
 
 function EyeIcon({ open }: { open: boolean }) {
   return open ? (
@@ -184,6 +184,12 @@ export default function SettingsPage() {
   const [deleteVenuePreviewErr, setDeleteVenuePreviewErr] = useState('');
   const [deleteVenueAcked, setDeleteVenueAcked]         = useState(false);
 
+  // Venue photo
+  const [venuePhotoUrl, setVenuePhotoUrl]               = useState<string | null>(null);
+  const [uploadingVenuePhoto, setUploadingVenuePhoto]   = useState(false);
+  const [venuePhotoError, setVenuePhotoError]           = useState('');
+  const [removingVenuePhoto, setRemovingVenuePhoto]     = useState(false);
+
   // Hero slides
   const [isOwner, setIsOwner]                           = useState(false);
   const [slides, setSlides]                             = useState<HeroSlide[]>([]);
@@ -213,11 +219,13 @@ export default function SettingsPage() {
     setSlideError('');
     setConfirmDeleteSlide(null);
     setEditingSlide(null);
+    setVenuePhotoUrl(null);
+    setVenuePhotoError('');
     const supabase = createClient();
     const [{ data }, authResult, devResult, pcResult, slidesResult] = await Promise.all([
       supabase
         .from('restaurants')
-        .select('name, tagline, whatsapp, address, phone, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, customer_ordering_enabled, owner_id')
+        .select('name, tagline, whatsapp, address, phone, accent_color, max_tables_per_waiter, menu_theme, alert_staff_phones, alert_sound, allow_call_waiter, customer_ordering_enabled, owner_id, venue_photo_url')
         .eq('id', restaurantId)
         .single(),
       supabase.auth.getUser(),
@@ -270,6 +278,8 @@ export default function SettingsPage() {
         customer_ordering_enabled: (data as { customer_ordering_enabled?: boolean }).customer_ordering_enabled ?? false,
       };
       setAlerts(loaded);
+
+      setVenuePhotoUrl((data as { venue_photo_url?: string | null }).venue_photo_url ?? null);
 
       if (user) {
         const ownerCheck = (data as { owner_id?: string }).owner_id === user.id;
@@ -626,6 +636,66 @@ export default function SettingsPage() {
     }
   }
 
+  async function handleVenuePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !restaurant) return;
+    setUploadingVenuePhoto(true);
+    setVenuePhotoError('');
+    try {
+      const [full, sm] = await Promise.all([
+        resizeVenuePhoto(file, VENUE_PHOTO_FULL_WIDTH),
+        resizeVenuePhoto(file, VENUE_PHOTO_SM_WIDTH),
+      ]);
+      const ext = full.type === 'image/webp' ? 'webp' : 'jpg';
+      const contentType = full.type;
+      const supabase = createClient();
+      const fullPath = `venue/${restaurant.id}/venue-photo.${ext}`;
+      const smPath = `venue/${restaurant.id}/venue-photo-sm.${ext}`;
+      const [{ error: fullErr }, { error: smErr }] = await Promise.all([
+        supabase.storage.from('menu-images').upload(fullPath, full, { contentType, upsert: true }),
+        supabase.storage.from('menu-images').upload(smPath, sm, { contentType, upsert: true }),
+      ]);
+      if (fullErr) throw fullErr;
+      if (smErr) throw smErr;
+      const { data: { publicUrl } } = supabase.storage.from('menu-images').getPublicUrl(fullPath);
+      const { error: dbErr } = await supabase.from('restaurants').update({ venue_photo_url: publicUrl }).eq('id', restaurant.id);
+      if (dbErr) throw dbErr;
+      setVenuePhotoUrl(publicUrl);
+    } catch (err) {
+      console.error('[venue_photo upload]', err);
+      setVenuePhotoError('Upload failed — please try again.');
+    } finally {
+      setUploadingVenuePhoto(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleVenuePhotoRemove() {
+    if (!restaurant || !venuePhotoUrl) return;
+    setRemovingVenuePhoto(true);
+    setVenuePhotoError('');
+    try {
+      const supabase = createClient();
+      const match = venuePhotoUrl.match(/\/menu-images\/(.+)$/);
+      if (match) {
+        const fullPath = match[1];
+        const smPath = fullPath.replace(/venue-photo(\.(webp|jpg))$/, 'venue-photo-sm$1');
+        await Promise.all([
+          supabase.storage.from('menu-images').remove([fullPath]),
+          supabase.storage.from('menu-images').remove([smPath]),
+        ]);
+      }
+      const { error: dbErr } = await supabase.from('restaurants').update({ venue_photo_url: null }).eq('id', restaurant.id);
+      if (dbErr) throw dbErr;
+      setVenuePhotoUrl(null);
+    } catch (err) {
+      console.error('[venue_photo remove]', err);
+      setVenuePhotoError('Remove failed — please try again.');
+    } finally {
+      setRemovingVenuePhoto(false);
+    }
+  }
+
   if (!restaurant) return null;
 
   return (
@@ -740,6 +810,49 @@ export default function SettingsPage() {
             <StatusMsg status={restStatus} errorText={restError} />
           </div>
         </form>
+
+        {/* ── Venue photo ── */}
+        <div className="mt-8 pt-6 border-t border-[var(--ad-border)]">
+          <p className="text-ad-muted text-xs font-medium mb-0.5">Menu hero photo</p>
+          <p className="text-ad-faint text-xs mb-4 leading-relaxed">
+            Optional. The photo fills the background of your customer menu header. Any shape crops to fit — landscape works best.
+          </p>
+          {venuePhotoUrl && (
+            <div className="mb-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={venuePhotoUrl}
+                alt="Venue hero photo"
+                className="w-full max-h-36 object-cover rounded-xl border border-[var(--ad-border)]"
+              />
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <label className={`inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors cursor-pointer ${uploadingVenuePhoto ? 'opacity-50 pointer-events-none' : ''}`}>
+              {uploadingVenuePhoto ? 'Uploading…' : venuePhotoUrl ? 'Replace photo' : 'Upload photo'}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={handleVenuePhotoUpload}
+                disabled={uploadingVenuePhoto}
+              />
+            </label>
+            {venuePhotoUrl && (
+              <button
+                type="button"
+                onClick={handleVenuePhotoRemove}
+                disabled={removingVenuePhoto}
+                className="border border-ad-urgent/40 text-ad-urgent text-sm font-medium px-4 py-2.5 rounded-xl hover:bg-ad-urgent/10 disabled:opacity-50 transition-colors"
+              >
+                {removingVenuePhoto ? 'Removing…' : 'Remove photo'}
+              </button>
+            )}
+          </div>
+          {venuePhotoError && (
+            <p className="text-ad-urgent text-xs mt-2">{venuePhotoError}</p>
+          )}
+        </div>
       </section>
       )}
 

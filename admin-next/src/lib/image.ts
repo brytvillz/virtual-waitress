@@ -97,6 +97,40 @@ export function resizeFlyerImage(
   });
 }
 
+// Hero venue photo: landscape crop, two sizes for srcset.
+// 1 600 px for desktop (stored in restaurants.venue_photo_url).
+// 800 px small version stored at venue-photo-sm.{ext} alongside the full size.
+export const VENUE_PHOTO_FULL_WIDTH = 1600;
+export const VENUE_PHOTO_SM_WIDTH   = 800;
+
+export function resizeVenuePhoto(
+  file: File,
+  maxWidth: number,
+  quality = 0.82,
+): Promise<File> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxWidth / img.naturalWidth);
+      const w = Math.round(img.naturalWidth * scale);
+      const h = Math.round(img.naturalHeight * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d')!.drawImage(img, 0, 0, w, h);
+      encodeCanvas(canvas, quality).then(({ blob, format }) => {
+        const ext = format === 'webp' ? 'webp' : 'jpg';
+        const type = format === 'webp' ? 'image/webp' : 'image/jpeg';
+        resolve(new File([blob], `venue-photo.${ext}`, { type }));
+      }).catch(reject);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+
 // Center-crop to a square and resize to `size` px, encoding as WebP.
 // Item thumbnails are 96px WebP (38px display slot, ~2.5x for dense screens).
 export function resizeSquareToWebP(
