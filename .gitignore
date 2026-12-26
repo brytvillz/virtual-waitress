@@ -4,3 +4,4 @@
 .env.*.local
 *.tsbuildinfo
 .claude/
+scripts/.staging-credentials.local.txt
