@@ -14,8 +14,33 @@ const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
 type Restaurant = {
   id: string; name: string; slug: string; plan: string;
   plan_status: string | null; plan_expires_at: string | null; trial_ends_at: string | null;
-  timezone: string | null; alert_sound: boolean | null;
+  timezone: string | null; alert_sound: boolean | null; business_day_start: string | null;
 } | null;
+
+type HeroSlideMin = { show_until: string | null; is_published: boolean | null };
+
+function businessDayDate(timezone: string, startHHMM: string): string {
+  const now = new Date();
+  const localDate = now.toLocaleDateString('en-CA', { timeZone: timezone });
+  const localTime = now.toLocaleTimeString('en-US', {
+    timeZone: timezone, hour12: false, hour: '2-digit', minute: '2-digit',
+  });
+  const [bH, bM] = (startHHMM || '06:00').split(':').map(Number);
+  const timeParts = localTime.split(':');
+  const curH = Number(timeParts[0]) % 24;
+  const curM = Number(timeParts[1] ?? 0);
+  if (curH < bH || (curH === bH && curM < bM)) {
+    const [y, m, d] = localDate.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+  }
+  return localDate;
+}
+
+function slideIsLive(s: HeroSlideMin, timezone: string, startHHMM: string): boolean {
+  if (s.is_published === false) return false;
+  if (s.show_until === null) return true;
+  return s.show_until >= businessDayDate(timezone, startHHMM);
+}
 
 function getTrialStatus(r: NonNullable<Restaurant>) {
   const now = new Date();
@@ -118,6 +143,8 @@ export default function DashboardShell({
   const [openGroup, setOpenGroup] = useState<string | null>(() => getActiveGroup(pathname));
   const [emailBannerDismissed, setEmailBannerDismissed] = useState(false);
   const [resendSent, setResendSent] = useState(false);
+  const [heroSlides, setHeroSlides] = useState<HeroSlideMin[]>([]);
+  const [flyersBannerDismissed, setFlyersBannerDismissed] = useState(false);
   const [pendingCancelCount, setPendingCancelCount] = useState(0);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -214,6 +241,16 @@ export default function DashboardShell({
     })();
 
     return () => { if (channel) supabase.removeChannel(channel); };
+  }, [restaurant]);
+
+  useEffect(() => {
+    if (!restaurant) return;
+    const supabase = createClient();
+    supabase
+      .from('hero_slides')
+      .select('show_until, is_published')
+      .eq('restaurant_id', restaurant.id)
+      .then(({ data }) => setHeroSlides((data ?? []) as HeroSlideMin[]));
   }, [restaurant]);
 
   const sidebar = (
@@ -436,6 +473,28 @@ export default function DashboardShell({
               </button>
             </div>
           )}
+
+          {/* Flyers dark banner — shown when venue has flyers but none are live */}
+          {(() => {
+            if (!restaurant || heroSlides.length === 0 || flyersBannerDismissed) return null;
+            const tz = restaurant.timezone || 'Africa/Lagos';
+            const start = restaurant.business_day_start || '06:00';
+            const anyLive = heroSlides.some(s => slideIsLive(s, tz, start));
+            if (anyLive) return null;
+            return (
+              <div className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 text-amber-400 text-xs flex-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span className="flex-1">Customers are not currently seeing your events section — all flyers have expired. <Link href="/dashboard/menu?tab=flyers" className="underline hover:no-underline font-medium">Update a flyer date</Link> to bring it back.</span>
+                <button onClick={() => setFlyersBannerDismissed(true)} aria-label="Dismiss" className="text-amber-400/60 hover:text-amber-400 transition-colors shrink-0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Page content — keyed on restaurant id so a venue switch
               unmounts and remounts the page, resetting all local state. */}

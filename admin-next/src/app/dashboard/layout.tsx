@@ -7,11 +7,11 @@ export const metadata = {
   title: 'Dashboard — Virtual Waitress',
 };
 
-const RESTAURANT_FIELDS = 'id, name, slug, plan, plan_status, plan_expires_at, trial_ends_at, timezone, alert_sound';
+const RESTAURANT_FIELDS = 'id, name, slug, plan, plan_status, plan_expires_at, trial_ends_at, timezone, alert_sound, business_day_start';
 type Restaurant = {
   id: string; name: string; slug: string; plan: string;
   plan_status: string | null; plan_expires_at: string | null; trial_ends_at: string | null;
-  timezone: string | null; alert_sound: boolean | null;
+  timezone: string | null; alert_sound: boolean | null; business_day_start: string | null;
 };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
