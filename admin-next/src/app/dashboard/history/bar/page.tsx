@@ -1,27 +1,20 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
+import { fmt, fmtDate, isoToday, isoDaysAgo } from '../historyFmt';
 
 interface CounterDayRow  { business_day: string; bottles: number; total: number; }
 interface LedgerRow      { waiter_name: string; bottles: number; total_owed: number; }
 interface CounterDetail  { business_day: string; tab_number: number | null; drink_name: string; qty: number; unit_price: number; line_total: number; }
 
-function fmt(n: number) { return '₦' + Number(n).toLocaleString('en-NG'); }
-function fmtDate(iso: string) {
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-}
-function isoToday() { return new Date().toLocaleDateString('sv-SE'); }
-function isoDaysAgo(n: number) {
-  const d = new Date(); d.setDate(d.getDate() - n);
-  return d.toLocaleDateString('sv-SE');
-}
-
 export default function BarHistoryPage() {
+  const params = useSearchParams();
   const restaurant = useRestaurant();
-  const [from, setFrom] = useState(() => isoDaysAgo(6));
-  const [to,   setTo]   = useState(() => isoToday());
+  const [from, setFrom] = useState(() => params.get('from') ?? isoDaysAgo(6));
+  const [to,   setTo]   = useState(() => params.get('to')   ?? isoToday());
 
   const [counterRows,  setCounterRows]  = useState<CounterDayRow[]>([]);
   const [loading,      setLoading]      = useState(false);

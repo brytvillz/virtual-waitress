@@ -28,8 +28,9 @@ Nothing historical.
 
 **HISTORY** — pick a day or a range. That day's total split by cash, transfer
 and POS. Every order. Every tab. Every cancellation with its reason and who
-approved it. This screen does not exist at all today and is the one an owner
-opens the morning after.
+approved it. Three sub-screens exist (Waiters, Bar, Payments) and an overview
+tab now shows totals, payment split, and approved cancellations for the range.
+What remains: per-order and per-tab browsing.
 
 **STAFF** — pick one waiter and a period. What he handled, what he collected,
 what is still unpaid, what he asked to cancel and how many were approved.

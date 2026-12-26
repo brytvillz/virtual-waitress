@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
+import { fmt, isoToday, isoDaysAgo } from '../historyFmt';
 
 interface PayRow { payment_method: string; order_count: number; total: number; }
 
@@ -10,17 +12,11 @@ const METHOD_LABEL: Record<string, string> = {
   cash: 'Cash', transfer: 'Transfer', pos: 'POS', unknown: 'Unknown',
 };
 
-function fmt(n: number) { return '₦' + Number(n).toLocaleString('en-NG'); }
-function isoToday() { return new Date().toLocaleDateString('sv-SE'); }
-function isoDaysAgo(n: number) {
-  const d = new Date(); d.setDate(d.getDate() - n);
-  return d.toLocaleDateString('sv-SE');
-}
-
 export default function PaymentsHistoryPage() {
+  const params = useSearchParams();
   const restaurant = useRestaurant();
-  const [from, setFrom] = useState(() => isoDaysAgo(6));
-  const [to,   setTo]   = useState(() => isoToday());
+  const [from, setFrom] = useState(() => params.get('from') ?? isoDaysAgo(6));
+  const [to,   setTo]   = useState(() => params.get('to')   ?? isoToday());
   const [rows,    setRows]    = useState<PayRow[]>([]);
   const [loading, setLoading] = useState(false);
 
