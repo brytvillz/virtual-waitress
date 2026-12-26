@@ -72,8 +72,8 @@ const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
 const OWNER_EMAIL    = 'staging-owner@virtualwaitress.internal';
 const OWNER_PASSWORD = 'StagingOwner!2026';
 
-const VENUE1 = { slug: 'ichiban-staging', name: 'Ichiban Staging', timezone: 'Europe/London' };
-const VENUE2 = { slug: 'staghorn-staging', name: 'The Staghorn (Staging)', timezone: 'Europe/London' };
+const VENUE1 = { slug: 'ichiban-staging', name: 'Ichiban Staging', timezone: 'Africa/Lagos' };
+const VENUE2 = { slug: 'staghorn-staging', name: 'The Staghorn (Staging)', timezone: 'Africa/Lagos' };
 
 // Waiter entries per venue. code is the access code used in the waiter app.
 // role defaults to 'waiter' — the manager entry has no code (logs in via dashboard).
