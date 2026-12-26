@@ -27,12 +27,13 @@ Deno.serve(async (req) => {
     }
 
     // Build the staff lookup — scope to a specific restaurant when slug is provided
-    // so two restaurants with the same access code never collide
+    // so two restaurants with the same access code never collide.
+    // Both waiters and managers may log in with an access code.
     let staffQuery = supabase
       .from("staff")
       .select("id, name, role, restaurant_id")
       .eq("access_code", String(access_code).trim().toUpperCase())
-      .eq("role", "waiter");
+      .in("role", ["waiter", "manager"]);
 
     if (slug) {
       const { data: restaurant } = await supabase

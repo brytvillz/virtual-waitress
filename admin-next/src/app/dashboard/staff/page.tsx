@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { useRestaurant } from '@/components/DashboardShell';
+import { useRestaurant, useOwnedRestaurants } from '@/components/DashboardShell';
 import CopyButton from '@/components/CopyButton';
 import { SHOW_TABLES } from '@/lib/features';
 
@@ -42,6 +42,8 @@ function fmt(n: number) {
 
 export default function StaffPage() {
   const restaurant = useRestaurant();
+  const ownedRestaurants = useOwnedRestaurants();
+  const isOwner = ownedRestaurants.length > 0;
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [waiterTables, setWaiterTables] = useState<Record<string, number[]>>({});
   const [waiterStats, setWaiterStats] = useState<Record<string, WaiterStats>>({});
@@ -51,6 +53,11 @@ export default function StaffPage() {
   const [addError, setAddError] = useState('');
   const [creating, setCreating] = useState(false);
   const [newWaiter, setNewWaiter] = useState<{ name: string; access_code: string } | null>(null);
+  const [managerModalOpen, setManagerModalOpen] = useState(false);
+  const [managerName, setManagerName] = useState('');
+  const [managerError, setManagerError] = useState('');
+  const [creatingManager, setCreatingManager] = useState(false);
+  const [newManager, setNewManager] = useState<{ name: string; access_code: string } | null>(null);
   const [confirmSuspend, setConfirmSuspend] = useState<string | null>(null);
   const [suspending, setSuspending]         = useState<Record<string, boolean>>({});
   const [suspendWarning, setSuspendWarning] = useState<string | null>(null);
@@ -163,6 +170,42 @@ export default function StaffPage() {
       setAddError((err as Error).message || 'Something went wrong. Try again.');
     } finally {
       setCreating(false);
+    }
+  }
+
+  async function handleCreateManager(e: React.FormEvent) {
+    e.preventDefault();
+    if (!restaurant || !managerName.trim()) return;
+    setCreatingManager(true);
+    setManagerError('');
+
+    const supabase = createClient();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { setManagerError('Session expired — refresh and try again.'); setCreatingManager(false); return; }
+
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/create-waiter`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ name: managerName.trim(), restaurant_id: restaurant.id, role: 'manager' }),
+        }
+      );
+      const result = await res.json();
+      if (!res.ok || result.error) throw new Error(result.error || 'Failed to create manager');
+
+      setNewManager({ name: result.staff.name, access_code: result.staff.access_code });
+      setManagerModalOpen(false);
+      setManagerName('');
+      await load(restaurant.id, restaurant.timezone ?? 'Africa/Lagos');
+    } catch (err) {
+      setManagerError((err as Error).message || 'Something went wrong. Try again.');
+    } finally {
+      setCreatingManager(false);
     }
   }
 
@@ -347,12 +390,22 @@ export default function StaffPage() {
             {waiters.length} waiter{waiters.length !== 1 ? 's' : ''} · {managers.length} manager{managers.length !== 1 ? 's' : ''}{removedWaiters.length > 0 ? ` · ${removedWaiters.length} past` : ''}
           </p>
         </div>
-        <button
-          onClick={() => { setModalOpen(true); setWaiterName(''); setAddError(''); }}
-          className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
-        >
-          + Add waiter
-        </button>
+        <div className="flex items-center gap-2">
+          {isOwner && (
+            <button
+              onClick={() => { setManagerModalOpen(true); setManagerName(''); setManagerError(''); }}
+              className="bg-[var(--ad-hover)] border border-[var(--ad-border-hi)] text-ad-muted hover:text-foreground text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+            >
+              + Add manager
+            </button>
+          )}
+          <button
+            onClick={() => { setModalOpen(true); setWaiterName(''); setAddError(''); }}
+            className="bg-brand hover:bg-brand-hover text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors"
+          >
+            + Add waiter
+          </button>
+        </div>
       </div>
 
       {/* Waiter login instructions */}
@@ -409,6 +462,26 @@ export default function StaffPage() {
           </div>
         );
       })()}
+
+      {/* New manager success banner */}
+      {newManager && (
+        <div className="bg-ad-paid/10 border border-ad-paid/20 rounded-2xl p-5 mb-6">
+          <div className="flex items-start justify-between gap-4 mb-4">
+            <p className="text-ad-paid text-sm font-semibold">Manager created — {newManager.name}</p>
+            <button onClick={() => setNewManager(null)} className="text-ad-faint hover:text-ad-muted transition-colors shrink-0 p-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <p className="text-ad-muted text-xs mb-3">Give this code to {newManager.name}. They use it to sign in the same way as a waiter.</p>
+          <div className="flex items-center gap-3 bg-black/20 rounded-xl px-4 py-2.5">
+            <span className="text-ad-muted text-xs shrink-0">Code:</span>
+            <span className="text-foreground font-mono font-bold text-sm flex-1">{newManager.access_code}</span>
+            <CopyButton text={newManager.access_code} />
+          </div>
+        </div>
+      )}
 
       {/* Reactivated waiter banner */}
       {reactivatedWaiter && restaurant.slug && (() => {
@@ -768,6 +841,57 @@ export default function StaffPage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Add Manager Modal — owner-only; server enforces the restriction */}
+      {managerModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+          <div className="bg-ad-surface-2 border border-[var(--ad-border-hi)] rounded-2xl w-full max-w-sm p-6">
+            <h2 className="text-foreground text-lg font-semibold mb-1">Add Manager</h2>
+            <p className="text-ad-muted text-xs mb-5">
+              A manager can cancel orders, approve requests, pair screens, and suspend waiters.
+              A login code will be generated.
+            </p>
+
+            <form onSubmit={handleCreateManager} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-ad-muted text-xs font-medium">Manager Name *</span>
+                <input
+                  type="text"
+                  required
+                  value={managerName}
+                  onChange={e => setManagerName(e.target.value)}
+                  placeholder="e.g. Adeola Obi"
+                  autoFocus
+                  className="bg-ad-surface border border-[var(--ad-border-hi)] rounded-xl px-4 py-3 text-foreground text-sm placeholder-ad-faint outline-none focus:border-brand/50 transition-colors"
+                />
+              </label>
+
+              {managerError && (
+                <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">
+                  {managerError}
+                </p>
+              )}
+
+              <div className="flex gap-3 mt-1">
+                <button
+                  type="button"
+                  onClick={() => setManagerModalOpen(false)}
+                  className="flex-1 py-3 rounded-xl border border-[var(--ad-border-hi)] text-ad-muted text-sm font-medium hover:bg-[var(--ad-hover)] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingManager}
+                  className="flex-1 py-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                >
+                  {creatingManager ? 'Creating…' : 'Create Manager'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 

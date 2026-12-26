@@ -38,13 +38,16 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { name, restaurant_id: targetRestaurantId } = await req.json();
+    const { name, restaurant_id: targetRestaurantId, role: requestedRole } = await req.json();
     if (!name?.trim()) {
       return new Response(JSON.stringify({ error: "Name is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Only 'waiter' and 'manager' are valid roles. Default to 'waiter'.
+    const role = requestedRole === "manager" ? "manager" : "waiter";
 
     // Check if caller is a manager via staff table
     const { data: callerStaff } = await supabase
@@ -71,6 +74,15 @@ Deno.serve(async (req) => {
     const isManager = callerStaff?.role === "manager" && callerStaff?.restaurant_id === restaurantId;
     const isOwner = restaurant?.owner_id === user.id;
 
+    // Creating a manager requires the caller to be the restaurant owner.
+    // A manager must never be able to create another manager or promote anyone.
+    if (role === "manager" && !isOwner) {
+      return new Response(JSON.stringify({ error: "Only the owner may create a manager" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (!isManager && !isOwner) {
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
@@ -91,7 +103,7 @@ Deno.serve(async (req) => {
     }
     if (!access_code) throw new Error("Could not generate unique code");
 
-    const fakeEmail = `waiter-${crypto.randomUUID().split("-")[0]}@staff.virtualwaitress.internal`;
+    const fakeEmail = `staff-${crypto.randomUUID().split("-")[0]}@staff.virtualwaitress.internal`;
     const { data: newUser, error: userError } = await supabase.auth.admin.createUser({
       email: fakeEmail,
       email_confirm: true,
@@ -108,7 +120,7 @@ Deno.serve(async (req) => {
         id: newUser.user.id,
         restaurant_id: restaurantId,
         name: name.trim(),
-        role: "waiter",
+        role,
         access_code,
       })
       .select()
