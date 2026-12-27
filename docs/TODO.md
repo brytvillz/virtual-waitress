@@ -58,13 +58,15 @@ page and table assignment must disappear from the admin navigation entirely.
 
 - **No way for an owner to create a manager account from the dashboard.** `staff.role` supports `'waiter'` and `'manager'`. Manager accounts get elevated access: `can_manage_restaurant_images()`, the admin dashboard staff page, and other functions recognise the role. But the `create-waiter` edge function hardcodes `role: 'waiter'`, and the admin staff page shows existing managers with no "Add manager" form or button. Creating a manager today requires a direct database insert.
 
-- **Pro plan expiry drops owner straight to view-only with no warning.** The 2-day grace period and the trial-warning countdown both run off `trial_ends_at`, which is already expired by the time a paid plan runs out. The fix is a second countdown banner driven by `plan_expires_at` — same logic as the `trial-warning` branch in `getTrialStatus`, checking `(plan_expires_at - now) ≤ 7 days`. Pilot codes will use `duration_days = null` (no expiry) so no pilot venue hits this wall.
+- ~~**Pro plan expiry: no sidebar warning.**~~ [fixed] A ≤7-day expiry countdown now shows in the sidebar chip (`'pro-expiring'` in `getTrialStatus`), matching the `trial-warning` treatment. `plan_expires_at = null` (pilot codes, permanent plans) is unaffected. Note: `trialStatus.type` gates nothing in the codebase; it only decides the sidebar chip. There is no plan enforcement after expiry — owners retain full access after the plan lapses. That is a separate decision not yet made.
 
 - **No warning to the owner when the last active flyer expires.** The customer-facing events section is driven by `hero_slides.show_until` (a date column; NULL means permanent). Whether a slide is live is decided by `hero_slide_is_live(restaurant_id, show_until)`, which compares `show_until` against `order_business_day()` — not the calendar date — so a slide stays visible through the whole of its last day and through the early hours after midnight (a bar's business day begins at 06:00). When all slides pass their `show_until` date, the events section disappears from the customer menu without alerting the owner. The owner's own RLS policy deliberately shows them expired slides, which is why the owner cannot tell from the dashboard that customers have stopped seeing the events section. The fix is a banner in the admin dashboard driven by a query on `hero_slides.show_until`, shown when no active slides remain.
 
 ---
 
 ## Known and accepted
+
+- **Business-day calculation exists in four places.** `businessDayDate()` in `DashboardShell.tsx` (client-side TypeScript) mirrors `order_business_day()` in migration 049 (SQL), with similar date logic also in `rangeUtils.ts` and `WaiterApp.tsx`. Not being consolidated — noted so the duplication is on record.
 
 - **"Anyone can view menu items" (menu_items, role: public, qual: true).** Any anonymous caller — including unauthenticated browsers and paired devices — can SELECT all rows from `menu_items`, including names, prices, and photos, for every venue on the platform. This is intentional: the customer-facing menu screen runs anonymously, and a menu is a public document. No changes planned.
 

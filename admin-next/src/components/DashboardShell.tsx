@@ -19,13 +19,13 @@ type Restaurant = {
 
 type HeroSlideMin = { show_until: string | null; is_published: boolean | null };
 
-function businessDayDate(timezone: string, startHHMM: string): string {
+function businessDayDate(timezone: string, startHHMM: string | null): string {
   const now = new Date();
   const localDate = now.toLocaleDateString('en-CA', { timeZone: timezone });
   const localTime = now.toLocaleTimeString('en-US', {
     timeZone: timezone, hour12: false, hour: '2-digit', minute: '2-digit',
   });
-  const [bH, bM] = (startHHMM || '06:00').split(':').map(Number);
+  const [bH, bM] = (startHHMM ?? '06:00').split(':').map(Number);
   const timeParts = localTime.split(':');
   const curH = Number(timeParts[0]) % 24;
   const curM = Number(timeParts[1] ?? 0);
@@ -36,7 +36,7 @@ function businessDayDate(timezone: string, startHHMM: string): string {
   return localDate;
 }
 
-function slideIsLive(s: HeroSlideMin, timezone: string, startHHMM: string): boolean {
+function slideIsLive(s: HeroSlideMin, timezone: string, startHHMM: string | null): boolean {
   if (s.is_published === false) return false;
   if (s.show_until === null) return true;
   return s.show_until >= businessDayDate(timezone, startHHMM);
@@ -46,7 +46,13 @@ function getTrialStatus(r: NonNullable<Restaurant>) {
   const now = new Date();
   const planExpiry = r.plan_expires_at ? new Date(r.plan_expires_at) : null;
   const isPro = r.plan === 'pro' && r.plan_status === 'active' && (!planExpiry || planExpiry > now);
-  if (isPro) return { type: 'pro' as const, daysLeft: 0 };
+  if (isPro) {
+    if (planExpiry) {
+      const daysLeft = Math.ceil((planExpiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      if (daysLeft <= 7) return { type: 'pro-expiring' as const, daysLeft };
+    }
+    return { type: 'pro' as const, daysLeft: 0 };
+  }
 
   // No trial end and no plan expiry: permanent free access — nothing to show.
   if (!r.trial_ends_at && !r.plan_expires_at) return { type: 'permanent' as const, daysLeft: 0 };
@@ -279,6 +285,8 @@ export default function DashboardShell({
               <p className="text-ad-faint text-[12px] font-medium capitalize">
                 {trialStatus.type === 'pro'
                   ? 'Pro plan'
+                  : trialStatus.type === 'pro-expiring'
+                  ? `Pro — ${trialStatus.daysLeft}d left`
                   : (trialStatus.type === 'trial-early' || trialStatus.type === 'trial-warning')
                   ? `Trial — ${trialStatus.daysLeft}d left`
                   : 'Trial ended'}
@@ -478,8 +486,7 @@ export default function DashboardShell({
           {(() => {
             if (!restaurant || heroSlides.length === 0 || flyersBannerDismissed) return null;
             const tz = restaurant.timezone || 'Africa/Lagos';
-            const start = restaurant.business_day_start || '06:00';
-            const anyLive = heroSlides.some(s => slideIsLive(s, tz, start));
+            const anyLive = heroSlides.some(s => slideIsLive(s, tz, restaurant.business_day_start));
             if (anyLive) return null;
             return (
               <div className="flex items-center gap-3 px-4 py-3 bg-amber-500/10 border-b border-amber-500/20 text-amber-400 text-xs flex-wrap">
