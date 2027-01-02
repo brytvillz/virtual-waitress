@@ -15,6 +15,7 @@ type Restaurant = {
   id: string; name: string; slug: string; plan: string;
   plan_status: string | null; plan_expires_at: string | null; trial_ends_at: string | null;
   timezone: string | null; alert_sound: boolean | null; business_day_start: string | null;
+  plan_lapsed_mode: string | null;
 } | null;
 
 type HeroSlideMin = { show_until: string | null; is_published: boolean | null };
@@ -152,6 +153,7 @@ export default function DashboardShell({
   const [resendSent, setResendSent] = useState(false);
   const [heroSlides, setHeroSlides] = useState<HeroSlideMin[]>([]);
   const [flyersBannerDismissed, setFlyersBannerDismissed] = useState(false);
+  const [planLapsedBannerDismissed, setPlanLapsedBannerDismissed] = useState(false);
   const [pendingCancelCount, setPendingCancelCount] = useState(0);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -496,6 +498,35 @@ export default function DashboardShell({
                 </svg>
                 <span className="flex-1">Customers are not currently seeing your events section — all flyers have expired. <Link href="/dashboard/menu?tab=flyers" className="underline hover:no-underline font-medium">Update a flyer date</Link> to bring it back.</span>
                 <button onClick={() => setFlyersBannerDismissed(true)} aria-label="Dismiss" className="text-amber-400/60 hover:text-amber-400 transition-colors shrink-0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            );
+          })()}
+
+          {/* Plan-lapsed banner — informational only, no enforcement in React */}
+          {(() => {
+            if (!restaurant || planLapsedBannerDismissed) return null;
+            const expiry = restaurant.plan_expires_at ? new Date(restaurant.plan_expires_at) : null;
+            // Mirror plan_is_lapsed(): plan_expires_at IS NOT NULL AND plan_expires_at <= now().
+            // NEVER check plan_status — it is 'active' on every row in production.
+            if (!expiry || expiry > new Date()) return null;
+            const mode = restaurant.plan_lapsed_mode ?? 'history_window';
+            const modeText =
+              mode === 'read_only'
+                ? 'New orders are blocked.'
+                : mode === 'nag_only'
+                ? 'Full access continues for now.'
+                : 'History is restricted to the last 7 days.';
+            return (
+              <div className="flex items-center gap-3 px-4 py-3 bg-red-500/10 border-b border-red-500/20 text-red-400 text-xs flex-wrap">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <span className="flex-1">Your venue&apos;s Pro subscription has lapsed. {modeText} Contact support to update your subscription.</span>
+                <button onClick={() => setPlanLapsedBannerDismissed(true)} aria-label="Dismiss" className="text-red-400/60 hover:text-red-400 transition-colors shrink-0">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                   </svg>
