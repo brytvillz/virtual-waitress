@@ -112,6 +112,7 @@ const NAV_ITEMS: NavEntry[] = [
   ...(SHOW_HISTORY ? [{
     key: 'history', label: 'History', icon: IconHistory,
     children: [
+      { href: '/dashboard/history',           label: 'Overview' },
       { href: '/dashboard/history/waiters',   label: 'Waiters' },
       { href: '/dashboard/history/bar',       label: 'Bar' },
       { href: '/dashboard/history/payments',  label: 'Payments' },
