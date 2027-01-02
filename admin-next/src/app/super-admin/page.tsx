@@ -5,13 +5,21 @@ import { createClient } from '@/lib/supabase/client';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
+type VenueRow = {
+  id: string; name: string; slug: string; created_at: string;
+  plan: string; plan_status: string | null; plan_expires_at: string | null;
+  plan_lapsed_mode: string; plan_is_lapsed: boolean; clamped: boolean;
+  promo_code: string | null;
+  menu_count: number;
+  staff_count: number; staff_suspended: number;
+  orders_total: number; orders_7d: number; revenue: number;
+  first_order: string | null; last_order: string | null;
+};
+
 type Stats = {
   restaurants: { total: number; newThisWeek: number; newThisMonth: number };
   orders: { total: number; revenue: number };
-  breakdown: Array<{
-    id: string; name: string; slug: string;
-    created_at: string; orders: number; revenue: number; lastOrder: string | null;
-  }>;
+  breakdown: VenueRow[];
   monthlySignups: Array<{ month: string; count: number }>;
 };
 
@@ -19,9 +27,15 @@ function fmt(n: number) {
   return '₦' + (n || 0).toLocaleString('en-NG');
 }
 
-function fmtDate(iso: string | null) {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+function fmtDate(d: string | null) {
+  if (!d) return '—';
+  // Handles both ISO timestamps and date strings (YYYY-MM-DD)
+  return new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function fmtShortDate(d: string | null) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
 }
 
 function ColumnChart({ labels, values }: { labels: string[]; values: number[] }) {
@@ -87,6 +101,22 @@ function HBarChart({ labels, values, formatFn }: { labels: string[]; values: num
         );
       })}
     </svg>
+  );
+}
+
+function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
+  return (
+    <div className="bg-ad-card border border-white/[0.06] rounded-2xl p-4 flex flex-col gap-1">
+      <p className="text-ad-faint text-[11px] uppercase tracking-wider leading-tight">{label}</p>
+      <p className="text-foreground text-2xl font-bold leading-none">{value}</p>
+      {sub && <p className="text-ad-faint text-xs">{sub}</p>}
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-ad-faint text-[11px] uppercase tracking-widest font-semibold mb-2">{children}</p>
   );
 }
 
@@ -204,6 +234,29 @@ export default function SuperAdminPage() {
   }
 
   const s = stats!;
+
+  // Derived funnel counts
+  const venues = s.breakdown;
+  const signedUp      = venues.length;
+  const addedMenu     = venues.filter(v => v.menu_count > 0).length;
+  const tookFirstOrder = venues.filter(v => v.first_order !== null).length;
+  const orderedThisWeek = venues.filter(v => v.orders_7d > 0).length;
+
+  // Derived plan counts
+  const now = new Date();
+  const planFree      = venues.filter(v => v.plan === 'free').length;
+  const planPaying    = venues.filter(v => v.plan !== 'free' && v.plan_expires_at !== null && new Date(v.plan_expires_at) > now).length;
+  const planLapsed    = venues.filter(v => v.plan_is_lapsed).length;
+  const planPermanent = venues.filter(v => v.plan !== 'free' && v.plan_expires_at === null).length;
+
+  // Sort breakdown: last_order desc (null last), then by created_at desc
+  const sortedBreakdown = [...venues].sort((a, b) => {
+    if (a.last_order && b.last_order) return b.last_order.localeCompare(a.last_order);
+    if (a.last_order) return -1;
+    if (b.last_order) return 1;
+    return b.created_at.localeCompare(a.created_at);
+  });
+
   const monthLabels = s.monthlySignups.map(({ month }) => {
     const [y, mo] = month.split('-');
     return new Date(Number(y), Number(mo) - 1).toLocaleDateString('en', { month: 'short' });
@@ -213,11 +266,19 @@ export default function SuperAdminPage() {
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, 6);
 
+  function planBadge(v: VenueRow) {
+    if (v.clamped)           return <span className="text-[10px] font-semibold text-orange-400 bg-orange-400/10 rounded px-1.5 py-0.5 whitespace-nowrap">lapsed</span>;
+    if (v.plan_is_lapsed)    return <span className="text-[10px] font-semibold text-yellow-400 bg-yellow-400/10 rounded px-1.5 py-0.5 whitespace-nowrap">nag</span>;
+    if (v.plan === 'free')   return <span className="text-[10px] font-semibold text-ad-faint bg-white/[0.04] rounded px-1.5 py-0.5">free</span>;
+    if (v.plan_expires_at === null) return <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 rounded px-1.5 py-0.5 whitespace-nowrap">perm</span>;
+    return <span className="text-[10px] font-semibold text-sky-400 bg-sky-400/10 rounded px-1.5 py-0.5">pro</span>;
+  }
+
   return (
     <div className="min-h-screen bg-[#0D0D0D]">
-      <header className="border-b border-white/[0.06] px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-white/[0.06] px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[8px] bg-brand flex items-center justify-center">
+          <div className="w-8 h-8 rounded-[8px] bg-brand flex items-center justify-center shrink-0">
             <span className="text-white text-xs font-black">VW</span>
           </div>
           <div>
@@ -233,28 +294,46 @@ export default function SuperAdminPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8 flex flex-col gap-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
         {statsError && (
           <p className="text-ad-urgent text-sm bg-ad-urgent/10 border border-ad-urgent/20 rounded-xl px-4 py-3">{statsError}</p>
         )}
 
-        {/* Stat cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {[
-            { label: 'Venues',         value: s.restaurants.total },
-            { label: 'New this week',  value: s.restaurants.newThisWeek },
-            { label: 'New this month', value: s.restaurants.newThisMonth },
-            { label: 'Total orders',   value: s.orders.total },
-            { label: 'Total revenue',  value: fmt(s.orders.revenue) },
-          ].map(({ label, value }) => (
-            <div key={label} className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
-              <p className="text-ad-faint text-xs uppercase tracking-wider mb-2">{label}</p>
-              <p className="text-foreground text-2xl font-bold">{value}</p>
-            </div>
-          ))}
+        {/* ── Activation funnel ─────────────────────────────────── */}
+        <div>
+          <SectionLabel>Activation</SectionLabel>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <StatCard label="Signed up"          value={signedUp} />
+            <StatCard label="Added a menu"        value={addedMenu}        sub={signedUp ? `${Math.round(addedMenu / signedUp * 100)}%` : undefined} />
+            <StatCard label="Took first order"    value={tookFirstOrder}   sub={signedUp ? `${Math.round(tookFirstOrder / signedUp * 100)}%` : undefined} />
+            <StatCard label="Ordered this week"   value={orderedThisWeek}  sub={signedUp ? `${Math.round(orderedThisWeek / signedUp * 100)}%` : undefined} />
+          </div>
         </div>
 
-        {/* Charts */}
+        {/* ── Plans ─────────────────────────────────────────────── */}
+        <div>
+          <SectionLabel>Plans</SectionLabel>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <StatCard label="Free"              value={planFree} />
+            <StatCard label="Paying (active)"   value={planPaying} />
+            <StatCard label="Lapsed & clamped"  value={planLapsed} />
+            <StatCard label="Permanent"         value={planPermanent} />
+          </div>
+        </div>
+
+        {/* ── Summary stats ─────────────────────────────────────── */}
+        <div>
+          <SectionLabel>Totals</SectionLabel>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <StatCard label="Venues"         value={s.restaurants.total} />
+            <StatCard label="New this week"  value={s.restaurants.newThisWeek} />
+            <StatCard label="New this month" value={s.restaurants.newThisMonth} />
+            <StatCard label="Total orders"   value={s.orders.total} />
+            <StatCard label="Total revenue"  value={fmt(s.orders.revenue)} />
+          </div>
+        </div>
+
+        {/* ── Charts ────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="bg-ad-card border border-white/[0.06] rounded-2xl p-5">
             <p className="text-foreground text-sm font-semibold mb-4">Monthly Signups</p>
@@ -266,33 +345,50 @@ export default function SuperAdminPage() {
           </div>
         </div>
 
-        {/* Restaurants table */}
+        {/* ── Venue table ───────────────────────────────────────── */}
         <div className="bg-ad-card border border-white/[0.06] rounded-2xl overflow-hidden">
           <div className="px-5 py-4 border-b border-white/[0.05]">
-            <p className="text-foreground text-sm font-semibold">All Venues</p>
+            <p className="text-foreground text-sm font-semibold">All Venues
+              <span className="text-ad-faint font-normal ml-2 text-xs">sorted by last order · muted = never ordered</span>
+            </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/[0.05]">
-                  {['Name', 'Slug', 'Joined', 'Orders', 'Revenue', 'Last Order'].map(h => (
-                    <th key={h} className="px-5 py-3 text-left text-ad-faint text-xs uppercase tracking-wider font-medium whitespace-nowrap">{h}</th>
+                  {['Name','Plan','Code','Menu','Staff','7d','First order','Last order'].map(h => (
+                    <th key={h} className="px-4 py-3 text-left text-ad-faint text-xs uppercase tracking-wider font-medium whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.03]">
-                {s.breakdown.length === 0 ? (
-                  <tr><td colSpan={6} className="px-5 py-8 text-ad-faint text-center">No venues yet</td></tr>
-                ) : s.breakdown.map(r => (
-                  <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-5 py-3 text-foreground font-medium whitespace-nowrap">{r.name}</td>
-                    <td className="px-5 py-3 text-ad-muted font-mono text-xs">{r.slug}</td>
-                    <td className="px-5 py-3 text-ad-muted whitespace-nowrap">{fmtDate(r.created_at)}</td>
-                    <td className="px-5 py-3 text-ad-muted">{r.orders}</td>
-                    <td className="px-5 py-3 text-foreground whitespace-nowrap">{fmt(r.revenue)}</td>
-                    <td className="px-5 py-3 text-ad-muted whitespace-nowrap">{fmtDate(r.lastOrder)}</td>
-                  </tr>
-                ))}
+                {sortedBreakdown.length === 0 ? (
+                  <tr><td colSpan={8} className="px-5 py-8 text-ad-faint text-center">No venues yet</td></tr>
+                ) : sortedBreakdown.map(v => {
+                  const neverOrdered = v.first_order === null;
+                  return (
+                    <tr key={v.id} className={`transition-colors ${neverOrdered ? 'opacity-40' : 'hover:bg-white/[0.02]'}`}>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <p className="text-foreground font-medium text-sm">{v.name}</p>
+                        <p className="text-ad-faint text-xs font-mono">{v.slug}</p>
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">{planBadge(v)}</td>
+                      <td className="px-4 py-3 text-ad-muted text-xs font-mono whitespace-nowrap">{v.promo_code ?? '—'}</td>
+                      <td className="px-4 py-3 text-ad-muted text-center">{v.menu_count}</td>
+                      <td className="px-4 py-3 text-ad-muted text-center whitespace-nowrap">
+                        {v.staff_count}
+                        {v.staff_suspended > 0 && (
+                          <span className="ml-1 text-orange-400 text-[10px]">({v.staff_suspended} sus)</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={v.orders_7d > 0 ? 'text-foreground font-semibold' : 'text-ad-faint'}>{v.orders_7d}</span>
+                      </td>
+                      <td className="px-4 py-3 text-ad-muted whitespace-nowrap text-xs">{fmtShortDate(v.first_order)}</td>
+                      <td className="px-4 py-3 text-ad-muted whitespace-nowrap text-xs">{fmtShortDate(v.last_order)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
