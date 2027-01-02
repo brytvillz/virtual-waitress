@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useRestaurant } from '@/components/DashboardShell';
+import { SHOW_TABLES } from '@/lib/features';
 
 const MAX_TABLES_PER_WAITER = 3;
 
@@ -16,6 +18,7 @@ function fallbackDate() {
 }
 
 export default function TablesPage() {
+  const router = useRouter();
   const restaurant = useRestaurant();
   const [tables, setTables] = useState<Table[]>([]);
   const [waiters, setWaiters] = useState<Waiter[]>([]);
@@ -27,6 +30,8 @@ export default function TablesPage() {
   const [tableLabel, setTableLabel] = useState('');
   const [addError, setAddError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => { if (!SHOW_TABLES) router.replace('/dashboard'); }, [router]);
 
   const load = useCallback(async (restaurantId: string, tz: string) => {
     const supabase = createClient();
@@ -139,6 +144,7 @@ export default function TablesPage() {
     await load(restaurant.id, restaurant.timezone ?? 'Africa/Lagos');
   }
 
+  if (!SHOW_TABLES) return null;
   if (!restaurant) return null;
 
   const assignmentMap = Object.fromEntries(assignments.map(a => [a.table_id, a]));
